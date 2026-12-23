@@ -6,14 +6,13 @@
 			<view class="brand-area">
 				<view class="brand-mark"><text>🐾</text></view>
 				<text class="brand-name">喵籍</text>
-				<text class="brand-slogan">把校园里的每一只猫，认真记下来</text>
+				<text class="brand-slogan">记录校园里的每一只猫</text>
 			</view>
 
 			<view class="login-card card">
 				<view class="welcome-row">
 					<view>
 						<text class="welcome-title">欢迎回来</text>
-						<text class="welcome-sub">登录后一起记录遇见的每一只猫</text>
 					</view>
 					<view class="mini-paw">🐈</view>
 				</view>
@@ -37,14 +36,8 @@
 				</view>
 				<view class="demo-hint" v-if="isMock">
 					<text class="demo-dot"></text>
-					<text>原型演示账号：{{ demoAccount.username }} / {{ demoAccount.password }}</text>
+					<text>演示账号：{{ demoAccount.username }} / {{ demoAccount.password }}</text>
 				</view>
-				<text class="privacy-note">演示账号仅用于原型验收；不展示真实密码，不收集精确位置。</text>
-			</view>
-
-			<view class="login-footer">
-				<text class="footer-main">校园观猫档案 · 需求评审原型骨架</text>
-				<text class="footer-sub">当前为本地模拟数据，不代表真实 App 运行或真机验收</text>
 			</view>
 		</view>
 	</view>
@@ -125,7 +118,6 @@
 	.login-card { width: 100%; margin-top: 52rpx; padding: 40rpx 34rpx 36rpx; border-radius: 40rpx; background: rgba(255, 253, 249, 0.95); }
 	.welcome-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28rpx; }
 	.welcome-title { display: block; font-size: 35rpx; font-weight: 800; color: #342d28; }
-	.welcome-sub { display: block; margin-top: 4rpx; font-size: 23rpx; color: #94877b; }
 	.mini-paw { width: 74rpx; height: 74rpx; border-radius: 50%; background: #fff0e4; display: flex; align-items: center; justify-content: center; font-size: 38rpx; }
 	.form-field { margin-bottom: 24rpx; }
 	.form-field .field-label { display: block; font-size: 25rpx; font-weight: 700; color: #5d5148; margin-bottom: 11rpx; }
@@ -137,8 +129,4 @@
 	.login-btn { min-height: 94rpx; border-radius: 28rpx; margin-top: 8rpx; font-size: 31rpx; letter-spacing: 1rpx; }
 	.demo-hint { margin-top: 26rpx; display: flex; align-items: center; justify-content: center; gap: 10rpx; padding: 15rpx 18rpx; border-radius: 18rpx; background: #edf6f2; color: #4e7e73; font-size: 23rpx; }
 	.demo-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #4aa394; }
-	.privacy-note { display: block; margin-top: 20rpx; text-align: center; color: #a09589; font-size: 21rpx; line-height: 1.65; }
-	.login-footer { margin-top: 42rpx; display: flex; flex-direction: column; align-items: center; text-align: center; }
-	.footer-main { color: #8b7d70; font-size: 24rpx; font-weight: 600; }
-	.footer-sub { margin-top: 6rpx; color: #ada195; font-size: 21rpx; }
 </style>

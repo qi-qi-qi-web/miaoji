@@ -3,7 +3,6 @@
 		<view class="map-header">
 			<view class="flex-1">
 				<text class="map-title">观猫地图</text>
-				<text class="map-sub">只在白天路过，不打扰它们的午睡</text>
 			</view>
 			<view class="header-more" @click="goMine">⋯</view>
 		</view>
@@ -12,13 +11,12 @@
 			<view class="map-caption">
 				<text class="caption-pin">📍</text>
 				<view class="flex-1">
-					<text class="caption-title">公开粗略点位 · 校园可见范围</text>
-					<text class="caption-text">显示的是大家常遇见猫的区域，不代表猫咪实时位置；定位仅作可选增强。</text>
+					<text class="caption-title">公开观猫点 · 非实时位置</text>
 				</view>
 			</view>
 
 			<view v-if="state === 'loading'" class="map-state card">
-				<state-view state="loading" loading-title="正在打开校园观猫地图…" loading-text="先读取公开粗略点位和在校猫档案" />
+				<state-view state="loading" loading-title="加载中…" />
 			</view>
 			<view v-else-if="state === 'error'" class="map-state card">
 				<state-view state="error" :error-text="errorMsg" @retry="loadArea(true)" />
@@ -41,7 +39,7 @@
 					<view v-if="showMyDot" class="me-dot"></view>
 					<view v-if="showMyDot" class="map-note">{{ locationSimulated ? '我的位置 · 模拟' : '我的位置 · 附近' }}</view>
 					<view class="map-locate" :class="{ spinning: locating }" @click="refreshNearby"><text>◎</text></view>
-					<text class="map-logo">原型示意底图 · 非真实高德渲染</text>
+					<text class="map-logo">示意底图</text>
 				</view>
 
 				<view class="place-sheet card">
@@ -52,7 +50,7 @@
 								<text class="place-name">{{ selectedSpot.name }}</text>
 								<text class="chosen-pill">已选中</text>
 							</view>
-							<text class="place-sub">校园公开观猫点 · 粗略范围约 {{ selectedSpot.radiusM }} m</text>
+							<text class="place-sub">公开观猫点 · 约 {{ selectedSpot.radiusM }} m 范围</text>
 							<text class="place-desc">{{ selectedSpot.description }}</text>
 						</view>
 						<text class="place-leaf">🌿</text>
@@ -64,10 +62,10 @@
 
 					<view class="nearby-bar">
 						<view class="flex-1">
-							<text v-if="locating" class="nearby-text">正在取得定位，并计算与公开观猫点的距离…</text>
+							<text v-if="locating" class="nearby-text">正在定位…</text>
 							<text v-else-if="locationReady" class="nearby-text blue">📍 当前约在 {{ currentAddress || '校园内' }}<text v-if="locationSimulated" class="sim-tag">模拟定位</text></text>
 							<text v-else-if="locationMessage" class="nearby-text error">{{ locationMessage }}</text>
-							<text v-else class="nearby-text">🛰 定位后可查看距离并排序附近观猫点；不授权也能继续看地图。</text>
+							<text v-else class="nearby-text">定位后按距离排序附近点位</text>
 						</view>
 						<view class="locate-sort-btn" :class="{ busy: locating }" @click="refreshNearby"><text>{{ locating ? '定位中…' : '定位并排序' }}</text></view>
 					</view>
@@ -79,16 +77,14 @@
 							</view>
 						</view>
 					</scroll-view>
-					<text v-if="nearbySpots.length" class="nearby-explain">仅按模拟/设备位置到“公开粗略点位”的距离从近到远排序，不代表猫就在那里。</text>
-
 					<view class="sheet-divider"></view>
 					<view class="cats-head">
 						<text class="cats-title">常在这里活动的在校猫</text>
 						<text class="cats-count">共 {{ spotCats.length }} 只档案</text>
 					</view>
-					<view v-if="loadingCats" class="cats-loading"><text>正在读取这个点位的在校猫档案…</text></view>
-					<view v-else-if="catsError" class="cats-empty"><text>{{ catsError }}，点这里重试</text></view>
-					<view v-else-if="spotCats.length === 0" class="cats-empty"><text>🍃 这里暂时没有在校猫档案，可以看看其他点位。</text></view>
+					<view v-if="loadingCats" class="cats-loading"><text>加载中…</text></view>
+					<view v-else-if="catsError" class="cats-empty"><text>{{ catsError }}，点击重试</text></view>
+					<view v-else-if="spotCats.length === 0" class="cats-empty"><text>暂无在校猫档案</text></view>
 					<view v-else class="mini-cats">
 						<view v-for="cat in spotCats" :key="cat.id" class="mini-cat" @click="goDetail(cat.id)">
 							<view class="mini-ava" :class="'tone-' + miniVisual(cat).tone"><text>{{ miniVisual(cat).emoji }}</text></view>
@@ -99,10 +95,7 @@
 							<text class="mini-arrow">›</text>
 						</view>
 					</view>
-					<text class="privacy-note">🔒 点位是公开的粗略区域，不是猫咪实时坐标；我们不会显示你的定位给其他用户。</text>
 				</view>
-
-				<view class="prototype-foot"><text>F05 / F06 · 前端原型骨架：CSS 示意底图 + 可点击点位；真实高德 SDK 底图与密钥启用留待后续集成。</text></view>
 			</block>
 		</view>
 
@@ -179,7 +172,7 @@
 					if (this.selectedSpotId) this.loadSpotCats(this.selectedSpotId)
 					else { this.spotCats = []; this.catsError = '' }
 				}).catch((err) => {
-					this.errorMsg = (err && err.message) || '读取公开观猫点失败，请稍后重试'
+					this.errorMsg = (err && err.message) || '加载失败，请稍后重试'
 					this.state = 'error'
 				})
 			},
@@ -193,7 +186,7 @@
 				}).catch((err) => {
 					if (seq !== this.catsRequestSeq) return
 					this.spotCats = []
-					this.catsError = (err && err.message) || '读取在校猫档案失败'
+					this.catsError = (err && err.message) || '加载失败'
 				}).finally(() => { if (seq === this.catsRequestSeq) this.loadingCats = false })
 			},
 			selectSpot: function(spotId) {
@@ -216,12 +209,12 @@
 					this.nearbySpots = result.spots || []
 					this.currentAddress = result.currentAddress || ''
 					this.locationReady = true
-					uni.showToast({ title: this.locationSimulated ? '已使用模拟定位并排序附近点位' : '定位成功，已按距离排序附近点位', icon: 'none' })
+					uni.showToast({ title: this.locationSimulated ? '已使用模拟定位' : '定位成功', icon: 'none' })
 				}).catch((err) => {
 					this.locationReady = false
 					this.nearbySpots = []
 					this.distanceMap = {}
-					this.locationMessage = (err && err.message) || '定位未成功，已停留在校园中心，公开点位仍可查看'
+					this.locationMessage = (err && err.message) || '定位失败，可手动选择点位'
 					uni.showToast({ title: this.locationMessage, icon: 'none', duration: 2300 })
 				}).finally(() => { this.locating = false })
 			},
@@ -252,13 +245,11 @@
 	.map-page { background: linear-gradient(180deg, #fffaf4 0%, #fbf7f1 300rpx); }
 	.map-header { display: flex; align-items: center; padding: 28rpx 38rpx 20rpx; }
 	.map-title { display: block; font-size: 45rpx; font-weight: 900; color: #2b2622; letter-spacing: 1rpx; line-height: 1.35; }
-	.map-sub { display: block; margin-top: 3rpx; color: #8e8073; font-size: 23rpx; }
 	.header-more { width: 68rpx; height: 68rpx; border-radius: 50%; background: #fff6ea; display: flex; align-items: center; justify-content: center; color: #9c8e81; font-size: 37rpx; font-weight: 800; }
 	.map-content { padding: 0 30rpx; }
-	.map-caption { display: flex; align-items: flex-start; padding: 19rpx 23rpx; border-radius: 25rpx; background: #e1f3ef; margin-bottom: 20rpx; }
-	.caption-pin { font-size: 26rpx; margin-right: 10rpx; margin-top: 3rpx; }
+	.map-caption { display: flex; align-items: center; padding: 17rpx 23rpx; border-radius: 25rpx; background: #e1f3ef; margin-bottom: 20rpx; }
+	.caption-pin { font-size: 26rpx; margin-right: 10rpx; }
 	.caption-title { display: block; color: #286e67; font-size: 24rpx; font-weight: 800; line-height: 1.55; }
-	.caption-text { display: block; margin-top: 3rpx; color: #497c76; font-size: 22rpx; line-height: 1.65; }
 	.map-state { min-height: 500rpx; border-radius: 34rpx; overflow: hidden; }
 	.map-wrap { position: relative; height: 820rpx; border-radius: 40rpx; overflow: hidden; border: 2rpx solid #e5d8c7; background-color: #e8eedc; box-shadow: 0 16rpx 35rpx rgba(94, 74, 44, 0.11); }
 	.map-bg { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: linear-gradient(116deg, transparent 32%, #fffdf8 32.5%, #fffdf8 36%, transparent 36.5%), linear-gradient(28deg, transparent 46%, #fffdf8 46.5%, #fffdf8 50%, transparent 50.5%), linear-gradient(84deg, transparent 72%, #fffdf8 72.5%, #fffdf8 76%, transparent 76.5%), linear-gradient(154deg, transparent 12%, #faf7ed 12.5%, #faf7ed 16%, transparent 16.5%); background-color: #e8eedc; }
@@ -305,7 +296,6 @@
 	.nearby-chip.active { background: #fff1e5; color: #a95f3f; border-color: #f2c9ad; font-weight: 700; }
 	.chip-rank { color: #c18a62; font-weight: 800; }
 	.chip-distance { padding-left: 7rpx; color: #398a7e; font-weight: 700; }
-	.nearby-explain { display: block; margin-top: 9rpx; color: #ab9b8a; font-size: 19rpx; line-height: 1.6; }
 	.sheet-divider { height: 2rpx; background: #f0e6db; margin: 19rpx 0 17rpx; }
 	.cats-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
 	.cats-title { font-size: 26rpx; font-weight: 800; color: #463a31; }
@@ -324,6 +314,4 @@
 	.tone-gold { background: linear-gradient(145deg, #fbeab4, #f5d286); }
 	.tone-mint { background: linear-gradient(145deg, #d3ebe1, #a3d4c4); }
 	.tone-mist { background: linear-gradient(145deg, #e8ebee, #c7d1d7); }
-	.privacy-note { display: block; margin-top: 19rpx; color: #a39485; font-size: 20rpx; line-height: 1.65; }
-	.prototype-foot { padding: 24rpx 20rpx 10rpx; text-align: center; color: #ad9d8f; font-size: 20rpx; line-height: 1.6; }
 </style>

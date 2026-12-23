@@ -3,18 +3,18 @@
 		<template v-if="state === 'loading'">
 			<view class="loader-ring"></view>
 			<text class="state-title">{{ loadingTitle }}</text>
-			<text class="state-desc">{{ loadingText }}</text>
+			<text v-if="loadingText" class="state-desc">{{ loadingText }}</text>
 		</template>
 		<template v-else-if="state === 'empty'">
 			<view class="state-icon soft-teal">🐾</view>
 			<text class="state-title">{{ emptyTitle }}</text>
-			<text class="state-desc">{{ emptyText }}</text>
+			<text v-if="emptyText" class="state-desc">{{ emptyText }}</text>
 			<view v-if="actionText" class="state-action teal-action" @click="onAction">{{ actionText }}</view>
 		</template>
 		<template v-else>
 			<view class="state-icon soft-danger">😿</view>
 			<text class="state-title">{{ errorTitle }}</text>
-			<text class="state-desc">{{ errorText || '请检查网络后再试一次，已保留当前页面。' }}</text>
+			<text v-if="errorText" class="state-desc">{{ errorText }}</text>
 			<view class="state-action" @click="onRetry">{{ retryText }}</view>
 		</template>
 	</view>
@@ -26,13 +26,13 @@
 		emits: ['retry', 'action'],
 		props: {
 			state: { type: String, default: 'loading' },
-			loadingTitle: { type: String, default: '正在寻找校园里的猫咪…' },
-			loadingText: { type: String, default: '稍等一下，马上就好' },
-			emptyTitle: { type: String, default: '这里还没有猫咪档案' },
-			emptyText: { type: String, default: '换个筛选条件，或记录你遇见的第一只猫。' },
-			errorTitle: { type: String, default: '暂时没有把猫咪带回来' },
+			loadingTitle: { type: String, default: '加载中…' },
+			loadingText: { type: String, default: '' },
+			emptyTitle: { type: String, default: '暂无内容' },
+			emptyText: { type: String, default: '' },
+			errorTitle: { type: String, default: '加载失败' },
 			errorText: { type: String, default: '' },
-			retryText: { type: String, default: '重新试试' },
+			retryText: { type: String, default: '重试' },
 			actionText: { type: String, default: '' },
 			compact: { type: Boolean, default: false }
 		},

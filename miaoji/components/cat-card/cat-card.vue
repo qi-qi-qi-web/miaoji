@@ -11,10 +11,9 @@
 		<view class="cat-info">
 			<view class="name-row">
 				<text class="cat-name ellipsis">{{ cat.name || '未命名猫咪' }}</text>
-				<text class="sex-text">{{ sexSymbol }}</text>
 			</view>
 			<text class="cat-meta ellipsis">{{ metaLine }}</text>
-			<text class="cat-spot ellipsis">{{ cat.spotName || '暂未设置公开观猫点' }}</text>
+			<text class="cat-spot ellipsis">{{ cat.spotName || '暂未设置公开点位' }}</text>
 			<view class="tag-row">
 				<text class="pill" :class="lifeClass">{{ cat.lifeStatus || '未知' }}</text>
 				<text class="pill" :class="healthClass">{{ cat.healthStatus || '未知' }}</text>
@@ -53,7 +52,7 @@
 			},
 			sexClass: function() { return this.cat.gender === '母' ? 'is-female' : 'is-male' },
 			metaLine: function() {
-				return [this.cat.coatColor, this.cat.friendliness].filter(Boolean).join(' · ')
+				return this.cat.coatColor || ''
 			},
 			lifeClass: function() { return this.cat.lifeStatus === '在校' ? 'pill-teal' : 'pill-muted' },
 			healthClass: function() {
@@ -141,7 +140,6 @@
 	.cat-info { padding: 20rpx 22rpx 24rpx; }
 	.name-row { display: flex; align-items: center; gap: 8rpx; }
 	.cat-name { font-size: 34rpx; font-weight: 800; color: #2c2723; max-width: 210rpx; line-height: 1.35; }
-	.sex-text { font-size: 24rpx; color: #8c9ba7; font-weight: 700; }
 	.cat-meta { display: block; margin-top: 4rpx; font-size: 23rpx; color: #7c7067; }
 	.cat-spot { display: block; margin-top: 6rpx; font-size: 22rpx; color: #a0958b; }
 	.tag-row { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 16rpx; }

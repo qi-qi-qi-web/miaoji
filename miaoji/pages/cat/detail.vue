@@ -4,14 +4,13 @@
 			<view class="nav-back" @click="goBack">‹</view>
 			<view class="nav-title-wrap">
 				<text class="nav-title">猫咪详情</text>
-				<text class="nav-sub">一份认真记录的校园档案</text>
 			</view>
 			<view v-if="state === 'ready' && isOwner" class="nav-edit" @click="goEdit">✎ 编辑</view>
 			<view v-else class="nav-placeholder"></view>
 		</view>
 
 		<view v-if="state === 'loading'" class="detail-state card container-space">
-			<state-view state="loading" loading-title="正在翻出这份档案…" loading-text="故事、相册和最近投喂马上就来" />
+			<state-view state="loading" loading-title="加载中…" />
 		</view>
 		<view v-else-if="state === 'error'" class="detail-state card container-space">
 			<state-view state="error" :error-text="errorMsg" @retry="loadDetail(true)" />
@@ -30,7 +29,7 @@
 						<text>{{ favorited ? '♥' : '♡' }}</text>
 					</view>
 					<view class="hero-caption">
-						<text>{{ coverPath ? '封面 · ' + cat.name : '原型示意封面 · ' + cat.name }}</text>
+						<text>{{ coverPath ? '封面 · ' + cat.name : '示意封面 · ' + cat.name }}</text>
 						<text v-if="photoCount" class="caption-count">{{ photoCount }} 张</text>
 					</view>
 				</view>
@@ -40,7 +39,6 @@
 						<text class="identity-sex">{{ sexSymbol }}</text>
 						<text class="identity-health pill" :class="healthClass">{{ cat.healthStatus }}</text>
 					</view>
-					<text class="identity-sub">{{ identitySub }}</text>
 					<view class="identity-tags">
 						<text class="soft-tag">🍊 {{ cat.coatColor }}</text>
 						<text class="soft-tag">💛 {{ cat.friendliness }}</text>
@@ -52,13 +50,12 @@
 			<view class="info-grid">
 				<view class="info-tile card">
 					<text class="info-label">性格关键词</text>
-					<text class="info-value">{{ cat.personality || '还没有记录，等你慢慢发现' }}</text>
+					<text class="info-value">{{ cat.personality || '暂无记录' }}</text>
 				</view>
 				<view class="info-tile card">
 					<text class="info-label">记录人</text>
 					<view class="owner-row">
 						<text class="info-value">{{ cat.createdBy ? cat.createdBy.nickname : '同学' }}</text>
-						<text class="owner-note">{{ isOwner ? '可编辑' : '由创建者维护' }}</text>
 					</view>
 				</view>
 				<view class="info-tile card">
@@ -67,13 +64,13 @@
 				</view>
 				<view class="info-tile card">
 					<text class="info-label">公开去处</text>
-					<text class="info-value">{{ cat.spotName || '暂未设置公开观猫点' }}</text>
+					<text class="info-value">{{ cat.spotName || '暂未设置' }}</text>
 				</view>
 			</view>
 
 			<view class="section-card card">
 				<view class="section-card-title"><text class="title-icon">📖</text><text>它的故事</text></view>
-				<text class="story-text">{{ cat.story || '这只猫咪的故事还没有被写下。如果你认识它，欢迎补充它的日常。' }}</text>
+				<text class="story-text">{{ cat.story || '暂无故事记录' }}</text>
 				<view v-if="cat.relationshipNote" class="relation-note">
 					<text class="relation-label">关系备注</text>
 					<text class="relation-text">{{ cat.relationshipNote }}</text>
@@ -89,21 +86,21 @@
 					<view class="location-pin">📍</view>
 					<view class="flex-1">
 						<text class="location-name">{{ cat.spot.name }}</text>
-						<text class="location-desc">公开粗略点位 · 约 {{ cat.spot.radiusM }} m，不代表实时位置</text>
+						<text class="location-desc">公开点位 · 约 {{ cat.spot.radiusM }} m 范围</text>
 						<text class="location-address">{{ cat.spot.address }}</text>
 					</view>
 					<text class="chevron">›</text>
 				</view>
 				<view v-else class="location-empty">
 					<text class="location-empty-icon">🍃</text>
-					<text>它还没有公开的常去地点。{{ isOwner ? '可以在编辑档案时选择一个公开观猫点。' : '' }}</text>
+					<text>暂未设置公开观猫点</text>
 				</view>
 			</view>
 
 			<view class="section-card card album-card">
 				<view class="flex-between album-head">
 					<view class="section-card-title"><text class="title-icon">📸</text><text>{{ cat.name }}的小相册</text></view>
-					<text class="album-count">按排序展示 · {{ photoCount }} 张</text>
+					<text class="album-count">{{ photoCount }} 张</text>
 				</view>
 				<scroll-view v-if="photoCount || isOwner" class="album-scroll" scroll-x :show-scrollbar="false">
 					<view class="album-row">
@@ -113,7 +110,7 @@
 								<text v-else class="album-emoji">{{ visual.emoji }}</text>
 								<text v-if="index === 0 && !cat.photoPathsSeparate" class="album-index">{{ index + 1 }}</text>
 							</view>
-							<text class="album-caption ellipsis">{{ photo.caption || '校园里的一个小瞬间' }}</text>
+							<text v-if="photo.caption" class="album-caption ellipsis">{{ photo.caption }}</text>
 						</view>
 						<view v-if="isOwner" class="album-item" @click="goEdit">
 							<view class="album-add"><text>＋</text></view>
@@ -121,18 +118,16 @@
 						</view>
 					</view>
 				</scroll-view>
-				<view v-else class="album-empty"><text>🐾 还没有相册照片，等待记录它的更多瞬间。</text></view>
-				<text v-if="photoCount && !hasRealPhoto" class="album-hint">原型阶段用表情插画代替照片，真实 App 将展示上传的原图。</text>
+				<view v-else class="album-empty"><text>暂无照片</text></view>
 			</view>
 
 			<view class="section-card card feeding-card">
 				<view class="flex-between feeding-head">
-					<view class="section-card-title"><text class="title-icon">🍽</text><text>最近投喂</text><text class="feeding-count">最近 {{ recentFeedings.length }} 条</text></view>
-					<text class="map-link" @click="openFeed">{{ isOwner || cat.lifeStatus === '在校' ? '写一条 →' : '查看记录' }}</text>
+					<view class="section-card-title"><text class="title-icon">🍽</text><text>最近投喂</text><text class="feeding-count">{{ recentFeedings.length }} 条</text></view>
+					<text class="map-link" @click="openFeed">{{ isOwner || cat.lifeStatus === '在校' ? '写一条 →' : '查看' }}</text>
 				</view>
 				<view v-if="recentFeedings.length === 0" class="feed-empty">
-					<text class="feed-empty-emoji">🥣</text>
-					<text>还没有投喂记录。{{ cat.lifeStatus === '在校' ? '如果你见到它，可以记下第一笔小观察。' : '非在校猫咪不再新增投喂。' }}</text>
+					<text>暂无投喂记录</text>
 				</view>
 				<view v-else>
 					<view v-for="(log, index) in recentFeedings" :key="log.id" class="feed-item" :class="{ last: index === recentFeedings.length - 1 }">
@@ -145,11 +140,6 @@
 						<image v-if="log.photoPath" class="feed-thumb" :src="imageUrl(log.photoPath)" mode="aspectFill" />
 					</view>
 				</view>
-				<text class="feeding-hint">投喂小记只能选择在校猫，可填写食物、备注、可选图片与发生时间，不改动档案归属。</text>
-			</view>
-
-			<view class="prototype-foot">
-				<text>🐾 你正在查看需求评审原型 · 本地模拟数据</text>
 			</view>
 		</view>
 
@@ -204,14 +194,9 @@
 				if (value === '治疗中') return 'pill-danger'
 				return 'pill-muted'
 			},
-			identitySub: function() {
-				if (!this.cat) return ''
-				return this.cat.relationshipNote || (this.cat.coatColor + ' · ' + this.cat.friendliness + '的小猫')
-			},
 			updatedText: function() { return formatDateTime(this.cat ? this.cat.updatedAt : '') },
 			recentFeedings: function() { return (this.cat && this.cat.recentFeedings) || [] },
-			photoCount: function() { return (this.cat && this.cat.photos && this.cat.photos.length) || 0 },
-			hasRealPhoto: function() { return ((this.cat && this.cat.photos) || []).some((photo) => !!resolveImageUrl(photo.path)) }
+			photoCount: function() { return (this.cat && this.cat.photos && this.cat.photos.length) || 0 }
 		},
 		onLoad: function(options) {
 			this.catId = Number(options && options.id) || 0
@@ -238,7 +223,7 @@
 				}).catch((err) => {
 					this.cat = null
 					this.state = 'error'
-					this.errorMsg = (err && err.message) || '暂时无法读取这份档案'
+					this.errorMsg = (err && err.message) || '加载失败，请稍后重试'
 				})
 			},
 			imageUrl: function(path) { return resolveImageUrl(path) },
@@ -271,19 +256,19 @@
 				else ids.unshift(id)
 				localFavorites.save(ids)
 				this.favorited = ids.indexOf(id) >= 0
-				uni.showToast({ title: this.favorited ? '已收藏到本机' : '已取消本地收藏', icon: 'none' })
+				uni.showToast({ title: this.favorited ? '已收藏' : '已取消收藏', icon: 'none' })
 			},
 			openFeed: function() {
 				if (!this.cat) return
 				if (this.cat.lifeStatus !== '在校') {
-					uni.showToast({ title: '该猫咪当前非在校状态，暂不能新增投喂', icon: 'none', duration: 2200 })
+					uni.showToast({ title: '仅在校猫咪可新增投喂', icon: 'none' })
 					return
 				}
 				this.showFeed = true
 			},
 			onFeedSubmitted: function() {
 				this.showFeed = false
-				uni.showToast({ title: '投喂小记已记下', icon: 'none' })
+				uni.showToast({ title: '已记录', icon: 'none' })
 				this.loadDetail(false)
 			}
 		}
@@ -296,7 +281,6 @@
 	.nav-back { width: 72rpx; height: 72rpx; border-radius: 50%; background: #fffaf4; border: 2rpx solid #efe1d2; display: flex; align-items: center; justify-content: center; color: #54483f; font-size: 57rpx; line-height: 1; padding-bottom: 6rpx; }
 	.nav-title-wrap { flex: 1; min-width: 0; padding: 0 18rpx; }
 	.nav-title { display: block; font-size: 37rpx; font-weight: 800; color: #2c2723; line-height: 1.35; }
-	.nav-sub { display: block; margin-top: 0; font-size: 21rpx; color: #928478; }
 	.nav-edit { height: 63rpx; padding: 0 22rpx; border-radius: 20rpx; border: 2rpx solid #eadccb; background: #fffaf4; color: #67584c; font-size: 24rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 	.nav-placeholder { width: 96rpx; height: 2rpx; }
 	.detail-state { margin: 30rpx 34rpx 0; border-radius: 34rpx; overflow: hidden; }
@@ -323,7 +307,6 @@
 	.identity-name { font-size: 58rpx; line-height: 1.25; font-weight: 900; color: #2b2521; letter-spacing: 2rpx; }
 	.identity-sex { color: #86a0aa; font-size: 32rpx; font-weight: 800; margin-right: auto; }
 	.identity-health { padding: 7rpx 20rpx; }
-	.identity-sub { display: block; margin-top: 8rpx; font-size: 25rpx; color: #7c6f64; line-height: 1.6; }
 	.identity-tags { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
 	.soft-tag { padding: 8rpx 18rpx; border-radius: 999rpx; background: #fff3e5; color: #8f6338; font-size: 23rpx; font-weight: 600; }
 	.info-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 22rpx; }
@@ -331,7 +314,6 @@
 	.info-label { display: block; font-size: 22rpx; color: #9a8d80; margin-bottom: 10rpx; }
 	.info-value { display: block; font-size: 26rpx; font-weight: 700; color: #433931; line-height: 1.55; word-break: break-word; }
 	.owner-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8rpx; }
-	.owner-note { color: #a5917d; font-size: 21rpx; }
 	.section-card { padding: 28rpx 28rpx; margin-bottom: 22rpx; box-shadow: 0 8rpx 26rpx rgba(111, 75, 45, 0.055); }
 	.section-card-title { display: flex; align-items: center; font-size: 31rpx; font-weight: 800; color: #352d27; }
 	.title-icon { margin-right: 10rpx; font-size: 29rpx; }
@@ -359,7 +341,6 @@
 	.album-caption { display: block; margin-top: 8rpx; color: #807367; font-size: 21rpx; text-align: center; }
 	.album-add { width: 194rpx; height: 194rpx; border-radius: 26rpx; border: 2rpx dashed #dcc9b8; background: #fffaf4; display: flex; align-items: center; justify-content: center; color: #d09672; font-size: 66rpx; line-height: 1; }
 	.album-empty { padding: 18rpx 0 6rpx; font-size: 24rpx; color: #988a7d; }
-	.album-hint { display: block; margin-top: 16rpx; color: #ad9e90; font-size: 21rpx; line-height: 1.6; }
 	.feeding-head { margin-bottom: 12rpx; }
 	.feeding-count { margin-left: 12rpx; color: #a19386; font-size: 21rpx; font-weight: 400; }
 	.feed-item { display: flex; align-items: flex-start; padding: 20rpx 0; border-bottom: 2rpx solid #f3ebe1; }
@@ -370,9 +351,6 @@
 	.feed-time { display: block; margin-top: 3rpx; font-size: 21rpx; color: #a89a8d; }
 	.feed-thumb { width: 80rpx; height: 80rpx; border-radius: 16rpx; margin-left: 12rpx; flex-shrink: 0; }
 	.feed-empty { padding: 24rpx 0 10rpx; display: flex; flex-direction: column; align-items: center; text-align: center; color: #938679; font-size: 25rpx; line-height: 1.7; }
-	.feed-empty-emoji { font-size: 58rpx; margin-bottom: 8rpx; }
-	.feeding-hint { display: block; margin-top: 16rpx; padding-top: 16rpx; border-top: 2rpx dashed #efe4d8; color: #a09487; font-size: 21rpx; line-height: 1.7; }
-	.prototype-foot { padding: 12rpx 0 24rpx; text-align: center; color: #aa9e92; font-size: 21rpx; }
 	.bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255, 253, 249, 0.97); border-top: 2rpx solid #efe4d7; box-shadow: 0 -8rpx 26rpx rgba(94, 68, 45, 0.065); padding: 16rpx 30rpx calc(18rpx + env(safe-area-inset-bottom)); }
 	.bottom-inner { display: flex; align-items: center; gap: 18rpx; }
 	.bottom-edit { width: 240rpx; padding: 0 16rpx; min-height: 86rpx; font-size: 27rpx; }

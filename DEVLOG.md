@@ -353,6 +353,30 @@
 
 ---
 
+## E-018 | 2026-12-23 晚 | D5 前端界面清爽化 | 精简页面说明和重复信息，保留校验、权限、降级与原型边界，重新构建并做真实浏览器回归
+
+**目标**：用户要求「优化前端页面，减少页面中的“碎碎念”，使界面更加清爽」。本轮仅优化已实现 Mock 原型的文案、信息层级与视觉噪声，不改接口数据契约、Mock 行为、页面路由或真机/后端验收边界。
+
+**实际修改**（`miaoji/` 下 10 个前端文件，新增 118 行、删除 246 行，净减 128 行）：
+
+- 登录页去掉表单内说明和底部多行框架声明，仅保留短品牌标语与演示账号提示；图鉴页卡片只保留名字、毛色、公开去处与状态标签，去掉重复的性别小字、亲人性重复文案和部分说明性副标题；我的页去掉个人简介/本地收藏说明及多余尺寸文案。
+- 详情页去掉副标题、封面/相册/投喂区的冗余解释与原型脚注，缩短空态、按钮、提示与成功/失败消息；故事卡仅保留一段关系备注，不再在姓名行重复展示。
+- 新建/编辑页移除整张“前端校验”说明卡、长篇图片、亲人性、观猫点说明、模式标签和底部原型脚注；保留必填星号、图片数量上限、真实校验错误、删除二次确认与恢复入口。
+- 地图页仅保留短提示、示意底图、点位卡、定位按钮与点位关联猫；删除重复的操作说明与底部开发脚注，保留“示意底图 / 公开点位非实时位置”的边界声明。
+- 投喂 Sheet、StateView 与猫卡组件同步缩短空态、按钮、校验错误、上传提示和占位文案；删除未再使用的样试点。所有功能逻辑与 `api/mock/utils` 文件未改。
+
+**验证证据**：
+
+- 静态一致性：`validate_frontend_skeleton.cjs` 对最终源码通过；`VALIDATION_SUMMARY {"counts":{"vue":11,"js":25,"styles":11,"templates":10},"failures":0}`。
+- Mock/API 运行时：用 HBuilderX 随附 esbuild 重新打包真实 `mock/api/format/request` 模块并由 Node 执行，20/20 通过：`RUNTIME_TEST_SUMMARY {"passed":20,"failed":0,"total":20}`。
+- 真正 uni-app H5 构建：在隔离副本中用 HBuilderX 自带 `uni.js build -p h5` 重新编译最终源码成功（25 个构建文件，约 1.0 MB）；临时副本 `h5-build-tmp/`、旧构建产物与专用浏览器 profile 在验证后清理，构建输出仅留忽略区。
+- 真实浏览器回归：临时无头 Edge 以 390×844 设备指标打开重新编译的最终 H5。原 5 项烟测全部通过（登录→图鉴→详情→地图→我的，`CDP_SMOKE_SUMMARY {"passed":5,"exceptions":0,"consoleErrors":0}`）；补充检查详情页不再有重复关系备注，编辑页（已有档案回填）与投喂 Sheet 均可正常渲染并打开，390px 视口 `scrollWidth=390` 无横向溢出，异常/控制台错误均为 0。截图在忽略区 `.local-secrets/previews/h5-*-cdp.png`，未作为正式真机或接口验收证据。
+- 过程排障：首次重编译后的详情截图仍出现旧的关系备注，是复用了测试浏览器缓存；仅重启本轮专用临时 Edge 并清空其 profile 后重新烟测，确认最终构建已移除重复行。该问题不涉及业务代码或契约变更。
+
+**边界与下一步**：本轮只是 Mock 原型的界面与文案清爽化，仍不包含真实 API 联调、真实高德 SDK 底图/定位、真机设备能力或 APK；后端业务接口、真实上传与真机验收继续按 TODO 分模块推进。
+
+---
+
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
 
 ```
@@ -402,6 +426,7 @@
 | EV-011 | D3 结构占位、参考 pom 依赖与离线编译验证 | `backend/`、`miaoji/` 新增占位；DEVLOG E-015；Maven 日志仅在忽略区 | 仅依赖解析/结构通过；无实现、无 .class、无 DB/App 运行 |
 | EV-012 | D3 Boot 配置实现、单元测试、真启动与 HTTP 探针 | DEVLOG E-016；`backend/src/main/java/.../config`、`service/AuthTokenStore`、`backend/src/test/...`；忽略区 `.local-secrets/previews/spring-boot-config-*.log` 与 `-http-smoke.txt` | 6 测试通过；真 MySQL 启动/静态映射/401 通过；业务 API/App 未实现 |
 | EV-013 | D5 前端原型骨架：六页三 Tab、组件、本地 mock 与运行测试 | `miaoji/` 页面/组件/API/mock/utils；DEVLOG E-017；忽略区 `.local-secrets/build/frontend_skeleton_*`、`h5_cdp_smoke_test.mjs` 与 `previews/h5-*-cdp.png` | SFC 静态校验通过；mock 20/20；真实 H5 构建成功；CDP 烟测 5/5；非真机/非真实 API/非高德 SDK 验收 |
+| EV-014 | D5 前端界面文案精简与回归 | DEVLOG E-018；`miaoji/` 页面与展示组件；忽略区 `.local-secrets/build/h5_cdp_extra_visual_check.mjs`、`previews/h5-{login,index,detail,map,mine,edit,feeding-sheet}-cdp.png` | 静态校验 0 失败；Mock 20/20；最终 H5 重编译；CDP 5/5 + 编辑/投喂 Sheet 补充检查无异常；仅 Mock 原型 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
@@ -415,5 +440,6 @@
 | 2026-12-23 v1.2 | 当前阶段改为 D3 仅结构占位；记 Boot 4.1.1 覆盖 4.0.8、沿用参考五依赖；明确不自行 DB、不启动 MuMu、优先真机；记录 66 新增文件与离线依赖/编译验证 | 用户 2026-12-23 晚：只搭结构/占位/导入依赖，数据库由用户操作，真机优先，继承本机 pom | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / .gitignore / backend/** / miaoji/** |
 | 2026-12-23 v1.3 | D3 进入配置实现：Boot 入口、Jackson 时间、上传只读映射、token 存储/Bearer 拦截已实现并实测；记录 6 项单测、真实启动与 HTTP 结果；业务接口仍未实现 | 用户 18:26 告知数据库已连接并要求实现 Spring Boot 配置 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / backend/README.md / backend/** / .gitignore |
 | 2026-12-23 v1.4 | 前端骨架从占位进入可运行原型：六页、三 Tab、easycom 组件、本地 mock 与交互；记录 SFC 校验、mock 运行时、H5 构建及 CDP 证据与降级边界 | 用户 21:34 指示先分模块实现前端原型骨架 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / miaoji/** |
+| 2026-12-23 v1.5 | D5 原型界面去说明性赘文与重复信息，收紧信息层级和空态/提示，回归最终 H5 构建与浏览器交互；不改变接口、mock 数据或其他范围 | 用户 22:11 要求“优化前端页面，减少不必要的说明性文字，使界面更加清爽” | DEVLOG.md / TODO.md / miaoji/** |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。

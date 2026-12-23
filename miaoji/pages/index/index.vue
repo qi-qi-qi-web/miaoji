@@ -9,7 +9,7 @@
 							<text class="brand-title">喵籍</text>
 							<text class="brand-paw">🐾</text>
 						</view>
-						<text class="brand-sub">校园观猫图鉴 · 每一只都有名字</text>
+						<text class="brand-sub">校园观猫图鉴</text>
 					</view>
 					<view class="user-avatar" @click="goMine">{{ avatarChar }}</view>
 				</view>
@@ -24,12 +24,12 @@
 				<view v-if="showHistory" class="history-panel card">
 					<view class="flex-between history-head">
 						<text class="history-title">最近搜索</text>
-						<text class="history-hint">仅保存在本机</text>
+						<text class="history-hint">仅本机</text>
 					</view>
 					<view v-if="history.length" class="history-list">
 						<view v-for="item in history" :key="item" class="history-chip" @click="useHistory(item)">{{ item }}</view>
 					</view>
-					<text v-else class="history-empty">还没有搜索记录，试试输入“橘白”或“图书馆”。</text>
+					<text v-else class="history-empty">暂无搜索记录</text>
 				</view>
 
 				<scroll-view class="quick-scroll" scroll-x :show-scrollbar="false">
@@ -43,13 +43,13 @@
 				<view class="result-head">
 					<view class="flex result-left">
 						<text class="result-title">图鉴</text>
-						<text class="result-count">{{ state === 'ready' ? '找到 ' + total + ' 只' : '每一只都值得被记住' }}</text>
+						<text v-if="state === 'ready'" class="result-count">找到 {{ total }} 只</text>
 					</view>
 					<text class="sort-hint">按最近更新 ↓</text>
 				</view>
 
 				<view v-if="state === 'loading'" class="state-card card">
-					<state-view state="loading" loading-title="正在寻找校园里的猫咪…" loading-text="正在整理大家记录的档案" />
+					<state-view state="loading" loading-title="加载中…" />
 				</view>
 				<view v-else-if="state === 'error'" class="state-card card">
 					<state-view state="error" :error-text="errorMsg" @retry="refreshList(true)" />
@@ -64,11 +64,7 @@
 				</view>
 
 				<view v-if="state === 'ready' && cats.length > 0 && page < pages" class="load-more" :class="{ disabled: loadingMore }" @click="loadMore">
-					<text>{{ loadingMore ? '正在翻到下一页…' : '再看下一页 · 还有 ' + (total - cats.length) + ' 只' }}</text>
-				</view>
-
-				<view v-if="state === 'ready'" class="prototype-note">
-					<text>🐾 原型演示数据 · 同一份档案在详情与我的页面实时同步</text>
+					<text>{{ loadingMore ? '加载中…' : '加载更多 · 还有 ' + (total - cats.length) + ' 只' }}</text>
 				</view>
 			</view>
 		</view>
@@ -115,13 +111,14 @@
 			},
 			hasFilter: function() { return this.activeQuick !== 'all' || !!this.activeKeyword },
 			emptyTitle: function() {
-				if (this.activeKeyword) return '没有找到“' + this.activeKeyword + '”相关的猫咪'
-				return '这个筛选下还没有猫咪档案'
+				if (this.activeKeyword) return '没有找到“' + this.activeKeyword + '”'
+				if (this.hasFilter) return '暂无符合条件的猫咪'
+				return '暂无猫咪档案'
 			},
 			emptyText: function() {
-				return this.hasFilter ? '换个关键词或筛选条件，也可以记录新遇见的猫。' : '成为第一个记录者，给遇见的猫咪建一份档案吧。'
+				return this.hasFilter ? '换个关键词或筛选条件试试' : '记录你遇见的第一只猫'
 			},
-			emptyActionText: function() { return this.hasFilter ? '清空筛选，看看全部' : '＋ 新建猫咪档案' }
+			emptyActionText: function() { return this.hasFilter ? '查看全部' : '新建猫咪档案' }
 		},
 		onShow: function() {
 			if (!getToken()) {
@@ -167,7 +164,7 @@
 					this.pages = result.pages || 0
 					this.total = result.total || this.total
 				}).catch((err) => {
-					uni.showToast({ title: (err && err.message) || '暂时没有更多了', icon: 'none' })
+					uni.showToast({ title: (err && err.message) || '没有更多了', icon: 'none' })
 				}).then(() => { this.loadingMore = false })
 			},
 			doSearch: function() {
@@ -255,7 +252,6 @@
 	.grid-cell { width: calc(50% - 11rpx); margin-bottom: 24rpx; }
 	.load-more { height: 82rpx; margin: 6rpx 40rpx 0; border-radius: 999rpx; background: #fffdf9; border: 2rpx solid #eadccc; display: flex; align-items: center; justify-content: center; color: #b46043; font-size: 25rpx; font-weight: 700; }
 	.load-more.disabled { opacity: 0.55; }
-	.prototype-note { margin-top: 28rpx; text-align: center; color: #a99c90; font-size: 21rpx; line-height: 1.7; }
 	.fab { position: fixed; right: 34rpx; bottom: calc(156rpx + env(safe-area-inset-bottom)); z-index: 45; width: 106rpx; height: 106rpx; border-radius: 50%; background: linear-gradient(145deg, #f6925f, #e96143); display: flex; align-items: center; justify-content: center; box-shadow: 0 16rpx 32rpx rgba(224, 99, 66, 0.33); border: 4rpx solid rgba(255, 248, 241, 0.64); }
 	.fab:active { transform: scale(0.96); }
 	.fab-plus { color: #fffaf5; font-size: 65rpx; font-weight: 300; line-height: 1; margin-top: -4rpx; }
