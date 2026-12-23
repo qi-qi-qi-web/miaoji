@@ -1,14 +1,15 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.1）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.2）
 
 > 接手前先读完本文件，再读 [PLAN.md](PLAN.md) 的当前阶段与相关章节。**权威顺序：教师最新通知/课程材料 ＞ 冻结的 PLAN/需求文档/接口清单/schema ＞ 本协作摘要。** 如摘要与基线有细微出入，以 PLAN、文档和实际代码证据为准，并在 DEVLOG 记录更正。
 
 ## 1. 当前状态（2026-12-23）
 
-- **阶段：D2 需求与系统设计已落盘，待教师确认契约；尚未进入功能编码。** 不要声称后端能启动、接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
+- **阶段：D2 设计基线已落盘；D3 仅完成结构占位与依赖解析，尚未进入功能编码。** 不要声称后端能启动、接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
 - 工作区 `D:\miaoji` 是 Git 根目录，默认 `main`；远端 `origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）。交接版本以远端最终提交为准。
 - 已交付：`PLAN.md`、`README.md`、`docs/需求分析与系统设计文档.docx`（44 页 PDF 预览）、`docs/接口清单.md`、`docs/database/schema.sql`、`docs/diagrams/`、`docs/原型/` 七页 HTML/PNG 与总览。原型是**需求评审静态示意**，不是 App 截图；schema 仅静态核对/可选语法校验，未对真实 MySQL 执行。
-- `miaoji/` 是现有 HBuilderX 经典 uni-app 骨架（目前主要仍是默认页面与配置），不是已实现产品。后端 `backend/` 尚未创建。`backend/src/main/java/edu/nxu/miaoji/` 是 PLAN 约定的源码骨架路径。
-- **下一步**：先请教师确认 F01–F10/接口契约/设计文档；随后做 D1 环境回归、Boot 最小工程、现有 `miaoji/` 与后端 8080 的**真实连通**及地图模块基线验证，再按 PLAN 的 D1–D8 推进。D1 硬门槛未过，不得跳过直接做 D5；不要在本阶段偷偷开始功能编码。
+- `miaoji/` 是现有 HBuilderX 经典 uni-app 骨架：保留默认 `App.vue`、`main.js`、`pages/index/index.vue` 与 `pages.json`/`manifest.json`，新增页面/组件/API/工具文件全部只有注释占位。未新增前端依赖或页面路由配置。
+- `backend/` 已建立最小 Maven 工程：`pom.xml` 与 `README.md`、分层 Java 占位、`application-example.properties`、`templates/dashboard/cats.html`。45 个主 Java + 1 个测试文件只有 `package` 与 TODO 注释，**无类型、成员、注解或 Bean，无 `.class`，不可启动**。JDK17 离线 `mvn -o -DskipTests test-compile` 与 `dependency:tree` 成功只是结构验证，详见 DEVLOG E-015。
+- **下一步**：等待用户下一步编码任务；遵守本轮边界：不自行建库/建表/连接数据库（由用户操作）、不启动 MuMu、不启动 App/后端、暂不写具体实现。后续调试优先真机；确需新增 Maven 包时先说明必要性，不默认扩张依赖。
 
 ## 2. 文档地图与操作协议
 
@@ -22,10 +23,10 @@
 
 ## 3. 任务书硬约束（不可“优化”掉）
 
-- **技术栈**：JDK 17；Maven 3.9.x（镜像 id `nxu-course-mirror`、`mirrorOf=central`）；Spring Boot **4.0.8**，Boot 4 Web artifact 是 `spring-boot-starter-webmvc`（不是 `spring-boot-starter-web`）；JPA、Thymeleaf、MySQL 驱动 artifact 以课程第 1、16 课 pom 为准。MySQL **8.4.11**、3306、`utf8mb4`、`ddl-auto=validate`、非 root 最小权限账号、库 `train_<学号>`、连接串带 `characterEncoding=utf8`。后端端口 **8080**，时间 `yyyy-MM-dd HH:mm:ss`。
+- **技术栈**：JDK 17；Maven 3.9.x（镜像 id `nxu-course-mirror`、`mirrorOf=central`）；Spring Boot 按用户提供的参考 `D:\WEB2\spring-mvc-pratice\pom.xml` 固定 **4.1.1**（覆盖设计早期 4.0.8），Boot 4 Web artifact 是 `spring-boot-starter-webmvc`（不是 `spring-boot-starter-web`）；项目只保留参考工程的 `spring-boot-starter-webmvc`、`spring-boot-starter-thymeleaf`、`spring-boot-starter-data-jpa`、`mysql-connector-j`、测试作用域 `spring-boot-starter-test`，非必要不新增。MySQL **8.4.11**、3306、`utf8mb4`、`ddl-auto=validate`、非 root 最小权限账号、库 `train_<学号>`、连接串带 `characterEncoding=utf8`。后端端口 **8080**，时间 `yyyy-MM-dd HH:mm:ss`。
 - **App**：经典 uni-app（非 uni-app x）、**Vue 3 Options API**、JavaScript；只用 `data/methods/computed/onLoad/onShow`，禁止 `setup()`、`ref/.value/reactive`、TS、UTS；禁止第三方 UI 库、Spring Security、MyBatis-Plus、Lombok 等未声明依赖。禁止 H5 预览作为运行/验收方式。
 - **四项必做微课能力**：JPA 关联与分页；登录鉴权（内存 token Map、Bearer、storage key=`token`、失败 **HTTP 200 + JSON code 401**）；图片上传（MultipartFile + 静态映射 + DB 只存相对路径）；统一响应/全局异常。四者不得悄悄降级。
-- **路径**：现有前端工程在 `D:\miaoji\miaoji\`，后端将建 `D:\miaoji\backend\`。不要再用旧路径 `D:\期末实训` 或旧 `app/` 目录覆盖现有骨架。Android/HBuilderX 实际构建时留意工具对中文路径的限制，能实测才声明，勿擅移目录丢历史。
+- **路径**：现有前端工程在 `D:\miaoji\miaoji\`，后端结构占位已建在 `D:\miaoji\backend\`。不要再用旧路径 `D:\期末实训` 或旧 `app/` 目录覆盖现有骨架。Android/HBuilderX 实际构建时留意工具对中文路径的限制，能实测才声明，勿擅移目录丢历史。
 - **不可泄露**：真实数据库口令、AMap Web/Android Key、Keystore 与口令、token、签名私钥不进 Git/日志/前端响应/文档。真值只在 `.local-secrets/`（已忽略）或本机环境。密钥命名：`AMAP_ANDROID_KEY`、`AMAP_WEB_KEY`。`application-example.properties` 仅占位。
 
 ## 4. 冻结的产品与领域语义

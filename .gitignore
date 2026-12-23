@@ -3,6 +3,8 @@
 .env
 .env.*
 !.env.example
+application-local.properties
+backend/src/main/resources/application.properties
 *.jks
 *.keystore
 *.p12
@@ -17,4 +19,4 @@ target/
 .vscode/
 .DS_Store
 Thumbs.db
-
+~$*

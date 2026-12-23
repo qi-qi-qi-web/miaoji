@@ -1,10 +1,10 @@
 # 喵籍 · 校园观猫档案管理应用
 
-> **D2 需求与系统设计交付仓库 · 尚未进入功能编码**
+> **D2 设计基线已交付 · 当前仅建立 D3 工程结构与依赖占位，尚未功能编码**
 
 “喵籍”面向高校校园散养猫信息分散、观察记录缺乏沉淀的问题，以 **“一只猫一份可信档案”** 为核心：Android 端提供图鉴、详情、档案维护、公开观猫地图与投喂小记；Spring Boot 后端集中业务规则与数据访问；MySQL 8.4 保存五张核心表；同一数据库由 Thymeleaf **只读** 数据看板查询。
 
-> 本仓库当前交付的是**编码前的需求与设计基线**。`docs/原型/` 是需求评审用静态原型、`docs/diagrams/` 是设计图示，不是 App/后端运行截图。没有 APK，也不声称任何接口、地图 SDK 或数据库脚本已运行通过。
+> 本仓库已交付编码前的需求与设计基线，并按 2026-12-23 最新要求只建立 App/后端分层文件与 Maven 依赖占位。`docs/原型/` 是需求评审用静态原型、`docs/diagrams/` 是设计图示，不是 App/后端运行截图。没有 APK；占位没有业务实现，也不声称任何接口、地图 SDK 或数据库脚本已运行通过。
 
 ## 先看哪里
 
@@ -24,9 +24,16 @@
 - **功能编号**：F01 登录、F02 图鉴、F03 详情、F04 档案维护、F05 观猫地图、F06 定位附近、F07 观猫点选择、F08 投喂小记、F09 我的、F10 只读看板。
 - **五项技术能力**：统一响应与异常；token 鉴权；图片上传与静态映射；JPA 关联/分页/派生查询；高德后端逆地理与超时降级。
 - **数据表**：`user`、`spot`、`cat`、`cat_photo`、`feeding_log`；MySQL 8.4、InnoDB、`utf8mb4`。
-- **后端**：JDK 17、Maven 3.9.x、Spring Boot 4.0.8（`spring-boot-starter-webmvc`）、Spring Data JPA、Thymeleaf、MySQL；端口 8080。
-- **App**：经典 uni-app、Vue 3 Options API、JavaScript、无第三方 UI 库；现有 HBuilderX 工程在 [miaoji/](miaoji/)，目前仅为骨架。
+- **后端**：JDK 17、Maven 3.9.x；按用户提供的本机参考 `D:\WEB2\spring-mvc-pratice\pom.xml` 固定 Spring Boot **4.1.1**（覆盖设计早期记录的 4.0.8），沿用 `spring-boot-starter-webmvc`、Thymeleaf、Spring Data JPA、MySQL 驱动与测试 5 项直接依赖；端口 8080。工程见 [backend/README.md](backend/README.md)。
+- **App**：经典 uni-app、Vue 3 Options API、JavaScript、无第三方 UI 库；现有 HBuilderX 工程在 [miaoji/](miaoji/)，保留默认可运行骨架，新增的页面/组件/接口/工具文件均为注释占位。
 - **降级边界**：定位/逆地理为可选增强；定位失败回校园中心、逆地理上游失败仍返回公开观猫点；不以任何未声明方式把高德核心能力静默替换。
+
+## D3 结构占位快照（2026-12-23）
+
+- `backend/`：1 个最小 `pom.xml`、分层 Java 占位 45 个主源码 + 1 个测试文件、只读看板 HTML 注释占位与无真实参数的示例配置。新 Java 文件仅有 `package` 声明和 TODO 注释，没有类型、方法、注解或 Bean，因此 `target` 不产生 `.class`，后端不可启动。
+- `miaoji/`：新增 map/mine/login/cat 页面占位 5 个、组件占位 3 个、API 模块占位 5 个、公共工具占位 3 个，全部只有注释；不修改 HBuilderX 配置，不新增前端依赖。
+- **验证范围**：JDK 17 + Maven 3.9.12 离线 `test-compile` 与 `dependency:tree` 成功，只证明依赖解析/占位结构；未执行数据库 DDL/DML、未连接 MySQL、未启动 Spring Boot、未启动 MuMu、未运行 App。项目负责人将自行建库和连接，后续优先真机调试。
+- 交接细节、实际命令与依赖解析记录见 [DEVLOG.md](DEVLOG.md) E-015；当前边界同步在 [PLAN.md](PLAN.md)、[TODO.md](TODO.md) 与 [Agent.md](Agent.md)。
 
 ## 设计交付物
 
@@ -37,6 +44,7 @@
 | 接口契约 | `docs/接口清单.md`（14 REST + 1 看板 + 统一响应/错误码） | 已设计；JSON 样例已做语法校验；待教师确认后编码 |
 | 架构/流程/ER 图 | `docs/diagrams/` | 系统总体、功能、业务流、请求时序、ER 五类图 |
 | 交互原型 | `docs/原型/` | 7 页可点击 HTML、对应 PNG 与 `总览.png`；非 App 运行证据 |
+| 工程结构占位 | `backend/`、`miaoji/` 下 pages/components/api/utils | 仅文件名、目录、占位注释与 Maven 依赖；尚未实现/运行 |
 | 协作与追踪 | `PLAN.md`、`TODO.md`、`DEVLOG.md`、`Agent.md`、本 README | 已建立；后续实现须按 DEVLOG 追加真实记录 |
 
 ## 配置与保密状态

@@ -1,9 +1,11 @@
 # PLAN.md — 《喵籍》全栈综合实训实施计划
 
-> 版本：v1.1（2026-12-23 任务书复盘修订）　原版：v1.0（2026-12-16）
+> 版本：v1.2（2026-12-23 任务书复盘修订 + D3 结构口径补记）　原版：v1.0（2026-12-16）
 > 项目：**喵籍** — 校园流浪猫图鉴与观猫地图　｜　工作区：`D:\miaoji`　｜　默认分支：`main`
 > 远端：`origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）
-> **当前阶段：D2 需求与设计。尚未开始编码；未运行过后端、App 或数据库脚本。** D1–D8 是任务书的教学日程，不是对已完成工作的声称。下表的“状态”只认实际文件、命令结果、截图或运行证据。
+> **当前阶段：D2 设计基线已交付；按用户最新要求只建立工程结构、占位文件和 Maven 依赖，未编写业务编码。** 未运行过后端、App 或数据库脚本。D1–D8 是任务书的教学日程，不是对已完成工作的声称。下表的“状态”只认实际文件、命令结果、截图或运行证据。
+>
+> **2026-12-23 晚补充边界（优先于下文旧阶段措辞）**：后端仅建 `backend/` 空分层与占位；数据库由项目负责人自行建立、配置并连接，开发方不得建库/建表/导种子/连接/执行 SQL。后续调试尽量使用真机，**不要启动 MuMu 模拟器**。后端 Spring Boot 版本以用户提供参考 `D:\WEB2\spring-mvc-pratice\pom.xml` 的 **4.1.1** 为准，覆盖设计早期记载的 4.0.8；沿用其 5 项直接依赖，不随意新增包。
 
 ---
 
@@ -32,6 +34,7 @@
 - **已做（设计/配置）**：`docs/database/schema.sql`（5 表 DDL）；`docs/需求分析与系统设计文档.docx`（3,274,879 字节；PDF 预览 44 页；22 张表、6 幅插图；章节 2–4 共 6,425 汉字，超过 2,000 字要求）；`docs/diagrams/` 五类图 PNG（其中 ER/系统总体/功能架构/业务流程图附 DOT/SVG 图源）；`docs/接口清单.md`（14 REST+1 看板）；`docs/原型/` 七页可点击 HTML/PNG 与总览；本 PLAN；根 README/.gitignore；Git 提交并推送。
 - **已做（外部平台）**：高德控制台的包名、发布版 SHA1 与调试版 SHA1 均已绑定到 Android Key，并重新打开设置确认保存；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。调试指纹只用于本地 debug 包，不改变“发布签名与发布包以发布证书为准”的门禁。
 - **已做（托管证据）**：设计提交 `638948556a16f33cd9cb3aeb9e4e0f35db776886` 已推送 `origin/main`，`git ls-remote` 与从公开远端浅克隆的树哈希均核对一致；本机 `.local-secrets/`、真实 Key/Keystore 均未入库。详见 DEVLOG E-013。
+- **已做（仅结构占位）**：`backend/` 最小 `pom.xml`（Boot 4.1.1、沿用参考 5 项依赖）+ 45 个主 Java/1 个测试占位；`miaoji/` 8 个页面/组件 Vue 占位与 8 个 API/工具 JS 占位。它们只有注释（Java 另有 package 声明），无类型/方法/路由/映射，没有任何 `.class`。JDK17 下离线 `test-compile` 仅证明依赖解析和源码结构；**不是业务实现、运行或数据库验收**。详见 E-015。
 - **仍待实际验证**：App 是否能在目标模拟器/真机请求到 Spring Boot（D1 真正硬门槛）；高德 Android SDK 在地图组件中是否显示、定位是否可用、发布包地图是否可见；MySQL DDL 实际建表；所有 API、App 端行为及 APK。
 - **不是本轮承诺的产物**：源代码、运行截图、APK、录屏是 D3–D7 的实现/验收物；当前不可写“已通过”。需求设计中的接口/字段是冻结契约，编码开始后不得静默偏离。
 
@@ -138,7 +141,7 @@
 
 ## 4. 技术架构与工程口径
 
-**不可协商的课程口径**：JDK 17；Maven 3.9.x（阿里云镜像 id `nxu-course-mirror`，mirrorOf 保持 `central`）；Spring Boot 4.0.8，Boot 4 Web artifact 是 `spring-boot-starter-webmvc`；JPA、Thymeleaf、MySQL 驱动版本以课程第 1、16 课 pom 为准。MySQL 8.4.11、3306、utf8mb4，库 `train_<学号>`，沿用课程最小权限账号（不能用 root），连接串带 `characterEncoding=utf8`。后端 8080；`ddl-auto=validate`；时间统一 `yyyy-MM-dd HH:mm:ss`。
+**不可协商的课程口径**：JDK 17；Maven 3.9.x（阿里云镜像 id `nxu-course-mirror`，mirrorOf 保持 `central`）；Spring Boot 以用户 2026-12-23 提供参考 pom 的 **4.1.1** 为准，Boot 4 Web artifact 是 `spring-boot-starter-webmvc`；直接依赖固定为参考的 `spring-boot-starter-webmvc`、`spring-boot-starter-thymeleaf`、`spring-boot-starter-data-jpa`、`mysql-connector-j`、测试作用域 `spring-boot-starter-test`，非必要不新增。MySQL 8.4.11、3306、utf8mb4，库 `train_<学号>`，沿用课程最小权限账号（不能用 root），连接串带 `characterEncoding=utf8`；但**当前由项目负责人自己建库、配置与连接，不由开发方操作**。后端 8080；`ddl-auto=validate`；时间统一 `yyyy-MM-dd HH:mm:ss`。
 
 ```
 Android App（经典 uni-app / Vue 3 Options API / JavaScript）
@@ -147,7 +150,7 @@ Android App（经典 uni-app / Vue 3 Options API / JavaScript）
        └─ <map> / uni.getLocation           └─ 登录接口免 token；其余 /api/** 受 AuthInterceptor 保护
           （高德 Android SDK）                                 │
                                                                ▼
-Spring Boot 4.0.8 :8080
+Spring Boot 4.1.1（参考本机 pom） :8080
   Controller → Service → Repository → MySQL 8.4.11
   Service ── HTTPS ──> 高德 Web 服务 API（仅后端环境变量 AMAP_WEB_KEY）
   Controller ──> Thymeleaf 只读看板 /dashboard/cats
@@ -193,7 +196,7 @@ miaoji/  # 现有 uni-app 工程（项目根同名子目录，保留以便 HBuil
 └── package.json（如课程工程需要；不引入第三方 UI 库）
 ```
 
-- baseURL 只在 `utils/config.js`：MuMu 模拟器先试 `http://10.0.2.2:8080`，不通再查 8080/10.0.2.2；真机用电脑局域网 IP 的 8080，确保同一网络/防火墙放行。文档与错误提示不散落 URL；演示账号只写 README。
+- baseURL 只在 `utils/config.js`：后续调试**优先真机**，用电脑局域网 IP 的 8080，确保同一网络/防火墙放行；**当前不启动 MuMu 模拟器**，历史 10.0.2.2 记录不再作为当前操作步骤。占位文件暂不填 baseURL 或账号。文档与错误提示不散落 URL；演示账号只写 README。
 - `utils/request.js`：统一拼 `BASE_URL + path`、自动带 `Authorization: Bearer ${token}`、对 code 401/403 等统一处理（401 清 token 并跳登录），loading/错误由页面三态承接；`uni.uploadFile` 单独封装也要带 token 并解析统一响应。token 的本地 key 必须为 `token`（`uni.setStorageSync('token', ...)` / `getStorageSync`）。
 - 仅 Vue 3 Options API：`data()`、`methods`、`computed`、`onLoad/onShow`；不写 `setup()`、`ref`、`.value`、TS、UTS。所有页面使用内置组件 + 手写 CSS。
 - `pages.json`：3 个 TabBar（图鉴/地图/我的）；非 Tab 页不能出现在 TabBar。`manifest.json` 配 Android 包名 `com.qiqiqi.miaoji`、高德 Android 地图/定位 SDK Key/模块，发布证书本地保管，真实配置不提交。

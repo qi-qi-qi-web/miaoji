@@ -284,6 +284,29 @@
 
 ---
 
+## E-015 | 2026-12-23 傍晚 | D3 结构准备 | 仅建立后端/App 占位与最小 Maven 依赖，不实现业务、不操作数据库、不启动设备
+
+**目标（用户最新指令）**：现在只搭项目结构和对应文件、导入 Maven 依赖；以文件名占位，暂不实现具体编码。数据库由用户自行建立并连接，不得开发方操作；不要启动 MuMu，以后优先真机；尽量沿用本机 `D:\WEB2\spring-mvc-pratice\pom.xml` 的 Maven 组件，非必要不加新包。
+
+**实际执行与产出**：
+
+1. 读取参考 pom：parent `spring-boot-starter-parent:4.1.1`、`java.version=17`，直接依赖为 `spring-boot-starter-webmvc`、`spring-boot-starter-thymeleaf`、`spring-boot-starter-data-jpa`、`mysql-connector-j`、测试作用域 `spring-boot-starter-test`。新建 `backend/pom.xml`，仅改本项目坐标/描述并显式设源码编码 UTF-8，保留上述五项与 `spring-boot-maven-plugin`；没有新增校验、Security、Lombok、MyBatis 等依赖。用户最新指定覆盖 D2 文档的 4.0.8 记载，以 4.1.1 为后续编码口径；本节不改写历史设计交付记录。
+2. 新建 `backend/src/main/java/edu/nxu/miaoji/` 分层占位：入口 1、controller 7、service 6、repository 5、entity 5、dto 12、common 5、config 4，共 45 个主文件；测试占位 1 个；`application-example.properties` 与 `templates/dashboard/cats.html` 仅注释。全部 Java 无类型/成员/注解/Bean，只有 `package` 与 TODO，资源不含真实配置或模板实现。
+3. 在现有 HBuilderX `miaoji/` 中新增页面占位 5（map/mine/login/cat.detail/cat.edit）、组件占位 3（cat-card/state-view/feeding-sheet）、API 占位 5（auth/cats/spots/map/feeding）、工具占位 3（config/request/format），共 16 个，仅注释。保留原默认 `App.vue`、`main.js`、`pages/index/index.vue`、`pages.json` 与 `manifest.json` 不动；不新增前端依赖、不写页面脚本/样式。
+4. `backend/README.md` 记目录职责与边界；根 `.gitignore` 追加 `application-local.properties`、`backend/src/main/resources/application.properties` 与被 Word 打开的 `~$*` 锁文件规则。`README.md`、`PLAN.md`、`TODO.md`、`Agent.md` 仅同步当前阶段、版本覆盖、真机优先/禁自行 DB 与占位事实，历史设计章节不重写。
+
+**实际验证（2026-12-23 18:03 左右，JDK17.0.1、Maven3.9.12，仅本机离线）**：
+
+- 设置 `JAVA_HOME=C:\Program Files\Java\jdk-17.0.1` 后运行 `mvn.cmd -B -ntp -o -DskipTests test-compile`：`Compiling 45 source files`、`Compiling 1 source file`、`BUILD SUCCESS`，总耗时 16.535 s；`target/classes` 与 `target/test-classes` 的 `.class` 总数 **0**，说明只是可解析的空占位，没有生成可运行组件。
+- 运行 `mvn.cmd -B -ntp -o dependency:tree`：`BUILD SUCCESS`；解析到 Boot 4.1.1 的 WebMVC/Tymeleaf/JPA/Test、Spring 7.0.9、Tomcat 11.0.24、Hibernate 7.4.5.Final、Thymeleaf 3.1.5.RELEASE、MySQL Connector/J 9.7.0 等传递依赖（版本由 Boot parent 管理）；XML 对比参考 pom 的五项直接依赖 groupId/artifactId/scope 完全一致。该命令仅解析本机已有缓存，不是联网部署或运行验证。
+- 扫描新增文件：66 个新增文件中 64 个为占位（46 Java + 8 Vue + 8 JS + 2 resources），其余为 `pom.xml`、`backend/README.md`；新增 Vue/JS 全为注释，新增 Java 除 `package` 外全为注释。临时 Maven 日志与 `target/` 位于忽略区，不入库。
+
+**明确未做**：未编写任何业务逻辑、接口函数、类型、映射或路由；未启动 Spring Boot（无 main/无业务 Bean）、未运行 App/HBuilderX、未启动 MuMu 或真机；未连接网络数据库、未建库/建表/导入种子、未执行 SQL 或访问 `schema.sql` 的真实数据库；未新增或修改任何数据库对象。真实高德 Key/签名仍只在忽略区，未进入本次新增文件或日志。
+
+**结论/下一步**：工程结构与依赖声明已就绪，功能性实现仍全部待办。等用户下一步明确编码范围后再分层实现；数据库由用户建立并连接，调试优先真机，必要时新增包先说明理由。
+
+---
+
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
 
 ```
@@ -330,6 +353,7 @@
 | EV-008 | 需求分析与系统设计 DOCX、PDF、五类设计图 | `docs/需求分析与系统设计文档.*`、`docs/diagrams/`；E-011 | 已完成并审查；非运行证据 |
 | EV-009 | 7 页可点击 HTML/PNG 原型与总览 | `docs/原型/`；E-011 | 评审静态原型；非 App 截图 |
 | EV-010 | Git 首次提交/远端核对 | E-013；设计提交 `6389485`；回读远端树哈希与本地一致 | 已推送验证；后续文档提交以 `origin/main` 为准 |
+| EV-011 | D3 结构占位、参考 pom 依赖与离线编译验证 | `backend/`、`miaoji/` 新增占位；DEVLOG E-015；Maven 日志仅在忽略区 | 仅依赖解析/结构通过；无实现、无 .class、无 DB/App 运行 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
@@ -340,5 +364,6 @@
 |---|---|---|---|
 | 2026-12-16 v1.0 | 初次创建四份规划文档；项目全名改为《喵籍》——校园流浪猫影像档案与观猫地图；投喂日志由早期主功能降为详情附属；新增 spot/cat_photo/地图接口，高德为特色；对齐任务书 JDK17、纯英文源码路径、Boot 4 web artifact 等口径 | 用户新要求 + 任务书约束 + 桌面调研 | PLAN.md / TODO.md / DEVLOG.md / Agent.md |
 | 2026-12-23 v1.1 | 按任务书复盘计划；统一 F 编号、角色、枚举、字段/接口/安全与降级声明；形成需求设计文档、五表 schema、14 REST+1 看板、五类图、七页原型；记录发布 SHA1/包名与高德 Key 配置事实；更新交接状态与托管 | 用户 2026-12-23 要求：编码前完成需求分析及设计，补齐未覆盖计划，配置高德 API 并托管 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md /.gitignore / docs/** |
+| 2026-12-23 v1.2 | 当前阶段改为 D3 仅结构占位；记 Boot 4.1.1 覆盖 4.0.8、沿用参考五依赖；明确不自行 DB、不启动 MuMu、优先真机；记录 66 新增文件与离线依赖/编译验证 | 用户 2026-12-23 晚：只搭结构/占位/导入依赖，数据库由用户操作，真机优先，继承本机 pom | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / .gitignore / backend/** / miaoji/** |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。
