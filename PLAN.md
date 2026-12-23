@@ -1,9 +1,9 @@
 # PLAN.md — 《喵籍》全栈综合实训实施计划
 
-> 版本：v1.3（2026-12-23 晚：D3 配置实现与数据库连接授权更新）　历史：v1.2 结构口径补记、v1.0（2026-12-16）
+> 版本：v1.4（2026-12-23 晚：D5 前端原型骨架已实现并验证）　历史：v1.3 配置实现、v1.2 结构口径补记、v1.0（2026-12-16）
 > 项目：**喵籍** — 校园流浪猫图鉴与观猫地图　｜　工作区：`D:\miaoji`　｜　默认分支：`main`
 > 远端：`origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）
-> **当前阶段：D2 设计基线已交付；D3 已开始。** 用户已提供并连接本地数据库，随后明确要求「数据库已连接，现在实现Spring Boot配置」。本轮已完成/实测基础配置、认证拦截和上传静态映射；业务接口/App 仍待实现。D1–D8 是教学日程，不是对已完成工作的声称；以文件、命令与运行证据为准。
+> **当前阶段：D2 设计基线已交付；D3 后端基础配置已实现；D5 前端原型骨架已先行实现并验证。** 用户已提供并连接本地数据库；后端完成基础配置、认证拦截与上传静态映射，业务接口仍待实现。随后用户明确要求「现在可以开始分模块编码了，首先实现前端的原型骨架」：`miaoji/` 已从注释占位变为可点击的六页三 Tab 原型，本地 mock 可持久化演示，但默认仍是原型数据，未与真实业务 API、高德 SDK 或真机联调。D1–D8 是教学日程，不是对已完成工作的声称；以文件、命令与运行证据为准。
 >
 > **2026-12-23 晚最新边界（优先于下文旧阶段措辞）**：用户已提供数据库并连接，授权本轮只读连接/启动校验；不得自行建库、建表、导种子、修改表数据或把 `ddl-auto` 改为 update。当前本地项目数据库名为 `miaoji`，真实凭据只存被忽略的本机配置。后续调试尽量使用真机，**不要启动 MuMu 模拟器**。后端 Spring Boot 版本以用户提供参考 `D:\WEB2\spring-mvc-pratice\pom.xml` 的 **4.1.1** 为准，覆盖设计早期记载的 4.0.8；沿用其 5 项直接依赖，不随意新增包。
 
@@ -34,8 +34,9 @@
 - **已做（设计/配置）**：`docs/database/schema.sql`（5 表 DDL）；`docs/需求分析与系统设计文档.docx`（3,274,879 字节；PDF 预览 44 页；22 张表、6 幅插图；章节 2–4 共 6,425 汉字，超过 2,000 字要求）；`docs/diagrams/` 五类图 PNG（其中 ER/系统总体/功能架构/业务流程图附 DOT/SVG 图源）；`docs/接口清单.md`（14 REST+1 看板）；`docs/原型/` 七页可点击 HTML/PNG 与总览；本 PLAN；根 README/.gitignore；Git 提交并推送。
 - **已做（外部平台）**：高德控制台的包名、发布版 SHA1 与调试版 SHA1 均已绑定到 Android Key，并重新打开设置确认保存；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。调试指纹只用于本地 debug 包，不改变“发布签名与发布包以发布证书为准”的门禁。
 - **已做（托管证据）**：设计提交 `638948556a16f33cd9cb3aeb9e4e0f35db776886` 已推送 `origin/main`，`git ls-remote` 与从公开远端浅克隆的树哈希均核对一致；本机 `.local-secrets/`、真实 Key/Keystore 均未入库。详见 DEVLOG E-013。
-- **已做（D3 基础配置，2026-12-23 晚）**：`backend/` 已实现 `MiaojiApplication`、`JacksonTimeConfig`、`StaticResourceConfig`、`AuthTokenStore`、`AuthInterceptor`、`WebConfig`；其余分层/看板/App仍为占位。`mvn -o -q test` 6 项通过；JAR 在 8080 启动，Hikari 连接用户准备的 `miaoji` 库，`ddl-auto=validate`、`open-in-view=false` 生效；上传目录只读 GET 200、目录/不存在404；`/api/**` 缺失/无效 token 返回 HTTP200+code401、无宽 CORS。未执行 DDL/DML。详见 E-016。
-- **仍待实际验证**：登录/统一响应/业务接口与实体映射、App → 自己 Boot 的真实请求、高德 Android SDK 地图/定位与后端 regeo、发布包与 APK；本轮仅证明配置启动、连接、静态映射和拦截行为，不把这些写成业务已通过。
+- **已做（D3 基础配置，2026-12-23 晚）**：`backend/` 已实现 `MiaojiApplication`、`JacksonTimeConfig`、`StaticResourceConfig`、`AuthTokenStore`、`AuthInterceptor`、`WebConfig`；其余业务分层/看板仍为占位（前端占位已按下条更新）。`mvn -o -q test` 6 项通过；JAR 在 8080 启动，Hikari 连接用户准备的 `miaoji` 库，`ddl-auto=validate`、`open-in-view=false` 生效；上传目录只读 GET 200、目录/不存在404；`/api/**` 缺失/无效 token 返回 HTTP200+code401、无宽 CORS。未执行 DDL/DML。详见 E-016。
+- **已做（D5 前端原型骨架，2026-12-23 晚）**：`miaoji/` 六页与三 Tab、`app-tabbar`、`cat-card`/`state-view`/`feeding-sheet`、`api/`、`utils/`、`mock/index.js` 已实现；默认 `USE_MOCK=true`，登录 `qiqi / demo123` 仅本地演示。已有 SFC 静态校验、mock 20 项运行测试、真实 uni-app H5 构建和 390×844 CDP 烟测 5/5 的证据；地图仍是 CSS 示意，未做真机/高德 SDK/真实上传与后端联调。详见 E-017。
+- **仍待实际验证**：登录/统一响应/业务接口与实体映射、App → 自己 Boot 的真实请求、真机页面/设备能力（相册相机/上传）、高德 Android SDK 地图/定位与后端 regeo、发布包与 APK；本阶段只证明后端配置启动/连接/静态映射/拦截，以及前端本地 mock 骨架的 H5 编译与烟测，不把这些写成真实业务或真机验收已通过。
 - **不是当前承诺的产物**：未实现功能、运行截图、APK、录屏仍属于后续；需求设计中的接口/字段是冻结契约，编码开始后不得静默偏离。
 
 ---

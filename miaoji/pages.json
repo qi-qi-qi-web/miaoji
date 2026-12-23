@@ -1,17 +1,40 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+	"pages": [
+		{
+			"path": "pages/login/login",
+			"style": { "navigationBarTitleText": "喵籍 · 登录" }
+		},
 		{
 			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "uni-app"
-			}
+			"style": { "navigationBarTitleText": "喵籍 · 图鉴" }
+		},
+		{
+			"path": "pages/cat/detail",
+			"style": { "navigationBarTitleText": "猫咪详情" }
+		},
+		{
+			"path": "pages/cat/edit",
+			"style": { "navigationBarTitleText": "新建 / 编辑档案" }
+		},
+		{
+			"path": "pages/map/map",
+			"style": { "navigationBarTitleText": "观猫地图" }
+		},
+		{
+			"path": "pages/mine/mine",
+			"style": { "navigationBarTitleText": "我的" }
 		}
 	],
 	"globalStyle": {
+		"navigationStyle": "custom",
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
+		"navigationBarTitleText": "喵籍",
+		"navigationBarBackgroundColor": "#FBF7F1",
+		"backgroundColor": "#FBF7F1",
+		"backgroundTextStyle": "dark",
+		"app-plus": {
+			"bounce": "none"
+		}
 	},
 	"uniIdRouter": {}
 }

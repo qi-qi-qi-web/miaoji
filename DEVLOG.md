@@ -331,6 +331,28 @@
 
 ---
 
+## E-017 | 2026-12-23 晚 | D5 前端原型骨架 | 六页、三 Tab、easycom 组件与可持久化本地演示数据完成，H5 编译与 390×844 烟测通过
+
+**目标**：用户指示「现在可以开始分模块编码了，首先实现前端的原型骨架」。本轮先把 `miaoji/` 从注释占位做成可点击、可重复演示的前端原型；不提前声称真实登录、后端业务接口、高德 SDK 底图/定位、相册/相机或真机运行已验收。
+
+**实际实现/产物**：
+
+1. `miaoji/pages.json` 配六个页面；`pages/login/login` 为入口，`pages/index/index`、`pages/map/map`、`pages/mine/mine` 为底部固定 Tab，`pages/cat/detail` 为详情、`pages/cat/edit` 为新建/编辑共用表单。`App.vue` 与公共样式统一暖米色/珊瑚橙/墨绿、页面安全区和 `page-with-tab` 留白。新增 `components/app-tabbar/app-tabbar.vue` 自绘 TabBar，以 `getCurrentPages()` 的当前路由标记当前项并用 `reLaunch` 切 Tab。
+2. `components/cat-card/cat-card.vue` 与 `state-view/state-view.vue` 实现 easycom 的 props 输入、`$emit('select')`/`$emit('retry')` 事件；`feeding-sheet/feeding-sheet.vue` 是详情底部附属投喂表单，可关闭、前端校验、提交并刷新记录。首页用 `state-view` 展示加载/空/错误重试；卡片数据不是静态写死。
+3. 六页真实可交互：登录页演示账号校验与 token 存储；图鉴页有搜索/状态筛选/排序、每页四条的“看下一页”、空态/错误态、新建与进入详情；详情页有封面/相册占位、属性/故事/观猫点/最近投喂、收藏、本人档案编辑删除入口，普通用户仅读可投喂；表单页复用于新建/编辑，校验名字/毛色/性别/必填项并维护封面与相册顺序；地图页为**CSS 示意底图**与公开点位、点位卡片、猫卡，点击“定位并排序”走模拟定位后按其距离排序；我的页显示档案、投喂、本地收藏与退出登录。
+4. `miaoji/mock/index.js` 是本地演示数据层：同源 6 只原创示意猫、4 个公开观猫点、一个演示账号 `qiqi / demo123`、相册及投喂记录；保存到带版本号的本地存储。图鉴分页/筛选、详情、新建/编辑、删除、归属校验、在校才能投喂、投喂倒序、收藏去重、搜索历史上限、模拟定位排序等服务流程都在本地可重复执行。`api/auth|cats|feeding|map|spots.js` 在 `utils/config.js` 的 `USE_MOCK` 分支调用它；默认 `USE_MOCK = true`，演示密码仅用于本地 mock，不是后端正式凭据，也不写入高德 Key。`utils/request.js` 保留统一请求封装；`utils/format.js` 提供日期、距离、统计、视觉占位与坐标范围辅助。真实后端接口、相册相机、高德 Android/Web Key 均未在本轮接入或验证。
+
+**验证证据（真实运行，不只静态浏览）**：
+
+- 静态编译校验：用 HBuilderX 随附 Vue `compiler-sfc` 解析全部 11 个 `.vue` 与 11 个 JS 模块（含语法检查），失败 0；模板标签、Options API 结构和 easycom 路径检查通过。
+- 模拟数据层运行时：Node esbuild 打包真实 `mock/api/format/request` 模块后 `node` 执行，20/20 通过；覆盖登录成功/失败、分页与筛选、点位统计、详情/相册/最近投喂、新建/编辑/删除、归属 403、投喂 409/400/404、级联删除、收藏/历史、附近排序、退出与数据重置。结果 `RUNTIME_TEST_SUMMARY {"passed":20,"failed":0,"total":20}`。其余脚本、完整日志位于被忽略的 `.local-secrets/build/`。
+- 真正 uni-app H5 构建：使用 HBuilderX 自带 Vite 插件（`HX_APP_ROOT=D:\HBuilderX`）在临时副本离线构建，63 modules transformed，退出 0，输出六页异步 chunk、公共组件与样式；这证明 uni-app 编译链能产出可运行 H5，不等同于 APK/真机或后端联调证据。临时构建副本后来删除，构建产物保留在忽略目录 `.local-secrets/h5-dist/`。
+- 真实浏览器烟测：用临时无头 Edge 配合 CDP 将视口设为 390×844（Windows 无头窗口最小宽度 500 会裁切 CLI 截图，所以采用设备指标模拟），打开打包后的页面；从登录页实际输入并点击，真实 hash 路由进入图鉴（4 张首屏卡、找到 6 只、token 已存储），点击首卡进入 `detail?id=101`，返回后通过底部 Tab 到地图与我的，均出现对应内容。最终 `CDP_SMOKE_SUMMARY {"passed":5,"exceptions":0,"consoleErrors":0}`。真实 H5 截图留在忽略目录 `.local-secrets/previews/h5-*-cdp.png`。临时静态服务器、无头浏览器和构建副本均已清理。
+
+**边界与下一步**：本轮只是前端原型骨架，可演示数据是本地 mock，地图是 CSS 示意，不显示真实高德底图或实时定位，也没有真实上传/设备权限证据；未完成 HBuilderX 真机预览、HTTP 连接自建 Boot、真实高德 SDK、云打包 APK。下一步待前端骨架确认后再逐模块接真实后端与真机；不得把本页中的演示记录当作 MySQL 查询或接口验收结果。
+
+---
+
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
 
 ```
@@ -379,6 +401,7 @@
 | EV-010 | Git 首次提交/远端核对 | E-013；设计提交 `6389485`；回读远端树哈希与本地一致 | 已推送验证；后续文档提交以 `origin/main` 为准 |
 | EV-011 | D3 结构占位、参考 pom 依赖与离线编译验证 | `backend/`、`miaoji/` 新增占位；DEVLOG E-015；Maven 日志仅在忽略区 | 仅依赖解析/结构通过；无实现、无 .class、无 DB/App 运行 |
 | EV-012 | D3 Boot 配置实现、单元测试、真启动与 HTTP 探针 | DEVLOG E-016；`backend/src/main/java/.../config`、`service/AuthTokenStore`、`backend/src/test/...`；忽略区 `.local-secrets/previews/spring-boot-config-*.log` 与 `-http-smoke.txt` | 6 测试通过；真 MySQL 启动/静态映射/401 通过；业务 API/App 未实现 |
+| EV-013 | D5 前端原型骨架：六页三 Tab、组件、本地 mock 与运行测试 | `miaoji/` 页面/组件/API/mock/utils；DEVLOG E-017；忽略区 `.local-secrets/build/frontend_skeleton_*`、`h5_cdp_smoke_test.mjs` 与 `previews/h5-*-cdp.png` | SFC 静态校验通过；mock 20/20；真实 H5 构建成功；CDP 烟测 5/5；非真机/非真实 API/非高德 SDK 验收 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
@@ -391,5 +414,6 @@
 | 2026-12-23 v1.1 | 按任务书复盘计划；统一 F 编号、角色、枚举、字段/接口/安全与降级声明；形成需求设计文档、五表 schema、14 REST+1 看板、五类图、七页原型；记录发布 SHA1/包名与高德 Key 配置事实；更新交接状态与托管 | 用户 2026-12-23 要求：编码前完成需求分析及设计，补齐未覆盖计划，配置高德 API 并托管 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md /.gitignore / docs/** |
 | 2026-12-23 v1.2 | 当前阶段改为 D3 仅结构占位；记 Boot 4.1.1 覆盖 4.0.8、沿用参考五依赖；明确不自行 DB、不启动 MuMu、优先真机；记录 66 新增文件与离线依赖/编译验证 | 用户 2026-12-23 晚：只搭结构/占位/导入依赖，数据库由用户操作，真机优先，继承本机 pom | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / .gitignore / backend/** / miaoji/** |
 | 2026-12-23 v1.3 | D3 进入配置实现：Boot 入口、Jackson 时间、上传只读映射、token 存储/Bearer 拦截已实现并实测；记录 6 项单测、真实启动与 HTTP 结果；业务接口仍未实现 | 用户 18:26 告知数据库已连接并要求实现 Spring Boot 配置 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / backend/README.md / backend/** / .gitignore |
+| 2026-12-23 v1.4 | 前端骨架从占位进入可运行原型：六页、三 Tab、easycom 组件、本地 mock 与交互；记录 SFC 校验、mock 运行时、H5 构建及 CDP 证据与降级边界 | 用户 21:34 指示先分模块实现前端原型骨架 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / miaoji/** |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。

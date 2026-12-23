@@ -1,16 +1,16 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.3）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.4）
 
 > 接手前先读完本文件，再读 [PLAN.md](PLAN.md) 的当前阶段与相关章节。**权威顺序：教师最新通知/课程材料 ＞ 冻结的 PLAN/需求文档/接口清单/schema ＞ 本协作摘要。** 如摘要与基线有细微出入，以 PLAN、文档和实际代码证据为准，并在 DEVLOG 记录更正。
 
 ## 1. 当前状态（2026-12-23）
 
-- **阶段：D2 设计基线已落盘；D3 进行中。** 2026-12-23 用户告知数据库已连接并要求实现 Spring Boot 配置。当前已实现并实测后端基础配置、进程内 token 存储/Bearer 拦截和上传目录只读静态映射；**业务实体、Repository、Service/Controller、统一异常、真实登录、上传接口、地图调用与 App 功能尚未实现**。不要声称业务接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
+- **阶段：D2 设计基线已落盘；D3 后端基础配置已实现；D5 前端原型骨架已先行完成。** 2026-12-23 晚用户要求先实现前端原型骨架。当前前端六页三 Tab、easycom 组件、本地 mock 数据/接口与交互已实现并可重复演示；后端仍是基础配置与拦截，**业务实体、Repository、Service/Controller、统一异常、真实登录、上传接口、地图调用尚未实现**。不要声称业务接口已调通、真实高德底图已显示、真机/相册相机已验证、数据库脚本已执行或 APK 可运行。
 - 工作区 `D:\miaoji` 是 Git 根目录，默认 `main`；远端 `origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）。交接版本以远端最终提交为准。
 - 已交付：`PLAN.md`、`README.md`、`docs/需求分析与系统设计文档.docx`（44 页 PDF 预览）、`docs/接口清单.md`、`docs/database/schema.sql`、`docs/diagrams/`、`docs/原型/` 七页 HTML/PNG 与总览。原型是**需求评审静态示意**，不是 App 截图；schema 仅静态核对/可选语法校验，未对真实 MySQL 执行。
-- `miaoji/` 是现有 HBuilderX 经典 uni-app 骨架：保留默认 `App.vue`、`main.js`、`pages/index/index.vue` 与 `pages.json`/`manifest.json`，新增页面/组件/API/工具文件全部只有注释占位。未新增前端依赖或页面路由配置。
+- `miaoji/` 是经典 uni-app（Vue 3 Options API、JavaScript）前端原型：`pages.json` 已配登录/图鉴/详情/编辑/地图/我的六页，底部三 Tab 由 `components/app-tabbar` 实现；`cat-card`、`state-view`、`feeding-sheet` 使用 props 入、事件出；`utils/config.js` 默认 `USE_MOCK=true`，`mock/index.js` 保存本地演示数据，`api/` 按此分支调用。演示账号 `qiqi / demo123` 仅本地 mock，地图为 CSS 示意，不是高德 SDK。验证见 E-017：SFC 静态、mock 运行时 20/20、真实 uni-app H5 构建与 390×844 CDP 烟测 5/5；这些不是真机/真 API 证据。忽略目录的 `.local-secrets/previews/h5-*-cdp.png` 为实际打包 H5 截图，`docs/原型/` 仍是独立需求原型。
 - `backend/`：可启动的 Boot 4.1.1 / Java 17 Maven 工程，仍只保留参考五项直接依赖。已实现 `MiaojiApplication`、`config/JacksonTimeConfig`、`config/StaticResourceConfig`、`service/AuthTokenStore`、`config/AuthInterceptor`、`config/WebConfig`，添加 6 项通过的单元测试。`mvn -o -q test` 通过；打包 JAR 使用用户已连接数据库的真实本机配置在 8080 启动，Hikari 连接成功、JPA `validate` 初始化成功；本地上传测试文件只读 GET 200、目录/缺失404；`/api/**`（除登录路径）缺失/无效 token 为 HTTP200+code401、无宽 CORS。临时进程已停止。详见 DEVLOG E-016 与 `backend/README.md`。
 - `application-example.properties` 是跟踪的环境变量占位模板；真实 `backend/src/main/resources/application.properties` 仅在本地忽略文件，含用户本地凭据，禁止读取到提交/文档/回复。`backend/uploads/` 已忽略。`AuthController/AuthService` 仍是占位，登录/业务接口不可用。
-- **下一步**：等待用户下一步编码任务；遵守边界：用户已提供数据库并授权只读启动校验，但不自行建库/建表/导种子/修改数据、不将 `ddl-auto` 改为 update、不启动 MuMu、不运行 App。后续调试优先真机；确需新增 Maven 包时先说明必要性，不默认扩张依赖。
+- **下一步**：等待用户确认下一模块。前端先保留 mock 分支作为可重复演示；接入时逐模块切换真实后端并做真机验证，不能把 H5/本地 mock 通过当作真实接口或设备能力验收。遵守边界：不自行建库/建表/导种子/修改数据、不将 `ddl-auto` 改为 update、不启动 MuMu；后续调试优先真机；确需新增 Maven 包时先说明必要性，不默认扩张依赖。
 
 ## 2. 文档地图与操作协议
 
@@ -61,5 +61,5 @@
 - 一票否决：App 无法运行、后端无法启动、ER 与实际不符、接口清单与代码不符、截图与最终代码不符。必扣：注释与行为不符、未声明降级、仓库真实密码。不要靠改文档掩盖失败。
 - **验证优先**：命令实际返回、页面/设备截图、接口请求+HTTP状态+JSON、DB查询结果才算证据；设计静态产物明确标注“设计/原型/未运行”。图片/原型可用作需求证据，不得冒充运行截图。
 - **收尾五件套**：真实实现/测试或静态校验 → 文档/契约同步 → 证据归档且敏感脱敏 → DEVLOG 追加 → TODO/PLAN 状态更新。
-- **本轮已完成（仅设计）**：PLAN v1.1；需求设计 DOCX/PDF（章节 2–4 约 6,400 余汉字，22 表 6 幅插图）；接口清单 14 REST+1 看板及样例语法校验；schema 五表设计；系统总体/功能/业务流/时序/E-R 五类图；七页原型；AMap Android 发布 SHA1/包名绑定与 Web Key 创建；Git 仓库托管。详见 DEVLOG E-008 起。
+- **D2 已完成（仅设计，历史成果）**：PLAN v1.1；需求设计 DOCX/PDF（章节 2–4 约 6,400 余汉字，22 表 6 幅插图）；接口清单 14 REST+1 看板及样例语法校验；schema 五表设计；系统总体/功能/业务流/时序/E-R 五类图；七页原型；AMap Android 发布 SHA1/包名绑定与 Web Key 创建；Git 仓库托管。详见 DEVLOG E-008 起。此后已进入编码：后端配置见 E-016，前端本地 mock 原型见 E-017。
 - **仍开放**：教师确认；D1 环境回归和连通；真机/模拟器地图/定位/上传/云打包；后端/App/数据库实际实现、测试、APK/录屏/运行截图。不要在最终交付把设计当成编码完成。
