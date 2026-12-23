@@ -31,6 +31,7 @@
 
 - **已做（设计/配置）**：`docs/database/schema.sql`（5 表 DDL）；`docs/需求分析与系统设计文档.docx`（3,274,879 字节；PDF 预览 44 页；22 张表、6 幅插图；章节 2–4 共 6,425 汉字，超过 2,000 字要求）；`docs/diagrams/` 五类图 PNG（其中 ER/系统总体/功能架构/业务流程图附 DOT/SVG 图源）；`docs/接口清单.md`（14 REST+1 看板）；`docs/原型/` 七页可点击 HTML/PNG 与总览；本 PLAN；根 README/.gitignore；Git 提交并推送。
 - **已做（外部平台）**：高德控制台的包名、发布版 SHA1 已绑定到 Android Key；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。
+- **已做（托管证据）**：设计提交 `638948556a16f33cd9cb3aeb9e4e0f35db776886` 已推送 `origin/main`，`git ls-remote` 与从公开远端浅克隆的树哈希均核对一致；本机 `.local-secrets/`、真实 Key/Keystore 均未入库。详见 DEVLOG E-013。
 - **仍待实际验证**：App 是否能在目标模拟器/真机请求到 Spring Boot（D1 真正硬门槛）；高德 Android SDK 在地图组件中是否显示、定位是否可用、发布包地图是否可见；MySQL DDL 实际建表；所有 API、App 端行为及 APK。
 - **不是本轮承诺的产物**：源代码、运行截图、APK、录屏是 D3–D7 的实现/验收物；当前不可写“已通过”。需求设计中的接口/字段是冻结契约，编码开始后不得静默偏离。
 

@@ -263,6 +263,17 @@
 
 **下一步**：初始化 Git、核对跟踪清单并扫描真实 Key/口令未入库，提交并推送至 `origin/main`，随后以 `git ls-remote`、最终提交/提交清单与公开远端只读响应复核。
 
+## E-013 | 2026-12-23 上午 | D2 首次托管 | 设计基线已提交并推送 GitHub，公开远端与本地树一致
+
+**实际执行**：
+
+1. 在 `D:\miaoji` 执行 `git init -b main`、`git add -A`；提交前对全部候选文件扫描实际本地 AMap Key 值（从忽略配置读取，仅报告匹配数）及明显口令赋值模式；对 DOCX XML 与 PDF 文本一并检索，结果 **52 个候选文件、3 个本地敏感值参与比对、泄露 0、可疑赋值 0**。确认 `.local-secrets/amap.env` 被 `.gitignore:2` 忽略，根快照/参考抽取文本已移入忽略目录。
+2. 首次设计基线提交：`638948556a16f33cd9cb3aeb9e4e0f35db776886`（`docs: freeze D2 requirements and system design baseline`，52 files，含根文档、五表 schema、设计文档 DOCX/PDF、五类图、七页原型与原型总览、现有 uni-app 骨架）。
+3. `origin` = `https://github.com/qi-qi-qi-web/miaoji.git`，`git push -u origin main` 成功（new branch `main -> main`）。本机默认 schannel/OpenSSL 校验与凭据助手受环境证书/管道限制，实际使用系统已保存的 GitHub 凭据与 Git 单次传输参数完成；不把任何凭据写入仓库/命令产物。不记录或粘贴访问令牌。
+4. 复核：`git ls-remote origin refs/heads/main` 返回 `638948556a16f33cd9cb3aeb9e4e0f35db776886`，与本地 `HEAD` 相等；另从公开 HTTPS 远端浅克隆到忽略验证目录 `.local-secrets/verify-clone-6389485`，远端克隆 HEAD 同上、树哈希 `06a0205f93ef008e2ac866aa4bca07caee5a5fe9` 与本地相等，远端跟踪 **52** 文件、README 首行正确、无 `.local-secrets`/Key/证书路径。
+
+**结论**：D2 需求与设计交付物已实际推送并可公开取得；项目仍处于设计阶段，尚未编码或运行验证。后续修正/交接记录作为后续提交推送，最终 `origin/main` 以仓库当前提交为准。
+
 ---
 
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
@@ -310,7 +321,7 @@
 | EV-007 | 五表 DDL 与接口契约 | `docs/database/schema.sql`、`docs/接口清单.md`；E-010 | 静态设计；JSON 样例语法校验通过；未跑 DB/API |
 | EV-008 | 需求分析与系统设计 DOCX、PDF、五类设计图 | `docs/需求分析与系统设计文档.*`、`docs/diagrams/`；E-011 | 已完成并审查；非运行证据 |
 | EV-009 | 7 页可点击 HTML/PNG 原型与总览 | `docs/原型/`；E-011 | 评审静态原型；非 App 截图 |
-| EV-010 | Git 首次提交/远端核对 | E-013；`origin/main` | 以最终远端与 DEVLOG 为准 |
+| EV-010 | Git 首次提交/远端核对 | E-013；设计提交 `6389485`；回读远端树哈希与本地一致 | 已推送验证；后续文档提交以 `origin/main` 为准 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
