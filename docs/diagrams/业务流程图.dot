@@ -1,0 +1,48 @@
+digraph MiaojiBusinessFlow {
+  graph [rankdir=TB, label=<<B>《喵籍》核心业务流程图 ｜ 登录 → 图鉴 → 详情 → 维护 / 投喂 → 刷新</B>>, labelloc="t", nodesep="0.48", ranksep="0.36", pad="0.30"];
+  node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=13, color="#9FB6CE", penwidth=1.25, fillcolor="#FFFFFF", fontcolor="#0A1628", margin="0.16,0.09"];
+  edge [fontname="Microsoft YaHei", fontsize=11, color="#52677D", penwidth=1.4, arrowsize="0.68", fontcolor="#28384A"];
+
+  start [label="启动 App", shape=ellipse, style="filled", fillcolor="#0A1628", fontcolor="#FFFFFF", color="#0A1628", width="1.9"];
+  hasToken [label="本地有 token？", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#D8A25E", width="2.5"];
+  login [label="登录页：输入演示账号\n前端非空校验 → API-01", fillcolor="#EAF4FF", width="4.5"];
+  okLogin [label="登录成功？", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#D8A25E", width="2.3"];
+  errLogin [label="展示错误，保留输入", fillcolor="#FDECEC", color="#D96C6C", width="2.7"];
+  saveToken [label="保存 token（key = token）\n请求封装自动注入 Bearer", width="4.4"];
+  home [label="图鉴首页 onShow\nAPI-03 条件 + 分页查询", fillcolor="#EAF4FF", width="4.2"];
+  state [label="Loading → 三态结果\n列表有数据 / Empty / Error", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#D8A25E", width="4.4"];
+  retry [label="点击重试", fillcolor="#FDECEC", color="#D96C6C", width="1.7"];
+  browse [label="搜索 / 筛选 / 翻页\n点一张猫卡，或点「＋」新建", fillcolor="#F1FAF8", width="4.6"];
+  detail [label="猫咪详情 API-04\n封面 / 相册 / 档案 / 观猫点 / 投喂", fillcolor="#EAF4FF", width="4.8"];
+  owner [label="当前用户是档案创建者？", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#D8A25E", width="3.6"];
+  edit [label="新建 / 编辑表单（F04）\n前端校验；图片 API-09 上传\n观猫点 API-10 选公开点或不展示", fillcolor="#F1FAF8", width="5.0"];
+  valid [label="校验通过？", shape=diamond, style="filled", fillcolor="#FFF4E6", color="#D8A25E", width="2.5"];
+  save [label="API-05 POST / API-06 PUT\nAPI-07 DELETE（本人档案）", width="3.7"];
+  feed [label="详情底部投喂 Sheet（F08）\n填食物/时间/备注/可选照片\nAPI-12 POST；API-13 查最近记录", fillcolor="#F1FAF8", width="5.0"];
+  refresh [label="保存成功：onShow 重新请求\n详情 API-04 / 列表 API-03\n界面展示新数据（闭环）", shape=ellipse, style="filled", fillcolor="#E8F7EF", color="#2A9D8F", penwidth=1.8, width="5.0"];
+
+  start -> hasToken;
+  hasToken -> login [label="否"];
+  hasToken -> home [label="是（过期则下次请求 401 → 回登录）"];
+  login -> okLogin;
+  okLogin -> saveToken [label="是"];
+  okLogin -> errLogin [label="否"];
+  errLogin -> login [label="修改后重试"];
+  saveToken -> home;
+  home -> state;
+  state -> retry [label="Error"];
+  retry -> home [label="再次请求"];
+  state -> browse [label="列表 / Empty（空态引导新建）"];
+  browse -> detail [label="选择猫卡"];
+  browse -> edit [label="点「＋」新建"];
+  detail -> owner;
+  owner -> feed [label="否：只读＋可投喂"];
+  owner -> edit [label="是：编辑 / 删除；也可投喂"];
+  edit -> valid [label="点保存"];
+  valid -> edit [label="否：字段错误提示，保留输入", style=dashed];
+  valid -> save [label="是"];
+  save -> refresh [label="保存 / 删除成功"];
+  feed -> refresh [label="投喂提交成功"];
+  refresh -> home [label="返回列表时 onShow 重新查询", style=dashed];
+  refresh -> detail [label="留在详情时 onShow 刷新", style=dashed];
+}

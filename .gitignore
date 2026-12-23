@@ -1,0 +1,20 @@
+# Local credentials and prototype/review working files
+.local-secrets/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+keystore-password.txt
+
+# Build products and editor/OS caches
+node_modules/
+unpackage/
+target/
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+

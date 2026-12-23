@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F04 / F07 · 新建 / 编辑档案 · 喵籍原型</title><link rel="stylesheet" href="proto.css"></head>
+<body>
+<main class="phone" style="height:1530px">
+  <div class="status"><span>9:41</span><span class="right"><span>5G</span><span class="battery"></span></span></div>
+  <header class="appbar"><div class="left"><a class="back" href="F03-猫咪详情.html" aria-label="返回详情">‹</a><div><h1>编辑猫咪档案</h1><div class="subtitle">新建与编辑共用表单 · 当前为编辑「橘子」</div></div></div><span class="pill brand">编辑模式</span></header>
+  <div class="content" style="padding-bottom:30px">
+    <div class="form-note">✎ <b>原型说明：</b>从图鉴「＋」进入时字段为空、标题为「新建猫咪档案」；从详情「编辑」进入时回填档案，只有创建者可以修改或删除。</div>
+    <div class="upload-zone"><span class="emoji">🐈</span><span class="over">📷 更换封面 · JPG/PNG/WebP ≤ 5 MB</span></div>
+    <div class="photo-strip"><div class="photo" style="background:linear-gradient(145deg,#ffe3bd,#f4bd8c)">🐈</div><div class="photo" style="background:linear-gradient(145deg,#fff0d3,#f6d59b)">🐱</div><div class="photo add">＋</div><span class="hint" style="margin:4px 0 0 4px;flex:1">相册图片可追加上传、调整顺序或移除；封面与相册分开保存，相册不计入封面。</span></div>
+    <section class="card form-card">
+      <h3 class="legend"><i class="legend-dot"></i>基本档案 <span class="tiny muted" style="font-weight:400;margin-left:auto">带 <span style="color:var(--brand)">*</span> 为必填</span></h3>
+      <div class="field"><label>名字<span class="req">*</span></label><input class="input" value="橘子" placeholder="1–30 个字符，给小猫一个称呼"></div>
+      <div class="row">
+        <div class="field"><label>性别<span class="req">*</span></label><div class="segmented"><span class="on">公</span><span>母</span><span>未知</span></div></div>
+        <div class="field"><label>毛色<span class="req">*</span></label><input class="input" value="橘白" placeholder="如：橘白 / 纯黑"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>在校状态<span class="req">*</span></label><div class="select-wrap"><select class="input"><option>在校</option><option>毕业</option><option>休学</option><option>喵星</option></select></div></div>
+        <div class="field"><label>健康状况<span class="req">*</span></label><div class="select-wrap"><select class="input"><option>需观察</option><option>健康</option><option>治疗中</option><option>未知</option></select></div></div>
+      </div>
+      <div class="field"><label>是否绝育<span class="req">*</span></label><div class="segmented"><span class="on">是（已绝育）</span><span>否（未绝育）</span></div></div>
+      <div class="field"><label>亲人性<span class="req">*</span></label><div class="select-wrap"><select class="input"><option>亲人 · 会主动靠近</option><option>可接近 · 可保持距离观察</option><option>警惕 · 请保持距离</option><option>怕人 · 请勿追赶</option><option>未知</option></select></div></div>
+      <div class="field"><label>性格关键词</label><input class="input" value="贪吃、慢热、爱贴贴" placeholder="用几个词记住它的脾气"></div>
+      <div class="field"><label>关系备注</label><input class="input" value="常驻图书馆南门，和奶盖是好饭搭子" placeholder="它和谁一起出现？有哪些小习惯？"></div>
+      <div class="field" style="margin-bottom:1px"><label>它的故事</label><textarea class="input" style="min-height:94px">第一次见是在图书馆南门的银杏树下。现在听到开罐头的动静就会小跑过来，最近吃饭有一点慢，需要多留意口腔情况。</textarea></div>
+    </section>
+    <section class="card form-card">
+      <h3 class="legend"><i class="legend-dot"></i>去哪儿遇见它 <span class="pill teal" style="margin-left:auto">公开观猫点</span></h3>
+      <div class="field"><label>在地图上展示的位置</label><div class="select-wrap"><select class="input"><option>图书馆南门花坛</option><option>食堂后门小花坛</option><option>不在地图展示</option></select></div><p class="hint">只能选择种子数据里的公开观猫点，或选择「不在地图展示」；不会公开你的实时定位，也不开放新增观猫点。地图上只显示粗略区域，加入相册不等于公开位置。</p></div>
+      <div class="field" style="margin-bottom:0"><label>前端校验</label><div class="hint" style="font-size:11px;line-height:1.7;background:#fffaf4;border:1px solid var(--line);border-radius:11px;padding:9px 10px;color:#746456">名字、毛色等必填项为空时在字段下提示并保留已填内容；提交前压缩所选图片，服务端再次校验字段、图片类型/大小与档案归属。</div></div>
+    </section>
+    <div class="edit-actions"><a class="btn primary" href="F03-猫咪详情.html">保存修改，回到详情 <span>→</span></a><a class="btn danger" href="#delete" style="min-width:106px">删除档案</a></div>
+    <p class="hint" style="text-align:center;margin:9px 0 0">删除前二次确认；成功后列表 onShow 重新查询，不再显示该档案</p>
+    <p class="hint" style="text-align:center;margin-top:15px">F04 / F07 · 新建与编辑共用表单（含观猫点选择）｜保存 → F03 详情；删除 → F02；返回 → F03</p>
+  </div>
+</main>
+</body></html>

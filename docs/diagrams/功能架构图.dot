@@ -1,0 +1,96 @@
+digraph MiaojiFunctionalArchitecture {
+  graph [rankdir=TB, label=<<B>《喵籍》功能架构图 ｜  App 四类目录 × 后端四层</B>>];
+
+  graph [bgcolor="#FFFFFF", pad="0.28", nodesep="0.36", ranksep="0.42", fontname="Microsoft YaHei", fontsize=12, labelloc="t", fontsize=23, labeljust="c"];
+  node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=13, color="#9FB6CE", penwidth=1.25, fillcolor="#FFFFFF", fontcolor="#0A1628", margin="0.14,0.08"];
+  edge [fontname="Microsoft YaHei", fontsize=11, color="#52677D", penwidth=1.35, arrowsize="0.68", fontcolor="#28384A"];
+
+  subgraph cluster_app {
+    label=<<B>App 端：pages / components / utils / api（经典 uni-app · Vue 3 · JavaScript）</B>>;
+    style="rounded,filled"; color="#2E74B5"; penwidth=1.7; fillcolor="#F4F8FC"; fontcolor="#0A1628"; fontsize=15; margin=16;
+    pages [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>pages/ · 6 个页面</B></TD></TR>
+      <TR><TD ALIGN="LEFT">index　图鉴 Tab：F02 搜索/筛选/分页/三态</TD></TR>
+      <TR><TD ALIGN="LEFT">map　观猫地图：F05 公开点位 markers</TD></TR>
+      <TR><TD ALIGN="LEFT">mine　我的：F09 档案/投喂/本地收藏</TD></TR>
+      <TR><TD ALIGN="LEFT">login　登录：F01 表单校验/token</TD></TR>
+      <TR><TD ALIGN="LEFT">cat/detail　详情：F03 · F06/F08</TD></TR>
+      <TR><TD ALIGN="LEFT">cat/edit　新建/编辑：F04 · F07 上传/选点</TD></TR>
+      </TABLE>>, width="5.35"];
+    components [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>components/ · easycom 组件</B></TD></TR>
+      <TR><TD ALIGN="LEFT">cat-card：props cat → $emit('select')</TD></TR>
+      <TR><TD ALIGN="LEFT">state-view：status/message → $emit('retry')</TD></TR>
+      <TR><TD ALIGN="LEFT">feeding-sheet：catId/visible → close/saved</TD></TR>
+      <TR><TD ALIGN="LEFT">只用 props / $emit 通信，不直接取数据</TD></TR>
+      </TABLE>>, width="4.9"];
+    api [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>api/ · 按业务拆分请求</B></TD></TR>
+      <TR><TD ALIGN="LEFT">auth.js → API-01/02</TD></TR>
+      <TR><TD ALIGN="LEFT">cats.js → API-03~08</TD></TR>
+      <TR><TD ALIGN="LEFT">spots.js · map.js → API-09/10/11（上传/地图）</TD></TR>
+      <TR><TD ALIGN="LEFT">feeding.js → API-12~14</TD></TR>
+      </TABLE>>, width="4.25"];
+    utils [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>utils/ · 公共能力</B></TD></TR>
+      <TR><TD ALIGN="LEFT">config.js：唯一 BASE_URL / CAMPUS_CENTER</TD></TR>
+      <TR><TD ALIGN="LEFT">request.js：uni.request / token / 401 / 错误归一</TD></TR>
+      <TR><TD ALIGN="LEFT">format.js：日期、图片地址等展示格式</TD></TR>
+      <TR><TD ALIGN="LEFT">本地存储：token · miaoji_favorites · 搜索历史/草稿</TD></TR>
+      </TABLE>>, width="4.85"];
+    { rank=same; components; api; }
+    pages -> components [label="渲染 / 监听事件", color="#2E74B5"];
+    pages -> api [label="调用", color="#2E74B5"];
+    api -> utils [label="request()/uploadFile()", color="#2E74B5"];
+  }
+
+    boundary [label="HTTP/JSON  ·  /api/**  ·  Bearer token  ·  统一响应 Result{code,message,data}", fillcolor="#FFF4E6", color="#D8A25E", width="6.8"];
+
+  subgraph cluster_backend {
+    label=<<B>后端：Spring Boot 4.0.8 ｜ Controller → Service → Repository → Entity</B>>;
+    style="rounded,filled"; color="#2A9D8F"; penwidth=1.7; fillcolor="#F1FAF8"; fontcolor="#0A1628"; fontsize=15; margin=16;
+    controller [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>Controller · 7 类（接收 HTTP，不写业务）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">AuthController (F01) · CatController (F02-F04) · FileController</TD></TR>
+      <TR><TD ALIGN="LEFT">SpotController (F05/F07) · MapController (F05/F06)</TD></TR>
+      <TR><TD ALIGN="LEFT">FeedingLogController (F08) · DashboardController (F10 看板)</TD></TR>
+      </TABLE>>, width="10.1"];
+    service [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>Service · 业务规则 / 事务 / 归属校验 / 外部调用</B></TD></TR>
+      <TR><TD ALIGN="LEFT">AuthService（PBKDF2、token Map） · CatService（CRUD、归属）</TD></TR>
+      <TR><TD ALIGN="LEFT">FileStorageService（白名单/大小/UUID 重写） · SpotService</TD></TR>
+      <TR><TD ALIGN="LEFT">AmapService（regeo、超时降级、脱敏） · FeedingLogService</TD></TR>
+      </TABLE>>, width="9.9"];
+    repository [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>Repository · Spring Data JPA（≥3 派生查询 + 分页/@Query）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">UserRepository · CatRepository · CatPhotoRepository</TD></TR>
+      <TR><TD ALIGN="LEFT">SpotRepository · FeedingLogRepository；条件 + Pageable</TD></TR>
+      </TABLE>>, width="9.15"];
+    entity [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+      <TR><TD ALIGN="CENTER"><B>Entity / DTO · 5 个实体 ＋ @ManyToOne / @OneToMany</B></TD></TR>
+      <TR><TD ALIGN="LEFT">User · Spot · Cat · CatPhoto · FeedingLog</TD></TR>
+      <TR><TD ALIGN="LEFT">Request 校验 @Valid；响应 DTO 防循环；Result / PageResult / 全局异常</TD></TR>
+      </TABLE>>, width="10.2"];
+    controller -> service [label="调用"];
+    service -> repository [label="查询/保存"];
+    repository -> entity [label="ORM 映射"];
+  }
+  mysql [label="MySQL 8.4.11\n5 张表 · 外键 · CHECK · 索引", shape=cylinder, style="filled", fillcolor="#EAF4FF", color="#2E74B5", width="3.15"];
+  amap [label="高德 Web 服务 API\nAMAP_WEB_KEY（仅后端）", fillcolor="#FFF6E8", color="#D8A25E", width="2.9"];
+
+  utils -> boundary [label="HTTPS/HTTP 请求"];
+  boundary -> controller [label="DispatcherServlet → 拦截器 → 参数绑定"];
+  repository -> mysql [label="JPA / SQL", color="#2E74B5"];
+  service -> amap [label="HTTPS regeo", style=dashed, color="#C98A36"];
+  entity -> mysql [style=invis];
+  entity -> amap [style=invis];
+  { rank=same; mysql; amap; }
+}

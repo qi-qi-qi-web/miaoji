@@ -1,0 +1,63 @@
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.1）
+
+> 接手前先读完本文件，再读 [PLAN.md](PLAN.md) 的当前阶段与相关章节。**权威顺序：教师最新通知/课程材料 ＞ 冻结的 PLAN/需求文档/接口清单/schema ＞ 本协作摘要。** 如摘要与基线有细微出入，以 PLAN、文档和实际代码证据为准，并在 DEVLOG 记录更正。
+
+## 1. 当前状态（2026-12-23）
+
+- **阶段：D2 需求与系统设计已落盘，待教师确认契约；尚未进入功能编码。** 不要声称后端能启动、接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
+- 工作区 `D:\miaoji` 是 Git 根目录，默认 `main`；远端 `origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）。交接版本以远端最终提交为准。
+- 已交付：`PLAN.md`、`README.md`、`docs/需求分析与系统设计文档.docx`（44 页 PDF 预览）、`docs/接口清单.md`、`docs/database/schema.sql`、`docs/diagrams/`、`docs/原型/` 七页 HTML/PNG 与总览。原型是**需求评审静态示意**，不是 App 截图；schema 仅静态核对/可选语法校验，未对真实 MySQL 执行。
+- `miaoji/` 是现有 HBuilderX 经典 uni-app 骨架（目前主要仍是默认页面与配置），不是已实现产品。后端 `backend/` 尚未创建。`backend/src/main/java/edu/nxu/miaoji/` 是 PLAN 约定的源码骨架路径。
+- **下一步**：先请教师确认 F01–F10/接口契约/设计文档；随后做 D1 环境回归、Boot 最小工程、现有 `miaoji/` 与后端 8080 的**真实连通**及地图模块基线验证，再按 PLAN 的 D1–D8 推进。D1 硬门槛未过，不得跳过直接做 D5；不要在本阶段偷偷开始功能编码。
+
+## 2. 文档地图与操作协议
+
+1. [PLAN.md](PLAN.md)：任务书复盘、范围、冻结字段/接口、地图方案、红线、D1–D8、交付矩阵。需要细节直接读对应章节。
+2. [需求分析与系统设计文档.docx](docs/需求分析与系统设计文档.docx) / [接口清单.md](docs/接口清单.md) / [schema.sql](docs/database/schema.sql)：编码前基线；同一事实在字段、枚举、路径、权限上必须一致。
+3. [TODO.md](TODO.md)：历史任务编号及 v1.1 当前状态说明；不要盲信 v1.0 旧条目的技术措辞。
+4. [DEVLOG.md](DEVLOG.md)：真实执行历史与证据索引；每完成一个可验收阶段**追加** `E-xxx`，旧记录保留历史，不静默改结论。准确命令/输出、错误原文、截图/产物路径、决策原因、未解决项、下一步都要有。
+5. 外部资料：任务书在线文档与高德/uni-app 官方文档链接见 DEVLOG；不复制北大猫协图片、猫名、数据、代码或文案。
+
+**变更纪律**：先做影响分析 → 更新 PLAN/DEVLOG 与变更记录 → 同次同步文档图源、schema、实体/DTO/Service/Controller、接口清单与 App 调用 → 重跑测试、重截最终证据。任何真实降级必须先写入需求文档/PLAN 并与实际一致。不要写与行为不符的注释。
+
+## 3. 任务书硬约束（不可“优化”掉）
+
+- **技术栈**：JDK 17；Maven 3.9.x（镜像 id `nxu-course-mirror`、`mirrorOf=central`）；Spring Boot **4.0.8**，Boot 4 Web artifact 是 `spring-boot-starter-webmvc`（不是 `spring-boot-starter-web`）；JPA、Thymeleaf、MySQL 驱动 artifact 以课程第 1、16 课 pom 为准。MySQL **8.4.11**、3306、`utf8mb4`、`ddl-auto=validate`、非 root 最小权限账号、库 `train_<学号>`、连接串带 `characterEncoding=utf8`。后端端口 **8080**，时间 `yyyy-MM-dd HH:mm:ss`。
+- **App**：经典 uni-app（非 uni-app x）、**Vue 3 Options API**、JavaScript；只用 `data/methods/computed/onLoad/onShow`，禁止 `setup()`、`ref/.value/reactive`、TS、UTS；禁止第三方 UI 库、Spring Security、MyBatis-Plus、Lombok 等未声明依赖。禁止 H5 预览作为运行/验收方式。
+- **四项必做微课能力**：JPA 关联与分页；登录鉴权（内存 token Map、Bearer、storage key=`token`、失败 **HTTP 200 + JSON code 401**）；图片上传（MultipartFile + 静态映射 + DB 只存相对路径）；统一响应/全局异常。四者不得悄悄降级。
+- **路径**：现有前端工程在 `D:\miaoji\miaoji\`，后端将建 `D:\miaoji\backend\`。不要再用旧路径 `D:\期末实训` 或旧 `app/` 目录覆盖现有骨架。Android/HBuilderX 实际构建时留意工具对中文路径的限制，能实测才声明，勿擅移目录丢历史。
+- **不可泄露**：真实数据库口令、AMap Web/Android Key、Keystore 与口令、token、签名私钥不进 Git/日志/前端响应/文档。真值只在 `.local-secrets/`（已忽略）或本机环境。密钥命名：`AMAP_ANDROID_KEY`、`AMAP_WEB_KEY`。`application-example.properties` 仅占位。
+
+## 4. 冻结的产品与领域语义
+
+- 产品：**喵籍 — 校园观猫档案管理应用**；Android 端采集/互动，后端唯一业务与数据出口，Web 看板只读。**档案/图鉴为主体；投喂只是详情附属；地图是特色，定位/逆地理是可选增强。**
+- **F 编号**：F01 登录、F02 图鉴、F03 详情、F04 档案维护（新建/编辑/删除）、F05 观猫地图、F06 定位附近、F07 观猫点选择、F08 投喂小记、F09 我的、F10 只读看板。原型映射为 F01 登录；F02 图鉴；F03 详情（含 F08 入口）；F04/F07 共用新建编辑表单（F07 选择区块内嵌）；F05/F06 共用地图（F06 定位增强）；F09 我的；F10 桌面看板。F08 静态原型仅体现详情入口，不伪造独立运行表单。
+- **六页 + 三 Tab**：`pages/index/index` 图鉴 Tab、`pages/map/map` 地图 Tab、`pages/mine/mine` 我的 Tab；`pages/login/login`、`pages/cat/detail`、`pages/cat/edit` 非 Tab。组件 `components/cat-card`、`state-view`、`feeding-sheet` 用 easycom；通信 props 入 / `$emit` 出。目录四类 `pages/components/utils/api` 齐全，`utils/config.js` 是唯一 baseURL 处。
+- **数据模型五表**：`user`、`spot`、`cat`、`cat_photo`、`feeding_log`。完整列/类型以 `docs/database/schema.sql` 与文档 §8 为准；不要恢复早期 `health_record` 或编造旧字段 `password`。
+- **枚举**（数据库 CHECK + DTO `@Pattern` 双重）：`gender` 公/母/未知；`friendliness` 亲人/可接近/警惕/怕人/未知；`health_status` 健康/需观察/治疗中/未知；`life_status` 在校/毕业/休学/喵星。`sterilized`、`public_visible` 为 TINYINT 0/1。
+- **归属/投喂**：仅 `created_by` 本人可修改/删除档案；其他登录用户可读可投喂；不可改归属。仅可为存在且 `life_status='在校'` 的猫新增投喂；`fed_at` 不得晚于服务器当前时间 +5 分钟；`food_type` 1–30，`note` ≤500；成功投喂不得改变档案归属/更新时间（按契约实现）。
+- **隐私/地图**：spot 是公开、粗略、带 `radius_m`（默认 80、20–500）的观猫点，坐标系 GCJ-02，不是猫咪实时定位，不存精确猫窝/轨迹，投喂不附 GPS。仅 `public_visible=1` 且猫 `life_status='在校'`、spot 非空才进入 markers/附近计数。定位失败回校园中心但保留公开 markers；Web 逆地理失败仍返回 nearby spots；不得静默替换为未声明降级。
+- **密码/token**：PBKDF2-HMAC-SHA256（随机盐、120000 迭代、256 bit）编码入 `password_hash`；登录发 SecureRandom 32 字节 Base64URL token，存 `ConcurrentHashMap<String,Long>`，退出 remove，无 Spring Security/JWT；响应 DTO 永不返回哈希/token 以外的敏感值。
+
+## 5. 后端实现提醒（D3+ 以基线为准）
+
+- 包 `edu.nxu.miaoji`：Controller → Service → Repository → Entity；`dto` 校验输入，`vo/dto` 输出防懒加载/循环引用；Controller 不直接调 Repository/不写业务；Service 事务/归属/规则；Repository 继承 JpaRepository，至少 3 个派生查询 + Pageable/@Query；JPA 关联 `@ManyToOne`/`@OneToMany(mappedBy=...)` 必须真实使用。
+- `/api/**` 统一 `Result<T>` 三字段 code/message/data；所有已处理响应（含业务/鉴权错误）HTTP 200；登录免 token，其余 `/api/**` 由 AuthInterceptor 校验 `Authorization: Bearer`；401 清除 App token 回登录，不能跳循环。未知路径/校验/上传超限/数据完整性等由全局异常转统一体，不泄露堆栈/SQL/Key。
+- 图片：只存 `/uploads/cats/<uuid>.<ext>` 相对路径；服务端校验白名单（按契约）、UUID 重命名、外部目录、资源映射；封面必填且不进相册表；相册全量替换；禁止外链/`..`/反斜线/任意客户端磁盘路径；删旧文件 best-effort、不越界。
+- 高德：仅 `AmapService` 从环境读取 `AMAP_WEB_KEY`；regeo `GET https://restapi.amap.com/v3/geocode/regeo?key=…&location=经度,纬度&extensions=base&output=JSON`，经度在前，总超时≤3s；校验 status=1/infocode=10000，失败返回已算好的 spots+`addressResolved=false`。日志脱敏 Key。Android Key 仅本地注入 `manifest.json` 的 App 配置，发布证书 SHA1 已绑定；debug 证书若不同另行登记，不冒用。
+- schema 是权威 DDL；后续写 `seed.sql`、实体、测试均对齐字段/CHECK/FK/索引。数据库实际 `SHOW CREATE TABLE` 与 ER/schema/Entity 最终必须逐字段一致（一票否决）。
+
+## 6. App 实现提醒（D5+）
+
+- 严格 Options API；`utils/request.js` 封装 uni.request 自动 Bearer、code 归一、401 清 storage 跳登录（只一次）；`utils/config.js` 导出 BASE_URL/CAMPUS_CENTER/CAMPUS_RANGE。token storage key 固定 `token`；本地收藏 `miaoji_favorites` 等需真实展示。`onShow` 重新请求是闭环，不依赖下拉刷新。
+- 列表三态 loading/empty/error+retry；地图页点位/附近同样有可重试状态。`uni.uploadFile` 手动带 token并解析 JSON；图片存返回的相对 path，显示拼 BASE_URL。不要 HTML localStorage、不依赖 H5。
+- 地图 markers：id 必须 number，经纬度数值 GCJ-02，iconPath 为真实存在的静态图标；初始中心 `CAMPUS_CENTER`；点 marker 显示公开点与该校猫卡跳详情。定位仅点按钮触发 `uni.getLocation({type:'gcj02'})`，校验校园合理范围后调 nearby，失败回默认中心并保留 markers；不要强制定位阻塞 onLoad。
+- 设备权限/拍照/打包/SDK 底图均需真机或模拟器实测；HBuilderX 云打包和证书以实际结果记录，勿编造。
+
+## 7. 质量门与文档维护
+
+- 一票否决：App 无法运行、后端无法启动、ER 与实际不符、接口清单与代码不符、截图与最终代码不符。必扣：注释与行为不符、未声明降级、仓库真实密码。不要靠改文档掩盖失败。
+- **验证优先**：命令实际返回、页面/设备截图、接口请求+HTTP状态+JSON、DB查询结果才算证据；设计静态产物明确标注“设计/原型/未运行”。图片/原型可用作需求证据，不得冒充运行截图。
+- **收尾五件套**：真实实现/测试或静态校验 → 文档/契约同步 → 证据归档且敏感脱敏 → DEVLOG 追加 → TODO/PLAN 状态更新。
+- **本轮已完成（仅设计）**：PLAN v1.1；需求设计 DOCX/PDF（章节 2–4 约 6,400 余汉字，22 表 6 幅插图）；接口清单 14 REST+1 看板及样例语法校验；schema 五表设计；系统总体/功能/业务流/时序/E-R 五类图；七页原型；AMap Android 发布 SHA1/包名绑定与 Web Key 创建；Git 仓库托管。详见 DEVLOG E-008 起。
+- **仍开放**：教师确认；D1 环境回归和连通；真机/模拟器地图/定位/上传/云打包；后端/App/数据库实际实现、测试、APK/录屏/运行截图。不要在最终交付把设计当成编码完成。

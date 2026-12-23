@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F05 / F06 · 观猫地图 · 喵籍原型</title><link rel="stylesheet" href="proto.css"></head>
+<body>
+<main class="phone h1020">
+  <div class="status"><span>9:41</span><span class="right"><span>5G</span><span class="battery"></span></span></div>
+  <header class="appbar"><div><h1>观猫地图</h1><div class="subtitle">只在白天路过，不打扰它们的午睡</div></div><a class="round" href="F09-我的.html">⋯</a></header>
+  <div class="content">
+    <div class="mapbar-caption"><span>📍</span><div><b>公开粗略点位 · 约 80 m 范围</b><br>显示的是大家常遇见猫的区域，不代表猫咪实时位置；定位仅作增强。</div></div>
+    <div class="map-wrap" aria-label="观猫地图示意图">
+      <div class="map-bg"></div><div class="park p1"></div><div class="park p2"></div><div class="lake"></div>
+      <span class="road-label" style="left:142px;top:104px">银杏大道</span><span class="road-label" style="left:32px;top:325px;transform:rotate(28deg)">图书馆路</span>
+      <a class="marker" href="F03-猫咪详情.html" style="left:63px;top:211px"><span class="pin">3</span></a>
+      <a class="marker teal-pin" href="F03-猫咪详情.html" style="left:274px;top:143px"><span class="pin">2</span></a>
+      <a class="marker selected" href="F03-猫咪详情.html" style="left:135px;top:287px"><span class="pin">3</span></a>
+      <a class="marker teal-pin" href="F03-猫咪详情.html" style="left:255px;top:202px"><span class="pin">1</span></a>
+      <div class="me-dot"></div><div class="map-note">我的位置 · 附近</div>
+      <a class="map-locate" href="#nearby" aria-label="定位并排序附近">◎</a><span class="map-logo" style="left:10px;top:10px;right:auto;bottom:auto">高德底图 · 原型示意</span>
+    </div>
+    <section class="card place-sheet" id="nearby">
+      <div class="grabber"></div>
+      <div class="place-head"><div><h2>图书馆南门花坛 <span class="pill brand" style="vertical-align:3px;margin-left:3px">已选中</span></h2><p>校园公开观猫点 · 粗略范围约 80 m<br>常在这里活动的在校猫，点名字查看档案</p></div><span style="font-size:24px">🌿</span></div>
+      <div class="nearby"><span>📶 当前约在 <b>学生活动中心</b> 附近 · 距你约 120 m</span><span class="pill plain">定位后排序</span></div>
+      <div class="mini-cats">
+        <a class="mini-cat" href="F03-猫咪详情.html"><span class="ava">🐈</span><span>橘子<small>橘白</small></span></a>
+        <a class="mini-cat" href="F03-猫咪详情.html"><span class="ava">🐱</span><span>奶盖<small>白色</small></span></a>
+        <a class="mini-cat" href="F03-猫咪详情.html"><span class="ava">🐈‍⬛</span><span>年糕<small>三花</small></span></a>
+      </div>
+    </section>
+    <p class="hint" style="text-align:center;margin-top:13px">F05 / F06 · 观猫地图｜点 marker 或猫卡 → F03 详情；F06 定位失败回校园中心且保留 markers</p>
+  </div>
+  <nav class="tabbar"><a class="tab" href="F02-图鉴.html"><span class="ico">🐾</span><span>图鉴</span></a><a class="tab active" href="F05-F06-观猫地图.html"><span class="ico">🗺️</span><span>观猫地图</span></a><a class="tab" href="F09-我的.html"><span class="ico">👤</span><span>我的</span></a></nav>
+</main>
+</body></html>

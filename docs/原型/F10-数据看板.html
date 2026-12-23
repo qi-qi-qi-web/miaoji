@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F10 · 数据看板 · 喵籍原型</title><link rel="stylesheet" href="proto.css"></head>
+<body class="dashboard">
+<nav class="dash-nav"><div class="dash-brand"><span class="logo">🐾</span><b>喵籍</b><span>校园观猫档案 · 数据看板</span></div><span class="readonly-badge">🔒 只读查询 · 不提供新增 / 编辑 / 删除</span></nav>
+<main class="dash-main">
+  <header class="dash-heading"><div><h1>猫咪档案总览</h1><p>按名字、在校状态和公开观猫点筛选，查看大家共同记录的校园猫档案。</p></div><div class="crumb">喵籍 / 数据看板 / <b style="color:#bc5f45">猫咪列表</b></div></header>
+  <section class="metric-row" aria-label="示例筛选结果摘要">
+    <div class="metric"><small>当前筛选结果</small><b>6<i>条记录</i></b><span class="orb">🐾</span></div>
+    <div class="metric"><small>当前页在校猫</small><b>6<i>条</i></b><span class="orb">🏫</span></div>
+    <div class="metric"><small>当前页需留意</small><b>2<i>条 · 需观察/治疗中</i></b><span class="orb">🩺</span></div>
+    <div class="metric"><small>页面数据来源</small><b>MySQL<i>· 分页查询</i></b><span class="orb">🗄️</span></div>
+  </section>
+  <form class="filter-card" method="get" action="F10-数据看板.html">
+    <div class="field search-field"><label for="kw">关键词 · 名字或毛色</label><input class="input" id="kw" value="" placeholder="例如：橘子 / 橘白"></div>
+    <div class="field"><label for="life">在校状态</label><div class="select-wrap"><select class="input" id="life"><option selected>全部状态</option><option>在校</option><option>毕业 / 离校</option></select></div></div>
+    <div class="field"><label for="point">公开观猫点</label><div class="select-wrap"><select class="input" id="point"><option selected>全部观猫点</option><option>图书馆南门花坛</option><option>食堂后门小花坛</option><option>教学楼东门长廊</option></select></div></div>
+    <button class="btn primary" type="button">⌕ 查询</button><a class="btn secondary" href="F10-数据看板.html" style="height:37px;min-height:37px;border-radius:9px;padding:0 14px;font-size:12px">重置</a>
+  </form>
+  <section class="table-card">
+    <div class="table-top"><h2>筛选结果 <span class="total-dot">共 6 条</span></h2><span>第 1 / 1 页 · 每页 10 条 · 当前为全部在校状态与观猫点</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>封面</th><th>名字</th><th>性别</th><th>毛色</th><th>健康</th><th>在校状态</th><th>公开观猫点</th><th>记录人</th><th>最近更新</th><th>只读档案</th></tr></thead>
+      <tbody>
+        <tr><td>#101</td><td><div class="thumb-sm" style="background:#ffe4c3">🐈</div></td><td class="namecell"><b>橘子</b><small>慢热、贪吃的小橘猫</small></td><td>公 ♂</td><td>橘白</td><td><span class="pill amber table-pill">需观察</span></td><td><span class="pill brand table-pill">在校</span></td><td>图书馆南门花坛</td><td>齐同学</td><td>2026-12-23 09:18</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+        <tr><td>#102</td><td><div class="thumb-sm" style="background:#ffe0d8">🐱</div></td><td class="namecell"><b>小橘灯</b><small>食堂后门的干饭积极分子</small></td><td>母 ♀</td><td>橘色</td><td><span class="pill teal table-pill">健康</span></td><td><span class="pill brand table-pill">在校</span></td><td>食堂后门小花坛</td><td>林同学</td><td>2026-12-22 19:02</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+        <tr><td>#103</td><td><div class="thumb-sm" style="background:#e3f1de">🐱</div></td><td class="namecell"><b>奶盖</b><small>总在长椅旁等罐头的小白猫</small></td><td>母 ♀</td><td>白色</td><td><span class="pill amber table-pill">需观察</span></td><td><span class="pill brand table-pill">在校</span></td><td>图书馆南门花坛</td><td>齐同学</td><td>2026-12-21 17:45</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+        <tr><td>#104</td><td><div class="thumb-sm" style="background:#dfe1ec">🐈‍⬛</div></td><td class="namecell"><b>煤球</b><small>听见脚步会躲进灌木丛</small></td><td>公 ♂</td><td>纯黑</td><td><span class="pill teal table-pill">健康</span></td><td><span class="pill brand table-pill">在校</span></td><td>图书馆东侧灌木</td><td>陈同学</td><td>2026-12-20 20:11</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+        <tr><td>#105</td><td><div class="thumb-sm" style="background:#eaf2e3">🐈</div></td><td class="namecell"><b>年糕</b><small>爱在走廊晒太阳的长毛三花</small></td><td>母 ♀</td><td>三花</td><td><span class="pill teal table-pill">健康</span></td><td><span class="pill brand table-pill">在校</span></td><td>教学楼东门长廊</td><td>齐同学</td><td>2026-12-20 16:30</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+        <tr><td>#106</td><td><div class="thumb-sm" style="background:#f7d9b6">🐈</div></td><td class="namecell"><b>橘座</b><small>图书馆台阶上的资深午睡监督员</small></td><td>公 ♂</td><td>橘白</td><td><span class="pill teal table-pill">健康</span></td><td><span class="pill brand table-pill">在校</span></td><td>图书馆南门花坛</td><td>林同学</td><td>2026-12-19 10:06</td><td><a class="dash-link" href="F03-猫咪详情.html">查看前端口径 →</a></td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"><span>显示第 1–6 条，共 6 条 · 原型示例数据，仅用于说明列表、条件查询与分页的布局</span><div class="pages"><span class="pagebox disabled">‹ 上一页</span><span class="pagebox current">1</span><span class="pagebox disabled">下一页 ›</span></div></div>
+  </section>
+  <footer class="dash-foot"><span>🌱 数据看板是 Web 只读视图：同库读取 MySQL，<b>不支持</b>写入、上传、登录操作；修改请回到 App 或接口工具。</span><span class="note">F10 · 原型示意 <code>GET /dashboard/cats?keyword=橘&amp;lifeStatus=在校&amp;spotId=…&amp;page=1&amp;size=10</code></span></footer>
+</main>
+</body></html>
