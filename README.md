@@ -42,7 +42,7 @@
 ## 配置与保密状态
 
 - 已生成项目专用 Android 发布签名材料并读取发布证书指纹；高德控制台应用 `miaoji` 下已创建 Android Key `miaoji-android` 与后端 Web 服务 Key `miaoji-web`。
-- 绑定信息：`PackageName = com.qiqiqi.miaoji`；发布版安全码 SHA1 = `8E:93:CB:DA:8C:01:32:76:2C:D7:3B:61:10:B4:C3:82:7B:50:BD:31`。证书 SHA1 是公开指纹；**不要据此推断私钥或 Key 可公开**。
+- 绑定信息：`PackageName = com.qiqiqi.miaoji`；发布版安全码 SHA1 = `8E:93:CB:DA:8C:01:32:76:2C:D7:3B:61:10:B4:C3:82:7B:50:BD:31`；调试版安全码 SHA1 = `F3:E2:2B:46:C9:F7:58:B8:3B:90:D2:AB:97:75:03:E0:BA:3A:8E:C6`（已保存并重新打开设置确认）。证书 SHA1 是公开指纹；**不要据此推断私钥或 Key 可公开**。
 - 真实 Android/Web Key、Keystore 与密码、本地环境数据只保存在被忽略的 `.local-secrets/`，**不入库、不写入文档正文、不发到前端**。仓库只留变量名 `AMAP_ANDROID_KEY` / `AMAP_WEB_KEY` 或占位配置。
 - 高德控制台与密钥可用性只说明“凭据已创建/平台已绑定”；SDK 底图、定位、云打包与 Web 服务请求是否成功仍属于后续真机/接口测试，不在本轮假称通过。
 

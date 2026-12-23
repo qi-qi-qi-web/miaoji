@@ -23,14 +23,14 @@
 | §7 评分口径（100 分）与观察证据 | 完全未覆盖 | 新增第 8 节评分对照，把每个分值绑定到证据，不以“写了计划”当作完成 |
 | §8 一票否决与必扣项 | 只散见于风险表，未列硬红线 | 新增第 7 节红线清单；特别约束 ER/schema/实际表一致、接口清单与 Controller 一致、截图与最终代码一致、仓库零真实密码 |
 | §9 设备/打包实测偏差 | 提到部分地图定位与云打包风险，但未纳入全部已知偏差 | 更新风险表：不把定位当必做；不依赖 getSetting 等；MuMu 自动授权不能证明授权；APK 日志不可靠，以界面/接口证据为准；云打包早验证；Boot 4 artifact 提醒 |
-| 安全码 SHA1 与包名 → 高德地图 | 仅列为 D1 待办，无实际配置状态与密钥管理计划 | 已完成：专用发布签名证书、包名 `com.qiqiqi.miaoji`；高德应用 `miaoji` 下已建 Android 地图 Key `miaoji-android` 和后端 Web 服务 Key `miaoji-web`。真实 Key 只进被忽略的 `.local-secrets/`，绝不进仓库/APK 源码外的提交物/文档；引用时用环境变量名 |
+| 安全码 SHA1 与包名 → 高德地图 | 仅列为 D1 待办，无实际配置状态与密钥管理计划 | 已完成：专用发布签名证书、调试证书指纹与包名 `com.qiqiqi.miaoji`；高德应用 `miaoji` 下已建 Android 地图 Key `miaoji-android`（发布版/调试版 SHA1 均已绑定并回读确认）和后端 Web 服务 Key `miaoji-web`。真实 Key 只进被忽略的 `.local-secrets/`，绝不进仓库/APK 源码外的提交物/文档；引用时用环境变量名 |
 | Git 托管与可追溯 | 提及交付 Git，未列远端、分支、忽略与秘密检查 | 新增第 11 节：初始化 `main`、远端 origin、提交前 `git diff --cached`/敏感值扫描、推送后 `ls-remote` 与远端内容验证 |
 | 版本/工作区漂移 | 原计划多次引用旧路径 `D:\期末实训`，而当前实际为 `D:\miaoji`；旧骨架目录名 `app/` 与当前 `miaoji/` 不一致 | 统一以本文件的项目路径为准：uni-app 现有工程在 `miaoji/`，后端将建在 `backend/`，设计物在 `docs/`；不再引用旧路径 |
 
 ### 0.1 本次设计阶段已经形成的事实与仍待验证的事项
 
 - **已做（设计/配置）**：`docs/database/schema.sql`（5 表 DDL）；`docs/需求分析与系统设计文档.docx`（3,274,879 字节；PDF 预览 44 页；22 张表、6 幅插图；章节 2–4 共 6,425 汉字，超过 2,000 字要求）；`docs/diagrams/` 五类图 PNG（其中 ER/系统总体/功能架构/业务流程图附 DOT/SVG 图源）；`docs/接口清单.md`（14 REST+1 看板）；`docs/原型/` 七页可点击 HTML/PNG 与总览；本 PLAN；根 README/.gitignore；Git 提交并推送。
-- **已做（外部平台）**：高德控制台的包名、发布版 SHA1 已绑定到 Android Key；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。
+- **已做（外部平台）**：高德控制台的包名、发布版 SHA1 与调试版 SHA1 均已绑定到 Android Key，并重新打开设置确认保存；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。调试指纹只用于本地 debug 包，不改变“发布签名与发布包以发布证书为准”的门禁。
 - **已做（托管证据）**：设计提交 `638948556a16f33cd9cb3aeb9e4e0f35db776886` 已推送 `origin/main`，`git ls-remote` 与从公开远端浅克隆的树哈希均核对一致；本机 `.local-secrets/`、真实 Key/Keystore 均未入库。详见 DEVLOG E-013。
 - **仍待实际验证**：App 是否能在目标模拟器/真机请求到 Spring Boot（D1 真正硬门槛）；高德 Android SDK 在地图组件中是否显示、定位是否可用、发布包地图是否可见；MySQL DDL 实际建表；所有 API、App 端行为及 APK。
 - **不是本轮承诺的产物**：源代码、运行截图、APK、录屏是 D3–D7 的实现/验收物；当前不可写“已通过”。需求设计中的接口/字段是冻结契约，编码开始后不得静默偏离。
@@ -199,7 +199,7 @@ miaoji/  # 现有 uni-app 工程（项目根同名子目录，保留以便 HBuil
 - `pages.json`：3 个 TabBar（图鉴/地图/我的）；非 Tab 页不能出现在 TabBar。`manifest.json` 配 Android 包名 `com.qiqiqi.miaoji`、高德 Android 地图/定位 SDK Key/模块，发布证书本地保管，真实配置不提交。
 - 列表 onShow 重新请求；`state-view` 在有旧数据时刷新不强制清空（避免闪烁），首次加载/失败/空数组三态明确；Error 有重试；断网验收在真机/模拟器用关闭服务或禁网验证。
 - 图片：`uni.chooseImage({count:...})` → `uni.uploadFile` → 返回相对 path → 入库；显示 `BASE_URL + path`（本地设置 BASE_URL 的图片域名同源；不把磁盘绝对路径写库）。跨域不处理，因为 App/模拟器不是浏览器 H5。
-- 地图 manifest：高德 Android Key `appkey_android` 使用已建的 `miaoji-android`，包名 `com.qiqiqi.miaoji` 与发布证书 SHA1 已绑定；若 debug 调试包证书不同，D1 记录 debug SHA1 并可另行配置 debug SHA1，不冒用发布证书。任何真实 Key 不写进源码提交；由 HBuilderX 本地/忽略的配置注入。地图组件渲染失败时按 §6.5 降级声明处理。
+- 地图 manifest：高德 Android Key `appkey_android` 使用已建的 `miaoji-android`，包名 `com.qiqiqi.miaoji` 与发布证书 SHA1、调试版 SHA1 均已绑定；debug 调试包使用调试证书与对应指纹，发布包使用专用发布证书，不冒用发布证书。任何真实 Key 不写进源码提交；由 HBuilderX 本地/忽略的配置注入。地图组件渲染失败时按 §6.5 降级声明处理。
 
 ### 4.3 安全与隐私设计
 
@@ -261,7 +261,7 @@ miaoji/  # 现有 uni-app 工程（项目根同名子目录，保留以便 HBuil
 ### 6.1 已配置事实（2026-12-23）
 
 - Android 工程包名（PacketName）确定为 **`com.qiqiqi.miaoji`**，写入 `miaoji/manifest.json` 目标配置；本地发布签名使用专用自签证书（keystore 与随机口令保存在 `.local-secrets/signing/`，不进仓库）。发布证书 SHA1 为 `8E:93:CB:DA:8C:01:32:76:2C:D7:3B:61:10:B4:C3:82:7B:50:BD:31`（仅用于高德绑定/校验，非私钥秘密）；SHA256 记录在本地签名记录中。
-- 高德控制台应用 `miaoji` 下已创建 Android 平台 Key `miaoji-android`，绑定该发布 SHA1 与包名；可用服务包含 Android 地图 SDK 等。
+- 高德控制台应用 `miaoji` 下已创建 Android 平台 Key `miaoji-android`，绑定该发布 SHA1、调试版 SHA1 `F3:E2:2B:46:C9:F7:58:B8:3B:90:D2:AB:97:75:03:E0:BA:3A:8E:C6` 与包名；可用服务包含 Android 地图 SDK 等。两项指纹均为可公开证书指纹，私钥/Keystore 口令与 Key 本身仍仅存本地忽略目录。
 - 已创建 Web 服务 Key `miaoji-web`（仅后端逆地理使用）；与 Android Key **不可混用**。两把 Key 只写 `.local-secrets`，文档仅出现环境变量名 `AMAP_ANDROID_KEY`、`AMAP_WEB_KEY`；根 `.gitignore` 排除 `.local-secrets/` 及 keystore/真实配置文件。
 - 尚未验证：打包后的地图/定位行为、debug 包签名差异、高德额度和商业授权条款以实际控制台为准。
 
