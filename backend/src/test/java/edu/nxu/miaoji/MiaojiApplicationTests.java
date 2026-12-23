@@ -1,3 +1,17 @@
 package edu.nxu.miaoji;
 
-// TODO(D3): 测试入口占位。尚未编写测试，不启动 Spring 上下文或连接数据库。
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * 应用入口的最小契约测试；需要数据库的集成验证见 deployment / DEVLOG 命令记录。
+ */
+class MiaojiApplicationTests {
+
+    @Test
+    void applicationClassDeclaresBootAutoConfiguration() {
+        assertThat(MiaojiApplication.class.isAnnotationPresent(SpringBootApplication.class)).isTrue();
+    }
+}

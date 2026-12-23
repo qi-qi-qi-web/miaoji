@@ -307,6 +307,30 @@
 
 ---
 
+## E-016 | 2026-12-23 晚 | D3 配置实现 | Spring Boot 入口、认证拦截、上传静态映射与数据库启动验证通过
+
+**目标与边界**：用户告知「数据库已连接，现在实现Spring Boot配置」。在用户已提供的本地 `miaoji` 库上实现真实可启动的 Boot 配置；不自行建库/建表/导种子/执行 DDL/DML，不改变表结构，不改为 `ddl-auto=update`，不新增 Maven 依赖，不启动 MuMu/App。
+
+**实际实现**：
+
+1. `MiaojiApplication` 声明 `@SpringBootApplication` 并调用 `SpringApplication.run`；`config/JacksonTimeConfig` 用 Boot 4 的 `JsonMapperBuilderCustomizer` 注册 Jackson 3 的 `LocalDateTimeSerializer/Deserializer`，统一 `yyyy-MM-dd HH:mm:ss`、`Asia/Shanghai`；`config/StaticResourceConfig` 将 `miaoji.upload-dir` 只读映射到 `/uploads/**`，规范化绝对目录、缓存 1 小时 private、不使用目录列表。
+2. `service/AuthTokenStore` 新增：`SecureRandom` 32 字节、Base64URL 无填充、进程内 `ConcurrentHashMap<String,Long>`，支持同用户多 token、按 token 查 userId 和撤销当前 token；`config/AuthInterceptor` 校验 `Authorization: Bearer <token>`（scheme 不区分大小写），成功写 request attribute `userId`，失败 HTTP 200 + `{"code":401,"message":"未登录或登录已失效","data":null}`；`config/WebConfig` 注册 `/api/**` 并排除 `/api/auth/login`。未加宽松 CORS。
+3. 本机 `application.properties`（忽略、不入库）备份后更新为 `miaoji` 驱动连接、`port=8080`、UTF-8、`ddl-auto=validate`、`open-in-view=false`、`show-sql=false`、multipart 单文件 5MB/请求 20MB、Jackson 时间/时区/未知字段拒绝、`miaoji.upload-dir`；保留用户提供的本机账号口令，仅记录在本机、不输出到文档。新增跟踪模板 `application-example.properties`（只含 `MIAOJI_DB_*` / `MIAOJI_UPLOAD_DIR` 等变量占位），`.gitignore` 追加 `backend/uploads/`。
+4. 重写 `backend/README.md` 为真实启动/配置/实现范围；同步 `README.md`、`PLAN.md`、`TODO.md`、`Agent.md` 当前状态。未实现 `AuthController/AuthService`，因此登录换 token 与业务 API 仍待办；其余分层、看板、App 占位未动。
+
+**验证证据（2026-12-23 18:32–18:36，Asia/Shanghai）**：
+
+- 测试：在 `backend/` 设置 `JAVA_HOME=C:\Program Files\Java\jdk-17.0.1` 后运行 `mvn.cmd -o -q test` 成功；surefire 报告 `AuthInterceptorTest` 3、`JacksonTimeConfigTest` 1、`StaticResourceConfigTest` 1、`MiaojiApplicationTests` 1，共 **6/6 通过**。首次测试暴露 `setContentType` 实际值为 `application/json;charset=UTF-8`，已把断言改为兼容 `application/json` 类型并复测通过。
+- 环境排障：首次 `mvn -o test` 报 `maven-surefire-plugin:3.5.6 ... has not been downloaded`；联网解析时沙箱对工作区外本地仓库 `D:\IDEA\mvnrep` 报 `AccessDeniedException`；经允许访问本地仓库后插件解析成功。随后 `package` 首次也缺 `maven-jar-plugin:3.5.1`，联网解析后产出 `target/miaoji-backend-0.0.1-SNAPSHOT.jar`（54,033,333 字节）。这些是本地 Maven 缓存问题，不改项目依赖。
+- 真启动：以 JDK17 在 `D:\miaoji\backend` 运行打包 JAR。日志：Boot v4.1.1、Tomcat initialized with port 8080、HikariPool-1 Added connection、Hibernate processing、EntityManagerFactory initialized、Tomcat started on port 8080、`Started MiaojiApplication in 7.584 seconds`；未报数据源或 validate 错误。临时进程已终止，随后端口 8080 无监听。
+- HTTP 探针（`127.0.0.1:8080`，证据 `.local-secrets/previews/spring-boot-config-http-smoke.txt`）：放一个 Pillow 生成的 16×16 PNG 在忽略目录 `backend/uploads/cats/config-smoke.png`，`GET /uploads/cats/config-smoke.png` → **200**、92 字节、`image/png`、`Cache-Control: max-age=3600, private`；`GET /uploads/` 与 `/uploads/cats/missing.png` → **404**；`GET /api/ping`、`GET /api/cats`（无效 Bearer）、`OPTIONS /api/cats` → **200**、`application/json;charset=UTF-8`、code **401** 固定 JSON；均无 `Access-Control-Allow-Origin`。`GET`/`POST /api/auth/login` 此时因 Controller 尚未实现返回 Boot 默认 404，未冒充统一异常完成；也没有真实有效 token 可换取。
+
+**结论**：基础配置层已真实实现、可启动、可连用户数据库，单元与 HTTP 验证通过；仅证明本轮配置与拦截行为，不代表任何业务接口、统一异常、App、地图或数据库表已实现/通过。未执行任何 SQL 写入或 DDL。
+
+**下一步**：继续实现统一 `Result`/异常、登录换 token、五实体与 Repository/Service/Controller、文件上传与真实业务 API 测试；后续再联调 App 与高德。
+
+---
+
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
 
 ```
@@ -354,6 +378,7 @@
 | EV-009 | 7 页可点击 HTML/PNG 原型与总览 | `docs/原型/`；E-011 | 评审静态原型；非 App 截图 |
 | EV-010 | Git 首次提交/远端核对 | E-013；设计提交 `6389485`；回读远端树哈希与本地一致 | 已推送验证；后续文档提交以 `origin/main` 为准 |
 | EV-011 | D3 结构占位、参考 pom 依赖与离线编译验证 | `backend/`、`miaoji/` 新增占位；DEVLOG E-015；Maven 日志仅在忽略区 | 仅依赖解析/结构通过；无实现、无 .class、无 DB/App 运行 |
+| EV-012 | D3 Boot 配置实现、单元测试、真启动与 HTTP 探针 | DEVLOG E-016；`backend/src/main/java/.../config`、`service/AuthTokenStore`、`backend/src/test/...`；忽略区 `.local-secrets/previews/spring-boot-config-*.log` 与 `-http-smoke.txt` | 6 测试通过；真 MySQL 启动/静态映射/401 通过；业务 API/App 未实现 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
@@ -365,5 +390,6 @@
 | 2026-12-16 v1.0 | 初次创建四份规划文档；项目全名改为《喵籍》——校园流浪猫影像档案与观猫地图；投喂日志由早期主功能降为详情附属；新增 spot/cat_photo/地图接口，高德为特色；对齐任务书 JDK17、纯英文源码路径、Boot 4 web artifact 等口径 | 用户新要求 + 任务书约束 + 桌面调研 | PLAN.md / TODO.md / DEVLOG.md / Agent.md |
 | 2026-12-23 v1.1 | 按任务书复盘计划；统一 F 编号、角色、枚举、字段/接口/安全与降级声明；形成需求设计文档、五表 schema、14 REST+1 看板、五类图、七页原型；记录发布 SHA1/包名与高德 Key 配置事实；更新交接状态与托管 | 用户 2026-12-23 要求：编码前完成需求分析及设计，补齐未覆盖计划，配置高德 API 并托管 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md /.gitignore / docs/** |
 | 2026-12-23 v1.2 | 当前阶段改为 D3 仅结构占位；记 Boot 4.1.1 覆盖 4.0.8、沿用参考五依赖；明确不自行 DB、不启动 MuMu、优先真机；记录 66 新增文件与离线依赖/编译验证 | 用户 2026-12-23 晚：只搭结构/占位/导入依赖，数据库由用户操作，真机优先，继承本机 pom | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / .gitignore / backend/** / miaoji/** |
+| 2026-12-23 v1.3 | D3 进入配置实现：Boot 入口、Jackson 时间、上传只读映射、token 存储/Bearer 拦截已实现并实测；记录 6 项单测、真实启动与 HTTP 结果；业务接口仍未实现 | 用户 18:26 告知数据库已连接并要求实现 Spring Boot 配置 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / backend/README.md / backend/** / .gitignore |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。

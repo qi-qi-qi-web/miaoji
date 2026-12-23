@@ -5,6 +5,7 @@
 !.env.example
 application-local.properties
 backend/src/main/resources/application.properties
+backend/uploads/
 *.jks
 *.keystore
 *.p12

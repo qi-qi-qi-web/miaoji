@@ -1,15 +1,16 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.2）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.3）
 
 > 接手前先读完本文件，再读 [PLAN.md](PLAN.md) 的当前阶段与相关章节。**权威顺序：教师最新通知/课程材料 ＞ 冻结的 PLAN/需求文档/接口清单/schema ＞ 本协作摘要。** 如摘要与基线有细微出入，以 PLAN、文档和实际代码证据为准，并在 DEVLOG 记录更正。
 
 ## 1. 当前状态（2026-12-23）
 
-- **阶段：D2 设计基线已落盘；D3 仅完成结构占位与依赖解析，尚未进入功能编码。** 不要声称后端能启动、接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
+- **阶段：D2 设计基线已落盘；D3 进行中。** 2026-12-23 用户告知数据库已连接并要求实现 Spring Boot 配置。当前已实现并实测后端基础配置、进程内 token 存储/Bearer 拦截和上传目录只读静态映射；**业务实体、Repository、Service/Controller、统一异常、真实登录、上传接口、地图调用与 App 功能尚未实现**。不要声称业务接口已调通、地图已显示、数据库脚本已执行或 APK 可运行。
 - 工作区 `D:\miaoji` 是 Git 根目录，默认 `main`；远端 `origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）。交接版本以远端最终提交为准。
 - 已交付：`PLAN.md`、`README.md`、`docs/需求分析与系统设计文档.docx`（44 页 PDF 预览）、`docs/接口清单.md`、`docs/database/schema.sql`、`docs/diagrams/`、`docs/原型/` 七页 HTML/PNG 与总览。原型是**需求评审静态示意**，不是 App 截图；schema 仅静态核对/可选语法校验，未对真实 MySQL 执行。
 - `miaoji/` 是现有 HBuilderX 经典 uni-app 骨架：保留默认 `App.vue`、`main.js`、`pages/index/index.vue` 与 `pages.json`/`manifest.json`，新增页面/组件/API/工具文件全部只有注释占位。未新增前端依赖或页面路由配置。
-- `backend/` 已建立最小 Maven 工程：`pom.xml` 与 `README.md`、分层 Java 占位、`application-example.properties`、`templates/dashboard/cats.html`。45 个主 Java + 1 个测试文件只有 `package` 与 TODO 注释，**无类型、成员、注解或 Bean，无 `.class`，不可启动**。JDK17 离线 `mvn -o -DskipTests test-compile` 与 `dependency:tree` 成功只是结构验证，详见 DEVLOG E-015。
-- **下一步**：等待用户下一步编码任务；遵守本轮边界：不自行建库/建表/连接数据库（由用户操作）、不启动 MuMu、不启动 App/后端、暂不写具体实现。后续调试优先真机；确需新增 Maven 包时先说明必要性，不默认扩张依赖。
+- `backend/`：可启动的 Boot 4.1.1 / Java 17 Maven 工程，仍只保留参考五项直接依赖。已实现 `MiaojiApplication`、`config/JacksonTimeConfig`、`config/StaticResourceConfig`、`service/AuthTokenStore`、`config/AuthInterceptor`、`config/WebConfig`，添加 6 项通过的单元测试。`mvn -o -q test` 通过；打包 JAR 使用用户已连接数据库的真实本机配置在 8080 启动，Hikari 连接成功、JPA `validate` 初始化成功；本地上传测试文件只读 GET 200、目录/缺失404；`/api/**`（除登录路径）缺失/无效 token 为 HTTP200+code401、无宽 CORS。临时进程已停止。详见 DEVLOG E-016 与 `backend/README.md`。
+- `application-example.properties` 是跟踪的环境变量占位模板；真实 `backend/src/main/resources/application.properties` 仅在本地忽略文件，含用户本地凭据，禁止读取到提交/文档/回复。`backend/uploads/` 已忽略。`AuthController/AuthService` 仍是占位，登录/业务接口不可用。
+- **下一步**：等待用户下一步编码任务；遵守边界：用户已提供数据库并授权只读启动校验，但不自行建库/建表/导种子/修改数据、不将 `ddl-auto` 改为 update、不启动 MuMu、不运行 App。后续调试优先真机；确需新增 Maven 包时先说明必要性，不默认扩张依赖。
 
 ## 2. 文档地图与操作协议
 
