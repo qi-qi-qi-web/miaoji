@@ -273,7 +273,7 @@
 				return '🥣'
 			},
 			goBack: function() {
-				if (getCurrentPages().length > 1) uni.navigateBack()
+				if (getCurrentPages().length > 1) uni.navigateBack({ delta: 1 })
 				else uni.reLaunch({ url: '/pages/index/index' })
 			},
 			goHome: function() { uni.reLaunch({ url: '/pages/index/index' }) },

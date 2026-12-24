@@ -521,3 +521,11 @@
 | 2026-12-24 夜 | 真机可达性 v1.10 | 真机+HBuilderX 标准基座+真实后端登录读取5/5；只记录基线，原生SDK/上传/APK等保留待办 |
 
 > EV-018：Android 真机标准基座实际编译运行并经 adb reverse 访问真实 Spring Boot，真机 WebView 5/5、0异常/0 console error；授权范围已截止在可达性确认并推送，不宣称原生地图/APK 完成。
+
+## E-023 · 2026-12-24 夜 · Android 真机返回导航框架异常定位与最小修复
+
+- **问题现象**：HBuilderX 控制台/真机 logcat 在从猫咪详情返回时出现 `Failed to execute the callback function: TypeError: Cannot convert undefined or null to object`，栈经过 `uni-jsframework.js` 的 `plusMessage → subscribeHandler → emit → invokeServiceApi`。错误发生前页面可正常渲染，但返回动作实际没有离开详情页。
+- **定位过程**：从设备标准基座 APK 提取并解码 `uni-jsframework-vue3-dev.js`；偏移 `45:218289` 对应 `nI()` 注册的导航 API 处理回调，其中 `J.extend(t,{fail...})` 在 `t` 缺失时抛错。对照实验：真机 `uni.navigateBack()` 无参数可稳定复现，logcat 报同栈异常且页面停留；`uni.navigateBack({ delta: 1 })` 或点击修复后返回控件则正常回到图鉴且无异常。
+- **修复**：`miaoji/pages/cat/detail.vue` 的返回，`miaoji/pages/cat/edit.vue` 的返回及编辑保存成功后的返回，共 3 处统一显式传入 `{ delta: 1 }`；其余导航调用原本均带对象参数，无需修改。这是 HBuilderX 5.24 / Vue 3 标准基座运行时的参数健壮性问题，不涉及后端接口或数据。
+- **真机回归**：热重编译后 `app-service.js` 已包含 3 处新参数；真机图鉴→详情→编辑→返回均正常，期间 TypeError 为 0。修正真机烟测脚本为点击真实 `.nav-back` 控件（不再由脚本调用裸 `uni.navigateBack()` 掩盖产品回调），最终 `ANDROID_SMOKE_SUMMARY {"passed":5,"exceptions":0,"consoleErrors":0}`，同时扫描原生 logcat 的 `TypeError|Failed to execute the callback|reportJSException` 计数为 0。证据在忽略区 `.local-secrets/android-real-smoke-after-backfix.log`、`.local-secrets/previews/android-back-fixed.png`、`.local-secrets/previews/android-back-with-delta.png`、`.local-secrets/logcat-2241.txt`。
+- **未扩大范围**：仅修复真机返回参数并重跑已确认的真实接口读取链路；原生 `<map>`、定位、相册上传、APK 云打包等仍按原 TODO 待办。

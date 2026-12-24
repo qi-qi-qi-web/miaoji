@@ -262,7 +262,7 @@
 				this.errorMsg = ''
 			},
 			goBack: function() {
-				if (getCurrentPages().length > 1) uni.navigateBack()
+				if (getCurrentPages().length > 1) uni.navigateBack({ delta: 1 })
 				else uni.reLaunch({ url: '/pages/index/index' })
 			},
 			onLifeChange: function(event) { this.form.lifeStatus = this.lifeOptions[Number(event.detail.value)] || '在校' },
@@ -392,7 +392,7 @@
 				action.then((saved) => {
 					uni.showToast({ title: this.isEdit ? '已保存，修改已留痕' : '已创建', icon: 'none' })
 					if (this.isEdit) {
-						if (getCurrentPages().length > 1) uni.navigateBack()
+						if (getCurrentPages().length > 1) uni.navigateBack({ delta: 1 })
 						else uni.redirectTo({ url: '/pages/cat/detail?id=' + this.editId })
 					} else {
 						uni.redirectTo({ url: '/pages/cat/detail?id=' + saved.id })
