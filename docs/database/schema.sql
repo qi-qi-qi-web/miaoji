@@ -1,9 +1,7 @@
--- 《喵籍》MySQL 8.4 数据库结构（D2 设计冻结版 v1.1）
--- 目标库：train_<学号>，字符集 utf8mb4；应用连接串带 characterEncoding=utf8。
--- 本文件只定义结构；演示数据见后续 seed.sql。应用端 ddl-auto 必须为 validate。
--- 坐标使用 GCJ-02，只保存公开“观猫点”的粗略中心，不保存猫的实时或精确窝点坐标。
 
 SET NAMES utf8mb4;
+
+use train_12024242337;
 
 CREATE TABLE `user` (
   `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '用户主键',
@@ -64,6 +62,20 @@ CREATE TABLE `cat` (
   CONSTRAINT `chk_cat_life_status`  CHECK (`life_status` IN ('在校', '毕业', '休学', '喵星')),
   CONSTRAINT `chk_cat_sterilized`   CHECK (`sterilized` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='猫咪档案';
+
+CREATE TABLE `cat_edit_history` (
+  `id`             BIGINT       NOT NULL AUTO_INCREMENT COMMENT '编辑记录主键，只追加',
+  `cat_id`         BIGINT       NOT NULL COMMENT '被编辑的猫咪档案',
+  `editor_id`      BIGINT       NOT NULL COMMENT '实际执行编辑的登录用户',
+  `changed_fields` VARCHAR(500) NOT NULL COMMENT '本次改动字段标签，顿号分隔；无改动记“未修改字段”',
+  `change_detail`  TEXT         NOT NULL COMMENT '改动明细：字段「旧值」→「新值」，每行一项',
+  `edited_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '编辑提交时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_cat_edit_history_cat_time` (`cat_id`, `edited_at`),
+  KEY `idx_cat_edit_history_editor` (`editor_id`),
+  CONSTRAINT `fk_cat_edit_history_cat` FOREIGN KEY (`cat_id`) REFERENCES `cat` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `fk_cat_edit_history_editor` FOREIGN KEY (`editor_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='猫咪档案协作编辑留痕（不可改删）';
 
 CREATE TABLE `cat_photo` (
   `id`         BIGINT       NOT NULL AUTO_INCREMENT COMMENT '照片主键',

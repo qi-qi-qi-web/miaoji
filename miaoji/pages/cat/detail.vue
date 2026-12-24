@@ -5,7 +5,7 @@
 			<view class="nav-title-wrap">
 				<text class="nav-title">猫咪详情</text>
 			</view>
-			<view v-if="state === 'ready' && isOwner" class="nav-edit" @click="goEdit">✎ 编辑</view>
+			<view v-if="state === 'ready'" class="nav-edit" @click="goEdit">✎ 编辑</view>
 			<view v-else class="nav-placeholder"></view>
 		</view>
 
@@ -53,7 +53,7 @@
 					<text class="info-value">{{ cat.personality || '暂无记录' }}</text>
 				</view>
 				<view class="info-tile card">
-					<text class="info-label">记录人</text>
+					<text class="info-label">建档人</text>
 					<view class="owner-row">
 						<text class="info-value">{{ cat.createdBy ? cat.createdBy.nickname : '同学' }}</text>
 					</view>
@@ -74,6 +74,29 @@
 				<view v-if="cat.relationshipNote" class="relation-note">
 					<text class="relation-label">关系备注</text>
 					<text class="relation-text">{{ cat.relationshipNote }}</text>
+				</view>
+			</view>
+
+			<view class="section-card card history-card">
+				<view class="flex-between">
+					<view class="section-card-title"><text class="title-icon">🕘</text><text>编辑记录</text></view>
+					<text class="history-count">{{ historyTotal }} 次</text>
+				</view>
+				<view v-if="!history.length" class="history-empty"><text>这份档案还没有被修改过</text></view>
+				<view v-else class="history-list">
+					<view v-for="record in visibleHistory" :key="record.id" class="history-item">
+						<view class="history-rail"><view class="history-dot"></view><view class="history-line"></view></view>
+						<view class="history-main">
+							<view class="history-head">
+								<text class="history-editor">{{ record.editor ? record.editor.nickname : '同学' }}</text>
+								<text class="history-time">{{ historyTime(record.editedAt) }}</text>
+							</view>
+							<text class="history-fields">修改了 {{ record.changedFields }}</text>
+							<text v-if="expandedHistoryId === record.id" class="history-detail">{{ record.changeDetail }}</text>
+							<text v-if="record.changedFields !== '未修改字段'" class="history-toggle" @click="toggleHistory(record.id)">{{ expandedHistoryId === record.id ? '收起变更 ▴' : '查看变更 ▾' }}</text>
+						</view>
+					</view>
+					<view v-if="history.length > 3" class="history-more" @click="showAllHistory = !showAllHistory"><text>{{ showAllHistory ? '收起记录' : '查看全部 ' + history.length + ' 条记录' }}</text></view>
 				</view>
 			</view>
 
@@ -102,7 +125,7 @@
 					<view class="section-card-title"><text class="title-icon">📸</text><text>{{ cat.name }}的小相册</text></view>
 					<text class="album-count">{{ photoCount }} 张</text>
 				</view>
-				<scroll-view v-if="photoCount || isOwner" class="album-scroll" scroll-x :show-scrollbar="false">
+				<view class="album-scroll">
 					<view class="album-row">
 						<view v-for="(photo, index) in cat.photos" :key="photo.id || index" class="album-item">
 							<view class="album-thumb" :class="'tone-' + visual.tone">
@@ -112,19 +135,18 @@
 							</view>
 							<text v-if="photo.caption" class="album-caption ellipsis">{{ photo.caption }}</text>
 						</view>
-						<view v-if="isOwner" class="album-item" @click="goEdit">
+						<view class="album-item" @click="goEdit">
 							<view class="album-add"><text>＋</text></view>
 							<text class="album-caption">编辑相册</text>
 						</view>
 					</view>
-				</scroll-view>
-				<view v-else class="album-empty"><text>暂无照片</text></view>
+				</view>
 			</view>
 
 			<view class="section-card card feeding-card">
 				<view class="flex-between feeding-head">
 					<view class="section-card-title"><text class="title-icon">🍽</text><text>最近投喂</text><text class="feeding-count">{{ recentFeedings.length }} 条</text></view>
-					<text class="map-link" @click="openFeed">{{ isOwner || cat.lifeStatus === '在校' ? '写一条 →' : '查看' }}</text>
+					<text class="map-link" @click="openFeed">{{ cat.lifeStatus === '在校' ? '写一条 →' : '查看' }}</text>
 				</view>
 				<view v-if="recentFeedings.length === 0" class="feed-empty">
 					<text>暂无投喂记录</text>
@@ -145,8 +167,7 @@
 
 		<view v-if="state === 'ready' && cat" class="bottom-bar">
 			<view class="bottom-inner">
-				<view v-if="isOwner" class="btn btn-ghost bottom-edit" @click="goEdit"><text>✎ 编辑档案</text></view>
-				<view v-else class="btn btn-ghost bottom-edit" @click="goHome"><text>› 返回图鉴</text></view>
+				<view class="btn btn-ghost bottom-edit" @click="goEdit"><text>✎ 编辑档案</text></view>
 				<view class="btn bottom-feed" :class="cat.lifeStatus === '在校' ? 'btn-primary' : 'btn-disabled feed-disabled'" @click="openFeed">
 					<text>🍽 {{ cat.lifeStatus === '在校' ? '写一条投喂小记' : '非在校 · 暂不能投喂' }}</text>
 				</view>
@@ -158,7 +179,7 @@
 </template>
 
 <script>
-	import { getCat, localFavorites } from '../../api/cats.js'
+	import { getCat, getCatEditHistory, localFavorites } from '../../api/cats.js'
 	import { resolveImageUrl, catVisual, formatDateTime, formatFeedTime } from '../../utils/format.js'
 	import { getStoredUser, getToken } from '../../utils/request.js'
 
@@ -172,7 +193,11 @@
 				errorMsg: '',
 				favorited: false,
 				coverFailed: false,
-				showFeed: false
+				showFeed: false,
+				history: [],
+				historyTotal: 0,
+				showAllHistory: false,
+				expandedHistoryId: 0
 			}
 		},
 		computed: {
@@ -180,9 +205,6 @@
 			coverUrl: function() { return resolveImageUrl(this.cat ? this.cat.coverPath : '') },
 			coverPath: function() { return !!this.coverUrl },
 			showCover: function() { return this.coverPath && !this.coverFailed },
-			isOwner: function() {
-				return !!(this.cat && this.cat.createdBy && this.user && this.cat.createdBy.id === this.user.id)
-			},
 			sexSymbol: function() {
 				if (!this.cat) return ''
 				return this.cat.gender === '公' ? '♂' : this.cat.gender === '母' ? '♀' : '性别未知'
@@ -196,7 +218,8 @@
 			},
 			updatedText: function() { return formatDateTime(this.cat ? this.cat.updatedAt : '') },
 			recentFeedings: function() { return (this.cat && this.cat.recentFeedings) || [] },
-			photoCount: function() { return (this.cat && this.cat.photos && this.cat.photos.length) || 0 }
+			photoCount: function() { return (this.cat && this.cat.photos && this.cat.photos.length) || 0 },
+			visibleHistory: function() { return this.showAllHistory ? this.history : this.history.slice(0, 3) }
 		},
 		onLoad: function(options) {
 			this.catId = Number(options && options.id) || 0
@@ -210,6 +233,7 @@
 			const favorites = localFavorites.all()
 			this.favorited = favorites.indexOf(Number(this.catId)) >= 0
 			this.loadDetail(true)
+			this.loadHistory()
 		},
 		methods: {
 			loadDetail: function(showLoading) {
@@ -228,6 +252,18 @@
 			},
 			imageUrl: function(path) { return resolveImageUrl(path) },
 			feedTime: function(value) { return formatFeedTime(value) },
+			historyTime: function(value) { return formatDateTime(value) },
+			toggleHistory: function(id) { this.expandedHistoryId = this.expandedHistoryId === id ? 0 : id },
+			loadHistory: function() {
+				getCatEditHistory(this.catId, { page: 1, size: 50 }).then((data) => {
+					this.history = (data && data.list) || []
+					this.historyTotal = (data && data.total) || 0
+					this.expandedHistoryId = this.history.length ? this.history[0].id : 0
+				}).catch(() => {
+					this.history = []
+					this.historyTotal = 0
+				})
+			},
 			foodIcon: function(food) {
 				const text = food || ''
 				if (text.indexOf('罐') >= 0 || text.indexOf('湿粮') >= 0) return '🥫'
@@ -242,7 +278,6 @@
 			},
 			goHome: function() { uni.reLaunch({ url: '/pages/index/index' }) },
 			goEdit: function() {
-				if (!this.isOwner) return
 				uni.navigateTo({ url: '/pages/cat/edit?id=' + this.catId })
 			},
 			goMap: function() {
@@ -321,6 +356,22 @@
 	.relation-note { margin-top: 20rpx; padding: 18rpx 20rpx; border-radius: 20rpx; background: #fff7ee; }
 	.relation-label { display: block; font-size: 21rpx; color: #ad8b70; margin-bottom: 4rpx; }
 	.relation-text { display: block; font-size: 25rpx; line-height: 1.7; color: #755c49; }
+	.history-count { color: #9a8c7f; font-size: 22rpx; }
+	.history-empty { padding: 22rpx 0 4rpx; font-size: 24rpx; color: #9a8c7f; }
+	.history-list { margin-top: 22rpx; }
+	.history-item { display: flex; align-items: stretch; }
+	.history-rail { width: 30rpx; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; margin-right: 12rpx; }
+	.history-dot { width: 16rpx; height: 16rpx; border-radius: 50%; background: #ef9a76; border: 4rpx solid #ffeadf; margin-top: 8rpx; box-sizing: content-box; }
+	.history-line { width: 2rpx; flex: 1; background: #f1e1d2; margin: 4rpx 0; }
+	.history-item:last-child .history-line { display: none; }
+	.history-main { flex: 1; min-width: 0; padding-bottom: 24rpx; }
+	.history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; }
+	.history-editor { font-size: 25rpx; font-weight: 800; color: #42372f; }
+	.history-time { font-size: 21rpx; color: #a6998c; }
+	.history-fields { display: block; margin-top: 6rpx; font-size: 23rpx; color: #7c6959; line-height: 1.65; }
+	.history-detail { display: block; margin-top: 10rpx; padding: 14rpx 16rpx; border-radius: 16rpx; background: #fff6ec; color: #766253; font-size: 22rpx; line-height: 1.75; white-space: pre-line; word-break: break-word; }
+	.history-toggle { display: inline-block; margin-top: 6rpx; color: #d66b4d; font-size: 22rpx; font-weight: 700; padding: 4rpx 0; }
+	.history-more { text-align: center; margin-top: 4rpx; padding: 12rpx 0 2rpx; color: #b06950; font-size: 23rpx; font-weight: 700; }
 	.map-link { color: #e16447; font-size: 24rpx; font-weight: 700; padding: 8rpx 0 8rpx 18rpx; }
 	.location-row { display: flex; align-items: center; margin-top: 20rpx; padding: 18rpx 18rpx; border-radius: 24rpx; background: #fff8f0; }
 	.location-pin { width: 62rpx; height: 62rpx; border-radius: 50%; background: #e4f3ee; display: flex; align-items: center; justify-content: center; font-size: 30rpx; margin-right: 16rpx; flex-shrink: 0; }
@@ -332,6 +383,7 @@
 	.location-empty-icon { font-size: 30rpx; }
 	.album-head { margin-bottom: 18rpx; }
 	.album-count { color: #a09386; font-size: 21rpx; }
+	.album-scroll { width: 100%; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
 	.album-row { display: inline-flex; gap: 18rpx; padding-right: 10rpx; }
 	.album-item { width: 194rpx; flex-shrink: 0; }
 	.album-thumb { position: relative; width: 194rpx; height: 194rpx; border-radius: 26rpx; overflow: hidden; display: flex; align-items: center; justify-content: center; }

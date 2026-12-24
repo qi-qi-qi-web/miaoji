@@ -14,19 +14,25 @@ export function getCat(id) {
 	return request({ url: '/api/cats/' + id, method: 'GET' })
 }
 
+/** 协作编辑记录（只读）：编辑者、时间、改动字段与旧值→新值。 */
+export function getCatEditHistory(id, params) {
+	if (USE_MOCK) return mock.mockGetCatEditHistory(id, params)
+	return request({ url: '/api/cats/' + id + '/edit-history', method: 'GET', data: params || {} })
+}
+
 /** API-05 新建档案。 */
 export function createCat(payload) {
 	if (USE_MOCK) return mock.mockCreateCat(payload)
 	return request({ url: '/api/cats', method: 'POST', data: payload })
 }
 
-/** API-06 全量更新本人档案。 */
+/** API-06 全量更新档案：所有已登录同学可协作编辑，由后端记录编辑者与差异。 */
 export function updateCat(id, payload) {
 	if (USE_MOCK) return mock.mockUpdateCat(id, payload)
 	return request({ url: '/api/cats/' + id, method: 'PUT', data: payload })
 }
 
-/** API-07 删除本人档案。 */
+/** API-07 删除档案：破坏性操作仍仅限建档者。 */
 export function deleteCat(id) {
 	if (USE_MOCK) return mock.mockDeleteCat(id)
 	return request({ url: '/api/cats/' + id, method: 'DELETE' })

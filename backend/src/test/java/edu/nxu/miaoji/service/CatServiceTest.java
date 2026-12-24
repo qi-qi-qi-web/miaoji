@@ -15,14 +15,17 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import edu.nxu.miaoji.common.BusinessException;
 import edu.nxu.miaoji.common.ErrorCode;
 import edu.nxu.miaoji.dto.CatDetail;
 import edu.nxu.miaoji.dto.CatSaveRequest;
 import edu.nxu.miaoji.entity.Cat;
+import edu.nxu.miaoji.entity.CatEditHistory;
 import edu.nxu.miaoji.entity.User;
 import edu.nxu.miaoji.repository.CatRepository;
+import edu.nxu.miaoji.repository.CatEditHistoryRepository;
 import edu.nxu.miaoji.repository.FeedingLogRepository;
 import edu.nxu.miaoji.repository.SpotRepository;
 import edu.nxu.miaoji.repository.UserRepository;
@@ -30,6 +33,7 @@ import edu.nxu.miaoji.repository.UserRepository;
 class CatServiceTest {
 
     private CatRepository catRepository;
+    private CatEditHistoryRepository editHistoryRepository;
     private FeedingLogRepository feedingLogRepository;
     private SpotRepository spotRepository;
     private UserRepository userRepository;
@@ -38,10 +42,12 @@ class CatServiceTest {
     @BeforeEach
     void setUp() {
         catRepository = mock(CatRepository.class);
+        editHistoryRepository = mock(CatEditHistoryRepository.class);
         feedingLogRepository = mock(FeedingLogRepository.class);
         spotRepository = mock(SpotRepository.class);
         userRepository = mock(UserRepository.class);
-        service = new CatService(catRepository, feedingLogRepository, spotRepository, userRepository);
+        service = new CatService(catRepository, editHistoryRepository, feedingLogRepository,
+                spotRepository, userRepository);
         when(feedingLogRepository.findTop3ByCatIdOrderByFedAtDescIdDesc(any())).thenReturn(List.of());
     }
 
@@ -77,17 +83,57 @@ class CatServiceTest {
     }
 
     @Test
-    void updateAndDeleteRejectNonOwnerBeforeMakingChanges() {
+    void anyLoggedInUserCanUpdateAndLeavesDetailedHistoryWhileDeleteRemainsOwnerOnly() {
         Cat existing = cat(9L, user(2L));
         existing.setName("原名字");
+        existing.setGender("母");
+        existing.setCoatColor("橘白");
+        existing.setFriendliness("亲人");
+        existing.setHealthStatus("健康");
+        existing.setSterilized(false);
+        existing.setLifeStatus("在校");
+        existing.setCoverPath("/uploads/cats/cover.png");
+        User editor = user(1L);
         when(catRepository.findById(9L)).thenReturn(Optional.of(existing));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(editor));
 
-        assertBusiness(() -> service.update(1L, 9L, validRequest()), ErrorCode.FORBIDDEN, "只能修改自己创建的猫咪档案");
-        assertThat(existing.getName()).isEqualTo("原名字");
-        verify(catRepository, never()).saveAndFlush(existing);
+        CatDetail updated = service.update(1L, 9L, validRequest());
+
+        assertThat(updated.name()).isEqualTo("橘子");
+        assertThat(existing.getCreatedBy().getId()).isEqualTo(2L);
+        assertThat(existing.getName()).isEqualTo("橘子");
+        ArgumentCaptor<CatEditHistory> captor = ArgumentCaptor.forClass(CatEditHistory.class);
+        verify(editHistoryRepository).saveAndFlush(captor.capture());
+        CatEditHistory history = captor.getValue();
+        assertThat(history.getEditor().getId()).isEqualTo(1L);
+        assertThat(history.getChangedFields()).isEqualTo("名字");
+        assertThat(history.getChangeDetail()).isEqualTo("名字：「原名字」→「橘子」");
+        assertThat(history.getEditedAt()).isNotNull();
 
         assertBusiness(() -> service.delete(1L, 9L), ErrorCode.FORBIDDEN, "只能删除自己创建的猫咪档案");
         verify(catRepository, never()).delete(existing);
+    }
+
+    @Test
+    void unchangedResubmissionIsAlsoRecordedAsAuditEntry() {
+        Cat existing = cat(9L, user(2L));
+        existing.setName("橘子");
+        existing.setGender("母");
+        existing.setCoatColor("橘白");
+        existing.setFriendliness("亲人");
+        existing.setHealthStatus("健康");
+        existing.setSterilized(false);
+        existing.setLifeStatus("在校");
+        existing.setCoverPath("/uploads/cats/cover.png");
+        when(catRepository.findById(9L)).thenReturn(Optional.of(existing));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user(1L)));
+
+        service.update(1L, 9L, validRequest());
+
+        ArgumentCaptor<CatEditHistory> captor = ArgumentCaptor.forClass(CatEditHistory.class);
+        verify(editHistoryRepository).saveAndFlush(captor.capture());
+        assertThat(captor.getValue().getChangedFields()).isEqualTo("未修改字段");
+        assertThat(captor.getValue().getChangeDetail()).contains("未改变档案字段");
     }
 
     @Test

@@ -465,3 +465,23 @@
 | 2026-12-24 v1.6 | D3/D4/D6 后端业务从占位落地到实现；记录 schema Boolean 修正、20 项单测、真实空库启动、16 项只读冒烟与 AMap 探针；明确写库/授权成功/有数据看板未验收 | 用户“按 todo 进入下一阶段”；数据库为空且既有边界禁止本轮写库/造种子 | DEVLOG.md / TODO.md / PLAN.md / Agent.md / README.md / backend/** |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。
+
+---
+
+## E-020 · 2026-12-24 · v1.2 紧急协作修订：自主注册、全员编辑留痕与六表数据
+
+- **触发与授权**：用户 12:06 紧急要求“平台允许用户自主注册、观猫点仍由数据库预置；猫咪档案不再仅创建者维护，所有登录同学均可编辑但必须留下编辑记录”，并明确授权修改数据库、注入原始数据。最小改动原则；本文及 PLAN/TODO/Agent/README v1.8 覆盖旧版“五表/14接口/不做注册/仅本人编辑/空库禁写”等历史口径。
+- **后端与契约（实际文件）**：新增 `RegisterRequest`、`CatEditHistory`、`CatEditHistoryRepository`、`CatEditHistoryView`；`AuthService.register` 业务校验+PBKDF2 入库并签发 token，`WebConfig` 放行注册；`CatService.update` 不比较 `created_by`，以 token 的 `userId` 作为编辑者，在同一事务中更新档案/相册并追加差异历史；字段无变化也追加“未修改字段”；`delete` 仍仅 `created_by` 并级联 history。`CatController` 增 `GET /api/cats/{id}/edit-history`（倒序分页），`docs/接口清单.md` 同步为 16 REST+1 看板，附 API-15/16 与变更记录。
+- **数据库**：`docs/database/schema.sql` 与真实库同步为六表（新增 `cat_edit_history`，FK `cat_id` CASCADE、`editor_id` RESTRICT；`changed_fields` 与 `change_detail` 为实际留痕列）；`docs/database/seed.sql` 与随包种子封面准备三条演示账号、公开观猫点、六只示例猫、相册、投喂及协作历史。按用户授权执行初始化与种子注入，应用保持 `ddl-auto=validate`；不记录真实库口令或账密哈希。
+- **验证**：`mvn test` 最终 **24 项全部通过**（新增注册与协作留痕覆盖）；真实 HTTP/MySQL 授权集成脚本 `.local-secrets/build/backend_collab_e2e.mjs` **13/13 PASS**（普通用户注册、另一登录用户编辑授权档案并留痕、无变化留痕、历史倒序、仅建档者删除与级联清理等）；前端静态校验通过，Mock 运行及真实 API H5 注册→建档→另一用户编辑留痕→建档者删回归通过。实际输出日志仅在忽略目录 `.local-secrets/`，不将种子账号之外的测试数据留作正式数据。
+- **前端**：`pages/login/login.vue` 登录/自主注册切换；`pages/cat/detail.vue` 所有登录用户显示编辑、展示编辑记录并分页；`pages/cat/edit.vue` 不再限制建档者保存、仅建档者显示删除、保存提示留痕；`api/auth.js` 增注册，`api/cats.js` 增历史查询，`mock/index.js` 同口径；前端骨架源码仍可 H5 回归，不以此充当真机截图。
+- **原型与墨刀**：重绘 `docs/原型/` F01登录/新增F01注册、F03详情（编辑记录）、F04-F07新建编辑（协作/建档者删除边界）、共享样式与总览，共 8 个 HTML/PNG、总览 1920×1920；其它画面保持原视觉风格。网页版墨刀 `https://modao.cc/proto/design/pb2my0yxxsz5byzzk` 通过 HTML 转墨刀导入，刷新后实际持久化页面1..8（映射见 `docs/原型/README.md`）。导入是**代码组件**，未宣称原生重排、点击交互已连线或 PNG 已导出；需用户手动按需「转为可编辑元素」/导出。
+- **图示与文档**：新增 `docs/diagrams/xml/` 五份可编辑 draw.io XML（ER、总体、功能、业务流程、请求生命周期 v1.2）及说明，lxml 校验 well-formed，**未导出新 PNG**，旧 PNG 保留历史；DOCX 在用户修改版基础上按原模块修订（注册/协作/留痕/新表/权限/测试与追溯），新增图处为占位说明、无新增内嵌图；`docs/需求分析与系统设计文档.pdf` 删除且不导出 PDF；`docs/diagrams/xml/README.md` 已对齐真实六字段。
+- **可验证命令与位置（忽略区）**：`.local-secrets/build/backend_collab_e2e.mjs`、`.local-secrets/build/make_drawio_v12.py`、`.local-secrets/build/revise_doc_v12.py`、`.local-secrets/previews/h5-*-cdp.png`、`.local-secrets/evidence/`；墨刀映射与实际导入见原型说明。
+- **边界与未完成**：未进行真机 Android SDK/高德底图/定位/相册上传/云打包 APK/录屏；墨刀目前是导入的可查看代码组件而非人工原生组件精排，需手动处理导出；旧 `out/` 与已有未提交配置删除不混入本轮提交。后续验收使用上述真实接口与六表，不再引用空库五表旧限制。
+
+| 日期 | 版本 | 变更/理由 |
+|---|---|---|
+| 2026-12-24 | 文档/契约 v1.7 | v1.2 紧急修订：账号自主注册、观猫点DB预置、所有登录同学可编辑并强制历史；同步实体/权限/接口/DOCX/原型与XML图源 |
+
+> EV-016：自主注册+协作编辑留痕、六表种子、24项单测、13/13真实授权集成、8屏原型/墨刀导入与修订DOCX；证据为本地忽略日志与源码，待最终Git提交即可交接。

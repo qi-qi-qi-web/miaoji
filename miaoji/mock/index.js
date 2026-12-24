@@ -3,7 +3,7 @@
 import { CAMPUS_CENTER, MOCK_DEMO_ACCOUNT, MOCK_LOCATION, USE_MOCK } from '../utils/config.js'
 import { formatDateTime, nowText, toDate } from '../utils/format.js'
 
-const DB_KEY = 'miaoji_mock_db_v2'
+const DB_KEY = 'miaoji_mock_db_v3'
 const FAVORITES_KEY = 'miaoji_favorites'
 const SEARCH_KEY = 'miaoji_search_history'
 
@@ -44,13 +44,24 @@ function seedFeeding() {
 	]
 }
 
+function seedEditHistories() {
+	return [
+		{ id: 1, catId: 101, editorId: 2, editedAt: '2026-12-23 09:18:00', changedFields: '健康状况', changeDetail: '健康状况：「健康」→「需观察」' },
+		{ id: 2, catId: 102, editorId: 1, editedAt: '2026-12-22 19:02:00', changedFields: '关系备注', changeDetail: '关系备注：「常在食堂后门等同学」→「常在食堂后门等同学，但不喜欢被突然抱起」' },
+		{ id: 3, catId: 103, editorId: 1, editedAt: '2026-12-21 17:45:00', changedFields: '健康状况', changeDetail: '健康状况：「健康」→「需观察」' },
+		{ id: 4, catId: 104, editorId: 3, editedAt: '2026-12-20 20:11:00', changedFields: '亲人性', changeDetail: '亲人性：「警惕」→「怕人」' },
+		{ id: 5, catId: 105, editorId: 2, editedAt: '2026-12-20 16:30:00', changedFields: '健康状况', changeDetail: '健康状况：「需观察」→「健康」' },
+		{ id: 6, catId: 106, editorId: 1, editedAt: '2026-12-19 10:06:00', changedFields: '性格关键词', changeDetail: '性格关键词：「爱吃、独来独往」→「沉稳、淡定、爱吃」' }
+	]
+}
+
 function freshState() {
 	// mock:// 只是演示占位标识，不指向真实文件；resolveImageUrl 会将其隐藏并回退到表情插画。
 	const cats = seedCats().map((cat) => Object.assign({}, cat, {
 		coverPath: cat.coverPath || 'mock://seed-cover-' + cat.id,
 		photos: (cat.photos || []).map((photo, index) => Object.assign({}, photo, { path: photo.path || 'mock://seed-photo-' + cat.id + '-' + index }))
 	}))
-	return { version: 1, catSeq: 107, feedingSeq: 9, cats: cats, feedings: seedFeeding() }
+	return { version: 2, catSeq: 107, feedingSeq: 9, historySeq: 7, cats: cats, feedings: seedFeeding(), editHistories: seedEditHistories() }
 }
 
 let memoryState = null
@@ -60,7 +71,7 @@ function loadState() {
 	if (memoryState) return memoryState
 	try {
 		const stored = uni.getStorageSync(DB_KEY)
-		if (stored && stored.version === 1 && Array.isArray(stored.cats)) memoryState = stored
+		if (stored && stored.version === 2 && Array.isArray(stored.cats) && Array.isArray(stored.editHistories)) memoryState = stored
 	} catch (e) {}
 	if (!memoryState) memoryState = freshState()
 	return memoryState
@@ -141,6 +152,22 @@ export function mockLogin(payload) {
 	return delay({ token: 'mock-token-' + user.username, user: publicUser() })
 }
 
+export function mockRegister(payload) {
+	const body = payload || {}
+	const username = String(body.username || '').trim()
+	const nickname = String(body.nickname || '').trim()
+	const password = String(body.password || '')
+	if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) return failure(400, '用户名须为 3–30 位字母、数字或下划线')
+	if (nickname.length < 2 || nickname.length > 30) return failure(400, '昵称长度须为 2–30 个字符')
+	if (password.length < 8 || password.length > 64) return failure(400, '密码长度须为 8–64 个字符')
+	if (!password.trim()) return failure(400, '密码不能全为空格')
+	if (USERS.some((item) => item.username === username)) return failure(409, '用户名已被使用，请换一个')
+	const user = { id: USERS.reduce((max, item) => Math.max(max, item.id), 0) + 1, username: username, password: password, nickname: nickname, avatarPath: '' }
+	USERS.push(user)
+	currentSessionUserId = user.id
+	return delay({ token: 'mock-token-' + user.username, user: publicUser() })
+}
+
 export function mockLogout() {
 	return delay(null)
 }
@@ -205,6 +232,45 @@ function cleanPayload(body) {
 	}
 }
 
+function shorten(value) {
+	const text = String(value === null || value === undefined ? '' : value).trim()
+	if (!text) return '未填写'
+	return text.length > 100 ? text.slice(0, 99) + '…' : text
+}
+
+function buildMockHistory(cat, next) {
+	const labels = ['名字', '性别', '毛色', '性格关键词', '亲人性', '健康状况', '绝育', '在校状态', '关系备注', '它的故事', '封面', '公开观猫点', '相册']
+	const before = {
+		name: cat.name, gender: cat.gender, coatColor: cat.coatColor, personality: cat.personality || '',
+		friendliness: cat.friendliness, healthStatus: cat.healthStatus, sterilized: Number(cat.sterilized) ? '是' : '否',
+		lifeStatus: cat.lifeStatus, relationshipNote: cat.relationshipNote || '', story: cat.story || '',
+		coverPath: cat.coverPath || '',
+		spotId: cat.spotId ? ((SPOTS.find((s) => s.id === cat.spotId) || {}).name || String(cat.spotId)) : '',
+		photos: (cat.photos || []).filter((p) => p.path !== cat.coverPath).sort((a, b) => a.sortOrder - b.sortOrder).map((p) => p.path).join('、')
+	}
+	const after = {
+		name: next.name, gender: next.gender, coatColor: next.coatColor, personality: next.personality,
+		friendliness: next.friendliness, healthStatus: next.healthStatus, sterilized: next.sterilized ? '是' : '否',
+		lifeStatus: next.lifeStatus, relationshipNote: next.relationshipNote, story: next.story,
+		coverPath: next.coverPath,
+		spotId: next.spotId ? ((SPOTS.find((s) => s.id === next.spotId) || {}).name || String(next.spotId)) : '',
+		photos: (next.photos || []).filter((p) => p.path !== next.coverPath).sort((a, b) => a.sortOrder - b.sortOrder).map((p) => p.path).join('、')
+	}
+	const keys = ['name', 'gender', 'coatColor', 'personality', 'friendliness', 'healthStatus', 'sterilized', 'lifeStatus', 'relationshipNote', 'story', 'coverPath', 'spotId', 'photos']
+	const changed = []
+	const details = []
+	keys.forEach((key, index) => {
+		if (String(before[key]).trim() !== String(after[key]).trim()) {
+			changed.push(labels[index])
+			details.push(labels[index] + '：「' + shorten(before[key]) + '」→「' + shorten(after[key]) + '」')
+		}
+	})
+	return {
+		changedFields: changed.length ? changed.join('、') : '未修改字段',
+		changeDetail: details.length ? details.join('\n') : '本次提交未改变档案字段（仅刷新了保存时间）'
+	}
+}
+
 export function mockCreateCat(body) {
 	const parsed = cleanPayload(body)
 	if (parsed.error) return failure(400, parsed.error)
@@ -221,13 +287,28 @@ export function mockUpdateCat(id, body) {
 	const state = loadState()
 	const cat = state.cats.find((item) => item.id === Number(id))
 	if (!cat) return failure(404, '猫咪档案不存在或已被删除')
-	if (cat.createdById !== currentSessionUserId) return failure(403, '只有档案创建者可以编辑')
 	const parsed = cleanPayload(body)
 	if (parsed.error) return failure(400, parsed.error)
 	if (!parsed.value.coverPath) return failure(400, '请选择一张封面图片')
-	Object.assign(cat, parsed.value, { updatedAt: nowText() })
+	const change = buildMockHistory(cat, parsed.value)
+	const editedAt = nowText()
+	Object.assign(cat, parsed.value, { updatedAt: editedAt })
+	state.editHistories.push(Object.assign({
+		id: state.historySeq++, catId: cat.id, editorId: currentSessionUserId, editedAt: editedAt
+	}, change))
 	persist()
 	return delay(summary(cat))
+}
+
+export function mockGetCatEditHistory(id, params) {
+	const state = loadState()
+	const cat = state.cats.find((item) => item.id === Number(id))
+	if (!cat) return failure(404, '猫咪档案不存在或已被删除')
+	const list = state.editHistories.filter((item) => item.catId === cat.id).sort(sortByTimeDesc('editedAt'))
+	return delay(paginate(list, (params || {}).page, (params || {}).size, (item) => ({
+		id: item.id, editor: userBrief(item.editorId), editedAt: item.editedAt,
+		changedFields: item.changedFields, changeDetail: item.changeDetail
+	})))
 }
 
 export function mockDeleteCat(id) {

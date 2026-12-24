@@ -3,17 +3,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e9e0d2;color:#322a24;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;padding:28px}main{max-width:1320px;margin:auto}.board{border-radius:22px;overflow:hidden;box-shadow:0 18px 46px rgba(73,48,29,.2);background:#e9e0d2}.board img{display:block;width:100%;height:auto}.links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 8px}a.card{display:block;background:#fffdf9;border:1px solid #e3d2bf;border-radius:16px;padding:15px 17px;text-decoration:none;color:#322a24;box-shadow:0 4px 14px rgba(70,45,25,.06);transition:.15s}a.card:hover{transform:translateY(-2px);border-color:#ed9a7d;box-shadow:0 8px 20px rgba(130,69,42,.14)}a.card b{display:block;font-size:15px;margin-bottom:5px}a.card span{font-size:12px;color:#877568;line-height:1.6}.note{margin:18px 2px 0;color:#7c6b5c;font-size:12px;line-height:1.8}.back{display:inline-block;margin-bottom:14px;color:#a7573f;font-size:12px;font-weight:700;text-decoration:none}
 </style></head><body><main>
-<a class="back" href="F01-登录.html">从 F01 登录开始体验点击流程 →</a>
-<div class="board"><img src="总览.png" alt="《喵籍》七个页面的产品原型总览"></div>
+<a class="back" href="F01-登录.html">从 F01 登录 / 自主注册开始体验点击流程 →</a>
+<div class="board"><img src="总览.png" alt="《喵籍》v1.2 八个原型画面的产品原型总览"></div>
 <nav class="links" aria-label="原型页面直达">
-<a class="card" href="F01-登录.html"><b>F01 · 登录</b><span>演示账号登录，进入三 Tab 主界面；可跳转只读看板。</span></a>
+<a class="card" href="F01-登录.html"><b>F01 · 登录</b><span>账号密码登录，页签切换到自主注册；可跳转只读看板。</span></a>
+<a class="card" href="F01-注册.html"><b>F01 · 自主注册</b><span>填写用户名、昵称和密码，注册成功即登录；观猫点仍由数据库预置。</span></a>
 <a class="card" href="F02-图鉴.html"><b>F02 · 图鉴 Tab</b><span>搜索 / 条件筛选 / 分页；点猫卡进详情，点＋新建档案。</span></a>
-  <a class="card" href="F03-猫咪详情.html"><b>F03 · 猫咪详情</b><span>档案、故事、相册、去处、最近投喂；创建者可编辑，F08 投喂入口。</span></a>
+  <a class="card" href="F03-猫咪详情.html"><b>F03 · 猫咪详情</b><span>档案、故事、相册、投喂；所有登录同学可编辑，页面展示实际编辑者、时间与字段差异。</span></a>
   <a class="card" href="F05-F06-观猫地图.html"><b>F05 / F06 · 观猫地图 Tab</b><span>公开粗略观猫点、F06 定位与附近排序、校内猫卡片。</span></a>
   <a class="card" href="F09-我的.html"><b>F09 · 我的 Tab</b><span>我的档案、我的投喂、本地收藏与搜索历史、退出登录。</span></a>
-  <a class="card" href="F04-F07-新建编辑.html"><b>F04 / F07 · 新建 / 编辑档案</b><span>表单校验、图片上传、公开观猫点选择（F07）与删除入口。</span></a>
+  <a class="card" href="F04-F07-新建编辑.html"><b>F04 / F07 · 新建 / 编辑档案</b><span>所有登录同学可协作编辑并留痕；删除仅建档者可见；公开观猫点由数据库预置。</span></a>
 <a class="card" href="F10-数据看板.html"><b>F10 · 数据看板</b><span>桌面端 Thymeleaf 只读列表、条件查询、分页 / 计数。</span></a>
 <a class="card" href="README.md"><b>原型说明 · README</b><span>导航关系、与正式实现的边界、证据使用注意事项。</span></a>
 </nav>
-<p class="note">静态原型仅用于需求评审，不是 App 或后端运行截图；猫名、投喂、统计和账号均为示意。真实接口、字段、权限与降级以设计文档和接口清单为准。原始截图之外的 PNG 均为独立静态页面；地图为 CSS 示意底图，非高德 SDK 运行截图。</p>
+<p class="note">v1.2 协作修订：静态原型仅用于需求评审，不是 App 或后端运行截图；猫名、投喂、统计、账号与编辑记录均为示意。用户可自主注册；所有登录同学均可编辑猫咪档案并留下实际编辑者与差异记录；删除仅建档者可用，观猫点仅数据库预置。真实接口、字段、权限与降级以设计文档和接口清单为准。</p>
 </main></body></html>

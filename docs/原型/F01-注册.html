@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F01 · 自主注册 · 喵籍原型</title><link rel="stylesheet" href="proto.css"></head>
+<body>
+<main class="phone login register">
+  <div class="status"><span>9:41</span><span class="right"><span>5G</span><span class="battery"></span></span></div>
+  <div class="login-inner">
+    <div class="brandmark"><span>🐾</span></div>
+    <h1>喵籍</h1><p class="slogan">记录校园里的每一只猫</p>
+    <section class="login-card">
+      <nav class="auth-tabs" aria-label="登录或注册"><a href="F01-登录.html">登录</a><a class="on" href="F01-注册.html">自主注册</a></nav>
+      <h2 class="auth-heading">成为在校记录人</h2><p class="auth-caption">注册成功后自动登录，无需等待管理员审核</p>
+      <form>
+        <div class="field"><label>用户名<span class="req">*</span></label><input class="input" value="xiaoman" placeholder="3–30 位字母、数字或下划线" aria-label="用户名" autocomplete="username"><div class="hint">登录使用，不可重复</div></div>
+        <div class="field"><label>昵称<span class="req">*</span></label><input class="input" value="小满" placeholder="2–30 个字符，将显示为编辑者" aria-label="昵称"></div>
+        <div class="field"><label>密码<span class="req">*</span></label><input class="input" type="password" value="demo-password" placeholder="8–64 位，不可全为空白" aria-label="密码" autocomplete="new-password"></div>
+        <div class="field"><label>确认密码<span class="req">*</span></label><input class="input" type="password" value="demo-password" placeholder="请再次输入密码" aria-label="确认密码" autocomplete="new-password"></div>
+        <a class="btn primary block" href="F09-我的.html">注册并开始记录 <span>→</span></a>
+      </form>
+      <div class="auth-footnote">🔒 只创建普通同学账号；观猫点等基础数据由数据库预置。每次编辑都会显示你的昵称与改动记录。</div>
+    </section>
+    <a class="dash-link" href="F10-数据看板.html">🖥 查看只读数据看板 <span>↗</span></a>
+    <p class="login-foot">F01 · 自主注册状态<br>已有账号可切回「登录」；注册成功即持有 token 并进入图鉴 / 我的</p>
+  </div>
+</main>
+</body></html>

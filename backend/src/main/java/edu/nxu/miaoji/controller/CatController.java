@@ -15,11 +15,12 @@ import edu.nxu.miaoji.common.PageResult;
 import edu.nxu.miaoji.common.Result;
 import edu.nxu.miaoji.config.AuthInterceptor;
 import edu.nxu.miaoji.dto.CatDetail;
+import edu.nxu.miaoji.dto.CatEditHistoryView;
 import edu.nxu.miaoji.dto.CatSaveRequest;
 import edu.nxu.miaoji.dto.CatSummary;
 import edu.nxu.miaoji.service.CatService;
 
-/** API-03～07、API-08：档案 CRUD 与我的档案。 */
+/** API-03～07、API-08：档案 CRUD、我的档案与协作编辑记录。 */
 @RestController
 @RequestMapping("/api/cats")
 public class CatController {
@@ -49,6 +50,12 @@ public class CatController {
     @GetMapping("/{id}")
     public Result<CatDetail> detail(@PathVariable long id) {
         return Result.ok(catService.getDetail(id));
+    }
+
+    @GetMapping("/{id}/edit-history")
+    public Result<PageResult<CatEditHistoryView>> editHistory(@PathVariable long id,
+            @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
+        return Result.ok(catService.listEditHistory(id, page, size));
     }
 
     @PostMapping

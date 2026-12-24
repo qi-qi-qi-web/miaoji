@@ -39,8 +39,8 @@ class FeedingLogServiceTest {
         catRepository = mock(CatRepository.class);
         userRepository = mock(UserRepository.class);
         CatRepository catRepoForMapper = catRepository;
-        CatService mapper = new CatService(catRepoForMapper, logRepository, mock(edu.nxu.miaoji.repository.SpotRepository.class),
-                userRepository);
+        CatService mapper = new CatService(catRepoForMapper, mock(edu.nxu.miaoji.repository.CatEditHistoryRepository.class),
+                logRepository, mock(edu.nxu.miaoji.repository.SpotRepository.class), userRepository);
         service = new FeedingLogService(logRepository, catRepository, userRepository, mapper);
     }
 

@@ -1,13 +1,11 @@
 # 喵籍后端（Spring Boot 4.1.1 / Java 17）
 
-本目录是可启动的 Spring Boot 后端工程。**D3/D4/D6 业务代码已实现**：五实体/五 Repository、认证与内存 token、档案 CRUD、公开点位与附近点、投喂、图片上传/静态映射、统一响应与异常、后端高德 regeo 适配及只读 Thymeleaf 看板。当前库为空且本轮不写库，因此空库/未登录边界与单元测试有证据，真实授权写库和有数据看板仍待验收。契约见 [接口清单](../docs/接口清单.md)，证据与限制见 [DEVLOG E-019](../DEVLOG.md)、[当前状态](../README.md) 与 [TODO](../TODO.md)。
+本目录是可启动的 Spring Boot 后端工程。**v1.2 起为六实体/六 Repository**：在原业务上新增普通账号自主注册（`POST /api/auth/register`，即 API-15）、所有登录同学协作编辑档案以及只追加的 `cat_edit_history`（API-06 同事务写差异、API-16 分页查询）。观猫点仍只读，由 SQL 预置；删除档案仍仅建档者且级联历史；认证为 PBKDF2 密码哈希+内存 Bearer token。用户已授权真实 `miaoji` 库升级和种子注入，仍用 `ddl-auto=validate`，禁止把本机 `application.properties`/口令/密码哈希/真实 Key 提交。契约见 [接口清单](../docs/接口清单.md)，实际验证与边界见 [DEVLOG E-020](../DEVLOG.md)、[当前状态](../README.md) 与 [TODO](../TODO.md)。
 
 ## 环境与依赖
 
-- 本机参考：`D:\WEB2\spring-mvc-pratice\pom.xml`；实际使用 JDK `17.0.1`、Maven `3.9.12`、Spring Boot `4.1.1`（覆盖早期文档的 4.0.8）。
-- `pom.xml` 保留参考工程的 5 项直接依赖：`spring-boot-starter-webmvc`、`spring-boot-starter-thymeleaf`、`spring-boot-starter-data-jpa`、`mysql-connector-j`、测试作用域 `spring-boot-starter-test`。未引入 Spring Security、Lombok、MyBatis-Plus、Validation 或 Mockito inline 等额外依赖；输入校验用显式代码，测试用 subclass mock maker。
+- 本机使用 JDK `17.0.1`、Maven `3.9.12`、Spring Boot `4.1.1`。
 - Boot 4 使用 Jackson 3（`tools.jackson`）；时间配置在 `config/JacksonTimeConfig`（`yyyy-MM-dd HH:mm:ss`、`Asia/Shanghai`）。
-- Windows 下 PATH 中的 `java` 可能不是 Java 17；构建前令 `JAVA_HOME=C:\Program Files\Java\jdk-17.0.1`，使用 `D:\IDEA\apache-maven-3.9.12\bin\mvn.cmd`。
 
 ## 配置与启动
 

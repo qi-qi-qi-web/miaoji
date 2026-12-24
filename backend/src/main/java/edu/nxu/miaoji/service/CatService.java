@@ -19,6 +19,7 @@ import edu.nxu.miaoji.common.BusinessException;
 import edu.nxu.miaoji.common.ErrorCode;
 import edu.nxu.miaoji.common.PageResult;
 import edu.nxu.miaoji.dto.CatDetail;
+import edu.nxu.miaoji.dto.CatEditHistoryView;
 import edu.nxu.miaoji.dto.CatPhotoView;
 import edu.nxu.miaoji.dto.CatSaveRequest;
 import edu.nxu.miaoji.dto.CatSummary;
@@ -27,11 +28,13 @@ import edu.nxu.miaoji.dto.SpotView;
 import edu.nxu.miaoji.dto.UserBrief;
 import edu.nxu.miaoji.entity.Cat;
 import edu.nxu.miaoji.entity.CatEnums;
+import edu.nxu.miaoji.entity.CatEditHistory;
 import edu.nxu.miaoji.entity.CatPhoto;
 import edu.nxu.miaoji.entity.FeedingLog;
 import edu.nxu.miaoji.entity.Spot;
 import edu.nxu.miaoji.entity.User;
 import edu.nxu.miaoji.repository.CatRepository;
+import edu.nxu.miaoji.repository.CatEditHistoryRepository;
 import edu.nxu.miaoji.repository.FeedingLogRepository;
 import edu.nxu.miaoji.repository.SpotRepository;
 import edu.nxu.miaoji.repository.UserRepository;
@@ -40,7 +43,7 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 
 /**
- * 猫咪档案的查询、唯一性归属校验、相册全量更新与级联删除。
+ * 猫咪档案的查询、协作编辑留痕与仅创建者可执行的级联删除。
  */
 @Service
 public class CatService {
@@ -49,13 +52,16 @@ public class CatService {
     private static final int MAX_PHOTO_COUNT = 20;
 
     private final CatRepository catRepository;
+    private final CatEditHistoryRepository editHistoryRepository;
     private final FeedingLogRepository feedingLogRepository;
     private final SpotRepository spotRepository;
     private final UserRepository userRepository;
 
-    public CatService(CatRepository catRepository, FeedingLogRepository feedingLogRepository,
+    public CatService(CatRepository catRepository, CatEditHistoryRepository editHistoryRepository,
+            FeedingLogRepository feedingLogRepository,
             SpotRepository spotRepository, UserRepository userRepository) {
         this.catRepository = catRepository;
+        this.editHistoryRepository = editHistoryRepository;
         this.feedingLogRepository = feedingLogRepository;
         this.spotRepository = spotRepository;
         this.userRepository = userRepository;
@@ -165,15 +171,77 @@ public class CatService {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "请求体不能为空");
         }
         Cat cat = findCat(catId);
-        if (cat.getCreatedBy() == null || cat.getCreatedBy().getId() != userId) {
-            throw new BusinessException(ErrorCode.FORBIDDEN, "只能修改自己创建的猫咪档案");
-        }
+        User editor = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED, "用户不存在，请重新登录"));
         ValidatedCat values = validate(request);
+        List<String> changedFields = new ArrayList<>();
+        List<String> lines = new ArrayList<>();
+        diffChanged(changedFields, lines, "名字", cat.getName(), values.name);
+        diffChanged(changedFields, lines, "性别", cat.getGender(), values.gender);
+        diffChanged(changedFields, lines, "毛色", cat.getCoatColor(), values.coatColor);
+        diffChanged(changedFields, lines, "性格关键词", cat.getPersonality(), values.personality);
+        diffChanged(changedFields, lines, "亲人性", cat.getFriendliness(), values.friendliness);
+        diffChanged(changedFields, lines, "健康状况", cat.getHealthStatus(), values.healthStatus);
+        diffChanged(changedFields, lines, "绝育", Boolean.TRUE.equals(cat.getSterilized()) ? "是" : "否",
+                values.sterilized == 1 ? "是" : "否");
+        diffChanged(changedFields, lines, "在校状态", cat.getLifeStatus(), values.lifeStatus);
+        diffChanged(changedFields, lines, "关系备注", cat.getRelationshipNote(), values.relationshipNote);
+        diffChanged(changedFields, lines, "它的故事", cat.getStory(), values.story);
+        diffChanged(changedFields, lines, "封面", cat.getCoverPath(), values.coverPath);
+        Spot previousSpot = cat.getSpot();
+        diffChanged(changedFields, lines, "公开观猫点",
+                previousSpot == null ? "不在地图展示" : (previousSpot.getId() + " · " + previousSpot.getName()),
+                values.spot == null ? "不在地图展示" : (values.spot.getId() + " · " + values.spot.getName()));
+        String previousPhotos = cat.getPhotos().stream()
+                .filter(photo -> !photo.getPath().equals(cat.getCoverPath()))
+                .sorted(Comparator.comparing(CatPhoto::getSortOrder, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(CatPhoto::getId, Comparator.nullsLast(Long::compareTo)))
+                .map(CatPhoto::getPath).collect(Collectors.joining("、"));
+        String nextPhotos = String.join("、", values.photoPaths);
+        diffChanged(changedFields, lines, "相册", previousPhotos, nextPhotos);
+        CatEditHistory history = new CatEditHistory();
+        history.setCat(cat);
+        history.setEditor(editor);
+        history.setEditedAt(LocalDateTime.now());
+        history.setChangedFields(changedFields.isEmpty() ? "未修改字段" : String.join("、", changedFields));
+        history.setChangeDetail(changedFields.isEmpty()
+                ? "本次提交未改变档案字段（仅刷新了保存时间）" : String.join("\n", lines));
         applyValues(cat, values);
         replacePhotos(cat, values);
-        cat.setUpdatedAt(LocalDateTime.now());
+        cat.setUpdatedAt(history.getEditedAt());
         catRepository.saveAndFlush(cat);
+        editHistoryRepository.saveAndFlush(history);
         return toDetail(cat);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResult<CatEditHistoryView> listEditHistory(long catId, Integer pageValue, Integer sizeValue) {
+        int page = validPage(pageValue);
+        int size = validSize(sizeValue);
+        findCat(catId);
+        Page<CatEditHistory> found = editHistoryRepository.findByCatId(catId,
+                PageRequest.of(page - 1, size, Sort.by(Sort.Order.desc("editedAt"), Sort.Order.desc("id"))));
+        List<CatEditHistoryView> list = found.getContent().stream().map(history ->
+                new CatEditHistoryView(history.getId(), toBrief(history.getEditor()), history.getEditedAt(),
+                        history.getChangedFields(), history.getChangeDetail())).collect(Collectors.toList());
+        return new PageResult<>(list, found.getTotalElements(), page, size, found.getTotalPages());
+    }
+
+    private static void diffChanged(List<String> fields, List<String> lines, String label,
+            String before, String after) {
+        String left = before == null ? "" : before.trim();
+        String right = after == null ? "" : after.trim();
+        if (!left.equals(right)) {
+            fields.add(label);
+            lines.add(label + "：「" + abbreviate(left) + "」→「" + abbreviate(right) + "」");
+        }
+    }
+
+    private static String abbreviate(String value) {
+        if (value.isEmpty()) {
+            return "未填写";
+        }
+        return value.length() <= 100 ? value : value.substring(0, 99) + "…";
     }
 
     @Transactional

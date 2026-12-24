@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F04 / F07 · 新建 / 编辑档案 · 喵籍原型</title><link rel="stylesheet" href="proto.css"></head>
 <body>
-<main class="phone" style="height:1530px">
+<main class="phone" style="height:1605px">
   <div class="status"><span>9:41</span><span class="right"><span>5G</span><span class="battery"></span></span></div>
-  <header class="appbar"><div class="left"><a class="back" href="F03-猫咪详情.html" aria-label="返回详情">‹</a><div><h1>编辑猫咪档案</h1><div class="subtitle">新建与编辑共用表单 · 当前为编辑「橘子」</div></div></div><span class="pill brand">编辑模式</span></header>
+  <header class="appbar"><div class="left"><a class="back" href="F03-猫咪详情.html" aria-label="返回详情">‹</a><div><h1>编辑猫咪档案</h1><div class="subtitle">新建与协作编辑共用表单 · 所有登录同学可编辑</div></div></div><span class="pill brand">编辑模式</span></header>
   <div class="content" style="padding-bottom:30px">
-    <div class="form-note">✎ <b>原型说明：</b>从图鉴「＋」进入时字段为空、标题为「新建猫咪档案」；从详情「编辑」进入时回填档案，只有创建者可以修改或删除。</div>
+    <div class="form-note">✎ <b>协作编辑：</b>任何登录同学都可以修改这份档案。保存后自动新增一条编辑记录，留下实际操作人、时间、改动字段与旧值 → 新值；删除按钮仅建档者可见。</div>
     <div class="upload-zone"><span class="emoji">🐈</span><span class="over">📷 更换封面 · JPG/PNG/WebP ≤ 5 MB</span></div>
     <div class="photo-strip"><div class="photo" style="background:linear-gradient(145deg,#ffe3bd,#f4bd8c)">🐈</div><div class="photo" style="background:linear-gradient(145deg,#fff0d3,#f6d59b)">🐱</div><div class="photo add">＋</div><span class="hint" style="margin:4px 0 0 4px;flex:1">相册图片可追加上传、调整顺序或移除；封面与相册分开保存，相册不计入封面。</span></div>
     <section class="card form-card">
@@ -31,8 +31,8 @@
       <div class="field" style="margin-bottom:0"><label>前端校验</label><div class="hint" style="font-size:11px;line-height:1.7;background:#fffaf4;border:1px solid var(--line);border-radius:11px;padding:9px 10px;color:#746456">名字、毛色等必填项为空时在字段下提示并保留已填内容；提交前压缩所选图片，服务端再次校验字段、图片类型/大小与档案归属。</div></div>
     </section>
     <div class="edit-actions"><a class="btn primary" href="F03-猫咪详情.html">保存修改，回到详情 <span>→</span></a><a class="btn danger" href="#delete" style="min-width:106px">删除档案</a></div>
-    <p class="hint" style="text-align:center;margin:9px 0 0">删除前二次确认；成功后列表 onShow 重新查询，不再显示该档案</p>
-    <p class="hint" style="text-align:center;margin-top:15px">F04 / F07 · 新建与编辑共用表单（含观猫点选择）｜保存 → F03 详情；删除 → F02；返回 → F03</p>
+    <p class="hint" style="text-align:center;margin:9px 0 0">保存：档案与编辑记录同一事务写入；若本次无字段改动，也会记录一条“未修改字段”<br>删除仅建档者可见并需二次确认；删除后相册、投喂与编辑记录级联清理</p>
+    <p class="hint" style="text-align:center;margin-top:13px">F04 / F07 · 新建与编辑共用表单｜所有登录同学可编辑并留痕；观猫点仍从预置列表选择</p>
   </div>
 </main>
 </body></html>

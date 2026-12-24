@@ -15,6 +15,7 @@
 		</view>
 
 		<form v-else-if="state === 'ready'" @submit="onSubmit">
+			<view v-if="isEdit" class="collab-note card"><text class="collab-icon">✎</text><text>所有登录同学都可以编辑这份档案；保存后会记录编辑者、时间和字段变化。</text></view>
 			<!-- 封面与相册 -->
 			<view class="cover-card card">
 				<view class="cover-preview" :class="'tone-' + visual.tone">
@@ -28,7 +29,7 @@
 				<text v-if="errors.coverPath" class="field-error block-error">{{ errors.coverPath }}</text>
 
 				<view class="album-edit-row">
-					<scroll-view class="album-edit-scroll" scroll-x :show-scrollbar="false">
+					<view class="album-edit-scroll">
 						<view class="album-edit-track">
 							<view v-for="(path, index) in form.photoPaths" :key="path + index" class="edit-photo">
 								<view class="edit-photo-thumb" :class="'tone-' + visual.tone">
@@ -47,7 +48,7 @@
 								<text class="edit-photo-hint">{{ uploadingPhotos ? '处理中…' : '添加相册' }}</text>
 							</view>
 						</view>
-					</scroll-view>
+					</view>
 					<view class="album-explainer">
 						<text class="album-limit">{{ form.photoPaths.length }}/20 张</text>
 					</view>
@@ -147,7 +148,7 @@
 			<view v-if="errorMsg" class="submit-error">⚠ {{ errorMsg }}</view>
 			<view class="action-row">
 				<view class="btn btn-primary save-btn" :class="{ 'btn-disabled': submitting }" @click="onSubmit"><text>{{ submitting ? '保存中…' : (isEdit ? '保存修改' : '创建档案') }}</text></view>
-				<view v-if="isEdit" class="btn btn-danger-soft delete-btn" :class="{ 'btn-disabled': deleting }" @click="confirmDelete"><text>{{ deleting ? '删除中…' : '删除档案' }}</text></view>
+				<view v-if="isEdit && isOwner" class="btn btn-danger-soft delete-btn" :class="{ 'btn-disabled': deleting }" @click="confirmDelete"><text>{{ deleting ? '删除中…' : '删除档案' }}</text></view>
 			</view>
 		</form>
 	</view>
@@ -181,6 +182,7 @@
 				errorMsg: '',
 				submitting: false,
 				deleting: false,
+				ownerId: 0,
 				uploadingCover: false,
 				uploadingPhotos: false,
 				genders: ['公', '母', '未知'],
@@ -191,6 +193,7 @@
 		},
 		computed: {
 			isEdit: function() { return !!this.editId },
+			isOwner: function() { return !!(this.user && this.user.id && this.ownerId === this.user.id) },
 			visual: function() { return catVisual({ coatColor: this.form.coatColor || '橘白' }) },
 			spotOptions: function() {
 				return [{ id: null, name: '不在地图展示' }].concat(this.spots)
@@ -227,9 +230,7 @@
 					const cat = result[1]
 					if (this.editId) {
 						if (!cat) throw { message: '档案不存在或已删除' }
-						if (!cat.createdBy || cat.createdBy.id !== this.user.id) {
-							throw { message: '仅创建者可编辑' }
-						}
+						this.ownerId = cat.createdBy ? cat.createdBy.id : 0
 						this.fillForm(cat)
 					} else {
 						this.form = emptyForm()
@@ -389,7 +390,7 @@
 				const payload = this.buildPayload()
 				const action = this.isEdit ? updateCat(this.editId, payload) : createCat(payload)
 				action.then((saved) => {
-					uni.showToast({ title: this.isEdit ? '已保存' : '已创建', icon: 'none' })
+					uni.showToast({ title: this.isEdit ? '已保存，修改已留痕' : '已创建', icon: 'none' })
 					if (this.isEdit) {
 						if (getCurrentPages().length > 1) uni.navigateBack()
 						else uni.redirectTo({ url: '/pages/cat/detail?id=' + this.editId })
@@ -402,7 +403,7 @@
 				}).finally(() => { this.submitting = false })
 			},
 			confirmDelete: function() {
-				if (this.deleting || !this.isEdit) return
+				if (this.deleting || !this.isEdit || !this.isOwner) return
 				uni.showModal({
 					title: '删除这份档案？',
 					content: '相册与全部投喂记录将一并删除，且不可恢复。',
@@ -435,6 +436,8 @@
 	.nav-center { flex: 1; min-width: 0; padding: 0 16rpx; }
 	.nav-title { display: block; font-size: 37rpx; font-weight: 800; color: #2c2723; line-height: 1.3; }
 	.state-wrap { margin: 24rpx 34rpx; border-radius: 34rpx; overflow: hidden; }
+	.collab-note { margin: 4rpx 34rpx 22rpx; padding: 20rpx 24rpx; display: flex; align-items: flex-start; gap: 12rpx; border-radius: 26rpx; background: #edf6f2; color: #3d7568; font-size: 23rpx; line-height: 1.65; box-shadow: none; }
+	.collab-icon { color: #329782; font-weight: 800; }
 	.cover-card { margin: 0 34rpx 24rpx; padding: 0; overflow: hidden; border-radius: 36rpx; }
 	.cover-preview { position: relative; height: 360rpx; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 	.cover-preview::before { content: ''; position: absolute; width: 360rpx; height: 360rpx; border-radius: 50%; right: -100rpx; top: -180rpx; background: rgba(255, 255, 255, 0.24); }
@@ -444,7 +447,7 @@
 	.cover-required { position: absolute; top: 20rpx; left: 22rpx; padding: 7rpx 16rpx; border-radius: 999rpx; background: #fff1ed; color: #c54d3c; font-size: 21rpx; font-weight: 700; }
 	.block-error { padding: 12rpx 24rpx 0; }
 	.album-edit-row { padding: 22rpx 22rpx 24rpx; }
-	.album-edit-scroll { width: 100%; white-space: nowrap; }
+	.album-edit-scroll { width: 100%; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 	.album-edit-track { display: inline-flex; align-items: flex-start; gap: 16rpx; padding-right: 6rpx; }
 	.edit-photo { width: 176rpx; flex-shrink: 0; }
 	.edit-photo-thumb { position: relative; width: 176rpx; height: 176rpx; border-radius: 24rpx; overflow: hidden; display: flex; align-items: center; justify-content: center; }

@@ -5,19 +5,23 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import edu.nxu.miaoji.common.BusinessException;
 import edu.nxu.miaoji.common.ErrorCode;
 import edu.nxu.miaoji.dto.LoginRequest;
 import edu.nxu.miaoji.dto.LoginResponse;
+import edu.nxu.miaoji.dto.RegisterRequest;
 import edu.nxu.miaoji.entity.User;
 import edu.nxu.miaoji.repository.UserRepository;
 
@@ -32,6 +36,7 @@ public class AuthService {
     public static final int SALT_BYTES = 16;
     public static final int HASH_BITS = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9_]{3,30}$");
 
     private final UserRepository userRepository;
     private final AuthTokenStore tokenStore;
@@ -107,6 +112,48 @@ public class AuthService {
         User user = found.get();
         if (!verifyPassword(request.password(), user.getPasswordHash())) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户名或密码错误");
+        }
+        String token = tokenStore.issue(user.getId());
+        return new LoginResponse(token, new LoginResponse.UserInfo(user.getId(), user.getUsername(),
+                user.getNickname(), user.getAvatarPath()));
+    }
+
+    /**
+     * 学生自主注册普通用户，注册成功即签发会话；不接受客户端指定角色或权限。
+     */
+    @Transactional
+    public LoginResponse register(RegisterRequest request) {
+        if (request == null) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "请求体不能为空");
+        }
+        String username = request.username() == null ? "" : request.username().trim();
+        String nickname = request.nickname() == null ? "" : request.nickname().trim();
+        String password = request.password();
+        if (!USERNAME_PATTERN.matcher(username).matches()) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "用户名须为 3–30 位字母、数字或下划线");
+        }
+        if (nickname.length() < 2 || nickname.length() > 30) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "昵称长度须为 2–30 个字符");
+        }
+        if (password == null || password.length() < 8 || password.length() > 64) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "密码长度须为 8–64 个字符");
+        }
+        if (password.trim().isEmpty()) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "密码不能全为空格");
+        }
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new BusinessException(ErrorCode.CONFLICT, "用户名已被使用，请换一个");
+        }
+        User user = new User();
+        user.setUsername(username);
+        user.setNickname(nickname);
+        user.setPasswordHash(hashPassword(password));
+        user.setCreatedAt(LocalDateTime.now());
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException ex) {
+            // 并发注册由数据库唯一约束兜底；事务回滚后返回可读冲突提示。
+            throw new BusinessException(ErrorCode.CONFLICT, "用户名已被使用，请换一个");
         }
         String token = tokenStore.issue(user.getId());
         return new LoginResponse(token, new LoginResponse.UserInfo(user.getId(), user.getUsername(),

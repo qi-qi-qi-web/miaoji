@@ -13,8 +13,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * 将本地上传目录以只读静态资源形式暴露在 /uploads/**。
  *
- * <p>只映射服务端配置的 upload-dir；不开放目录列表，也不映射工程根目录。
- * 数据库只保存 /uploads/cats/... 相对路径，文件本体由 FileStorageService 后续写入。</p>
+ * <p>优先映射服务端配置的 upload-dir，随后只读回退到随包发布的种子插画；
+ * 不开放目录列表，也不映射工程根目录。用户上传仍由 FileStorageService 写入 upload-dir。</p>
  */
 @Configuration(proxyBeanMethods = false)
 public class StaticResourceConfig implements WebMvcConfigurer {
@@ -35,7 +35,7 @@ public class StaticResourceConfig implements WebMvcConfigurer {
         }
         // 只读 GET/HEAD 由 Spring MVC 的 ResourceHttpRequestHandler 处理；没有上传或删除的 HTTP 入口。
         registry.addResourceHandler(UPLOAD_PATTERN)
-                .addResourceLocations(location)
+                .addResourceLocations(location, "classpath:/seed-covers/")
                 .setCacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate())
                 .setUseLastModified(true);
     }
