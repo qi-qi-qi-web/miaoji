@@ -1,4 +1,6 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.8）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.9）
+
+> **v1.9 最新状态（2026-12-24 晚，优先于下文 v1.8 历史）**：用户已实际重绘墨刀原型并从画布（3）导出 PNG、重绘最终图示并修订 DOCX；AI 仅替换 7 张有效终稿和重合成总览，`新建编辑.png` 导出与 `猫咪详情.png` 重复，F04 暂留旧正确图（详见 `docs/原型/README.md`）。联调已完成 H5 本机范围：`miaoji/utils/config.js` 用 `VITE_USE_MOCK=false` + `VITE_BASE_URL` 切换真实后端，默认仍 Mock；`WebConfig` 对 `/api/**` 仅允许配置的 localhost/127.0.0.1 来源，Authorization/Content-Type、无 credentials。`mvn -o test` 26/26（含 `WebConfigCorsTest`）；真实 H5 登录并读图鉴/详情/地图/我的 5/5，无异常；真浏览器新用户注册→他人档案编辑→历史含真实新编辑者/旧新值 4/4，临时用户/历史/档案改动已清理。旧 E-020 中关于“真实 API H5”措辞不准确，Mock CDP 不能作真实联调证据，以 E-021 为准。尚未完成：Android 真机/高德 SDK/定位/相册/APK/录屏，H5 真实新建/删除/上传/投喂写入/401 自动回登录/故障注入。不要把 H5 结果当 APK 或全流程验收。
 
 > **v1.8 紧急覆盖规则（2026-12-24，优先于以下历史状态）**：用户已授权写库和注入种子；已实现并验证普通同学自主注册 API-15（`POST /api/auth/register`，仅创建 user，观猫点由 DB 预置）；所有已登录同学可编辑任意档案 API-06，`editor_id` 强制取 token 用户；同一 `@Transactional` 写档案、相册、编辑历史，未改字段也记录，历史只追加；API-16 `GET /api/cats/{id}/edit-history` 任意登录用户可读，按 `editedAt DESC,id DESC`。**删除仍仅建档者**并可级联 history；前端所有登录同学显示编辑，只有建档者显示删除。实际数据库为六表、真实接口 16 REST+1只读看板；旧文“五表/14接口/仅本人可编辑/不做注册/禁写库/PDF预览/七页”为历史口径，不再作为当前任务约束。原型为8画面（HTML/PNG/总览，墨刀项目已导入8屏，为代码组件待人工按需转原生，未导出新图）；新图示源仅 `docs/diagrams/xml/` draw.io XML，不在本轮导出；需求 DOCX 已按用户版修订，PDF已删除且不要重导。最新证据、测试、种子与已知边界只认 DEVLOG E-020 和实际代码。
 

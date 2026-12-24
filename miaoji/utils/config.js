@@ -1,10 +1,11 @@
 // 客户端运行配置是唯一入口：页面、组件、接口模块不得散落主机地址。
-// 当前交付的是可在 HBuilderX 中独立点击的原型骨架，默认使用本地演示数据。
-export const USE_MOCK = true
+// 默认使用可离线演示的 Mock；显式设置 VITE_USE_MOCK=false 才启用真实后端。
+const env = import.meta.env || {}
+export const USE_MOCK = env.VITE_USE_MOCK !== 'false'
 
-// 真机联调时改为电脑在同一局域网下的地址，例如 http://192.168.1.20:8080。
-// Android 模拟器访问宿主机可使用 http://10.0.2.2:8080。
-export const BASE_URL = 'http://10.0.2.2:8080'
+// 通过构建环境 VITE_BASE_URL 注入当前设备可访问的后端地址，不把临时联调地址写进业务代码。
+// Android 模拟器可用 http://10.0.2.2:8080；真机需填电脑的局域网地址。
+export const BASE_URL = env.VITE_BASE_URL || 'http://10.0.2.2:8080'
 
 // GCJ-02 坐标，仅作为地图未定位时的默认视野与定位失败回退中心。
 export const CAMPUS_CENTER = Object.freeze({

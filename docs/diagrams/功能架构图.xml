@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net" agent="Miaoji v1.2 XML authoring">
+  <diagram id="miaoji-功能架构图" name="功能架构图">
+    <mxGraphModel dx="1153" dy="786" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="1580" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v-3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=25;fontFamily=Microsoft YaHei;fontColor=#17324D;" value="&lt;b&gt;《喵籍》功能架构图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="1120" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="v-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F1F7FF;strokeColor=#6C96C4;fontColor=#173A5E;fontSize=14;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;verticalAlign=top;spacingTop=10;arcSize=5;" value="&lt;b&gt;App 端：pages / components / utils / api&lt;/b&gt;（经典 uni-app · Vue 3 · JavaScript）" vertex="1">
+          <mxGeometry height="518" width="1040" x="42.5" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="v-6" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C96C4;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;pages/ · 6 个页面&lt;/b&gt;&lt;br&gt;index　图鉴 Tab：F02 搜索 / 筛选 / 分页 / 三态&lt;br&gt;map　观猫地图：F05 公开点位 markers&lt;br&gt;mine　我的 Tab：F09 档案 / 投喂 / 本地收藏&lt;br&gt;login　&lt;span style=&#39;color:#AD4A30&#39;&gt;&lt;b&gt;登录 + 自主注册：F01 校验 / token&lt;/b&gt;&lt;/span&gt;&lt;br&gt;cat/detail　详情：F03 · F06 · F08 入口 · &lt;b&gt;编辑记录&lt;/b&gt;&lt;br&gt;cat/edit　新建 / 协作编辑：F04 · F07 · 上传 / 选点" vertex="1">
+          <mxGeometry height="178" width="445" x="330" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="v-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C96C4;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;components/ · easycom 组件&lt;/b&gt;&lt;br&gt;cat-card：props cat → $emit(&#39;select&#39;)&lt;br&gt;state-view：status / message → retry&lt;br&gt;feeding-sheet：catId / visible → close / saved&lt;br&gt;只通过 props / $emit 与页面通信" vertex="1">
+          <mxGeometry height="112" width="360" x="72" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="v-8" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C96C4;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;api/ · 按业务拆分请求&lt;/b&gt;&lt;br&gt;auth.js → API-01 / 02 / &lt;b&gt;15 注册&lt;/b&gt;&lt;br&gt;cats.js → API-03~08 / &lt;b&gt;16 编辑留痕查询&lt;/b&gt;&lt;br&gt;spots.js · map.js → API-09 / 10 / 11&lt;br&gt;feeding.js → API-12~14" vertex="1">
+          <mxGeometry height="112" width="375" x="470" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="v-9" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6C96C4;fontColor=#243746;fontSize=10;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;utils/ · 公共能力&lt;/b&gt;&lt;br&gt;config.js：唯一 BASE_URL / CAMPUS_CENTER&lt;br&gt;request.js：uni.request / token / 401 / 错误归一&lt;br&gt;format.js：日期、图片地址等展示格式&lt;br&gt;本地存储：token · miaoji_favorites · 搜索历史 / 草稿" vertex="1">
+          <mxGeometry height="62" width="420" x="590" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="e-10" edge="1" parent="1" source="v-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.22;exitY=1;entryX=0.5;entryY=0;" target="v-7" value="渲染 / 事件">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-11" edge="1" parent="1" source="v-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.72;exitY=1;entryX=0.5;entryY=0;" target="v-8" value="调用接口模块">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-12" edge="1" parent="1" source="v-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-9" value="request() / uploadFile()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-13" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF5E6;strokeColor=#D8A25E;fontColor=#684713;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="HTTP / JSON　·　/api/**　·　Bearer token　·　统一响应 Result(code, message, data)" vertex="1">
+          <mxGeometry height="55" width="620" x="250" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="e-14" edge="1" parent="1" source="v-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-13" value="HTTPS / HTTP 请求">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-15" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFFAF6;strokeColor=#3B968C;fontColor=#125A52;fontSize=15;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;verticalAlign=top;spacingTop=10;arcSize=5;" value="&lt;b&gt;后端：Spring Boot 4.0.8&lt;/b&gt;　|　Controller → Service → Repository → Entity" vertex="1">
+          <mxGeometry height="740" width="930" x="95" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="v-16" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5CA99D;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;Controller · 7 类（接收 HTTP，不写业务）&lt;/b&gt;&lt;br&gt;AuthController（F01、F10：登录 / 登出 / &lt;b&gt;注册 API-15&lt;/b&gt;）· CatController（F02~F04、F07、F10）&lt;br&gt;FileController · SpotController · MapController · FeedingLogController · DashboardController&lt;br&gt;&lt;b&gt;CatController 的 API-16 读取编辑留痕；写权限交由 Service 统一判断&lt;/b&gt;" vertex="1">
+          <mxGeometry height="140" width="835" x="145" y="695" as="geometry" />
+        </mxCell>
+        <mxCell id="v-17" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5CA99D;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;Service · 业务规则 / 事务 / 归属校验 / 外部调用&lt;/b&gt;&lt;br&gt;AuthService（PBKDF2、&lt;b&gt;注册唯一性、签发 token&lt;/b&gt;）· CatService（CRUD、&lt;b&gt;所有登录用户可编辑、比较字段并生成差异&lt;/b&gt;）&lt;br&gt;FileStorageService（白名单 / 大小 / UUID 重写）· SpotService · AmapService（regeo、超时降级、脱敏）· FeedingLogService&lt;br&gt;&lt;b&gt;CatService：建档者删除校验；编辑与新增 cat_edit_history 在同一 @Transactional 中完成&lt;/b&gt;" vertex="1">
+          <mxGeometry height="130" width="835" x="145" y="875" as="geometry" />
+        </mxCell>
+        <mxCell id="v-18" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5CA99D;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;Repository · Spring Data JPA（派生查询 + 分页 / @Query）&lt;/b&gt;&lt;br&gt;UserRepository（findByUsername / existsByUsername）· CatRepository · CatPhotoRepository&lt;br&gt;SpotRepository · FeedingLogRepository · &lt;b&gt;CatEditHistoryRepository（按 cat_id 分页，edited_at DESC, id DESC）&lt;/b&gt;" vertex="1">
+          <mxGeometry height="115" width="805" x="160" y="1058" as="geometry" />
+        </mxCell>
+        <mxCell id="v-19" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5CA99D;fontColor=#243746;fontSize=11;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;Entity / DTO · 6 个实体 + @ManyToOne / @OneToMany&lt;/b&gt;&lt;br&gt;User · Spot · Cat · CatPhoto · FeedingLog · &lt;b&gt;CatEditHistory&lt;/b&gt;　|　RegisterRequest · CatEditHistoryView&lt;br&gt;@Valid 请求校验 · DTO 防循环 · Result / PageResult / 全局异常" vertex="1">
+          <mxGeometry height="110" width="805" x="160" y="1220" as="geometry" />
+        </mxCell>
+        <mxCell id="e-20" edge="1" parent="1" source="v-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-17" value="调用业务方法">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-21" edge="1" parent="1" source="v-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-18" value="事务 / 查询 / 保存">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-22" edge="1" parent="1" source="v-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-19" value="ORM 映射">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-23" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EEF6FF;strokeColor=#5A87B3;fontColor=#23415C;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;MySQL 8.4&lt;/b&gt;&lt;br&gt;六张表 · 外键 · CHECK · 索引" vertex="1">
+          <mxGeometry height="78" width="350" x="170" y="1470" as="geometry" />
+        </mxCell>
+        <mxCell id="v-24" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF5E6;strokeColor=#D8A25E;fontColor=#684713;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;高德 Web 服务 API&lt;/b&gt;&lt;br&gt;AMAP_WEB_KEY（仅后端）" vertex="1">
+          <mxGeometry height="78" width="290" x="765" y="1470" as="geometry" />
+        </mxCell>
+        <mxCell id="e-25" edge="1" parent="1" source="v-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.13;exitY=1;entryX=0.5;entryY=0;" target="v-23" value="JPA / SQL">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="264.7" y="1430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-26" edge="1" parent="1" source="v-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#C7862C;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#8B5B16;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;exitX=0.96;exitY=0.8;entryX=0.5;entryY=0;" target="v-24" value="HTTPS regeo（可降级）">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="982.4" />
+              <mxPoint x="1000" y="1430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

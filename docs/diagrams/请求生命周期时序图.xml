@@ -1,0 +1,220 @@
+<mxfile host="app.diagrams.net" agent="Miaoji v1.2 XML authoring">
+  <diagram id="miaoji-请求生命周期时序图" name="请求生命周期时序图">
+    <mxGraphModel dx="1772" dy="1207" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1200" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v-3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=25;fontFamily=Microsoft YaHei;fontColor=#17324D;" value="&lt;b&gt;《喵籍》核心请求生命周期时序图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="1500" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="v-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;App 页面&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;pages/cat/edit.vue&lt;br&gt;onLoad / onShow&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="165" x="35" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-6" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="116" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;utils/request.js&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;请求封装&lt;br&gt;BASE_URL / Bearer&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="160" x="215" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-8" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="294" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-9" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF4DE;strokeColor=#D6A14B;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;AuthInterceptor&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;Spring MVC&lt;br&gt;preHandle&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="165" x="390" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-10" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="471" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-11" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFF4DE;strokeColor=#D6A14B;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;DispatcherServlet&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;路由 / 参数绑定&lt;br&gt;@Valid 校验&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="170" x="570" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-12" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="654" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-13" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;Controller&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;Auth / Cat / Spot&lt;br&gt;统一 Result&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="160" x="755" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-14" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="834" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-15" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;Service&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;业务规则 / @Transactional&lt;br&gt;实际编辑者与差异留痕&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="180" x="930" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-16" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="1019" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-17" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F3EDFA;strokeColor=#9B84C0;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;Repository / Entity&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;JPA 实体 / 派生查询&lt;br&gt;6 张表&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="170" x="1125" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-18" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="1209" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-19" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F3EDFA;strokeColor=#9B84C0;fontColor=#21384A;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=12;" value="&lt;b&gt;MySQL&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:10px;font-weight:normal&#39;&gt;InnoDB 6 张表&lt;br&gt;事务 / 外键 / 索引&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="160" x="1310" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v-20" parent="1" style="shape=rect;fillColor=none;strokeColor=#B7C4D0;strokeWidth=1;dashed=1;dashPattern=6 5;" value="" vertex="1">
+          <mxGeometry height="965" width="2" x="1389" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v-21" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="116" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="v-22" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="294" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="e-23" edge="1" parent="1" source="v-21" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#2F6EA5;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#2F6EA5;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-22" value="点击保存：调用 cats.update(catId, form)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-24" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="294" y="279" as="geometry" />
+        </mxCell>
+        <mxCell id="v-25" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="471" y="279" as="geometry" />
+        </mxCell>
+        <mxCell id="e-26" edge="1" parent="1" source="v-24" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#2F6EA5;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#2F6EA5;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-25" value="HTTP PUT /api/cats/{id}｜Authorization: Bearer &amp;lt;token&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-27" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="471" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="v-28" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="654" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="e-29" edge="1" parent="1" source="v-27" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#A26815;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#A26815;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-28" value="preHandle：token 有效，放行；无效 / 缺失 → 业务 401">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-30" parent="1" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Microsoft YaHei;fontColor=#A26815;" value="参数绑定 + @Valid；非法 → 业务 400" vertex="1">
+          <mxGeometry height="30" width="235" x="620" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="v-31" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="654" y="409" as="geometry" />
+        </mxCell>
+        <mxCell id="v-32" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="834" y="409" as="geometry" />
+        </mxCell>
+        <mxCell id="e-33" edge="1" parent="1" source="v-31" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#A26815;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#A26815;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-32" value="调用 CatController.update(catId, request)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-34" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="834" y="464" as="geometry" />
+        </mxCell>
+        <mxCell id="v-35" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="464" as="geometry" />
+        </mxCell>
+        <mxCell id="e-36" edge="1" parent="1" source="v-34" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-35" value="取当前登录 userId → CatService.update(userId, catId, request)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-37" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="834" y="519" as="geometry" />
+        </mxCell>
+        <mxCell id="v-38" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="519" as="geometry" />
+        </mxCell>
+        <mxCell id="e-39" edge="1" parent="1" source="v-37" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-38" value="（也可查 AuthController.register → AuthService.register：规则校验 / 用户名唯一 / PBKDF2 / 签发 token）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-40" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="v-41" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="e-42" edge="1" parent="1" source="v-40" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-41" value="同一事务：读取旧 Cat + 校验存在性 → 由实体构建差异">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-43" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="629" as="geometry" />
+        </mxCell>
+        <mxCell id="v-44" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1389" y="629" as="geometry" />
+        </mxCell>
+        <mxCell id="e-45" edge="1" parent="1" source="v-43" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#6A4B95;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#6A4B95;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-44" value="SQL：SELECT 旧档案及相册 / spot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-46" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1389" y="679" as="geometry" />
+        </mxCell>
+        <mxCell id="v-47" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="679" as="geometry" />
+        </mxCell>
+        <mxCell id="e-48" edge="1" parent="1" source="v-46" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#6A4B95;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#6A4B95;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-47" value="返回旧实体图">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-49" parent="1" style="text;html=1;strokeColor=none;fillColor=none;fontSize=10;fontFamily=Microsoft YaHei;fontColor=#1F7A65;" value="比较姓名 / 性别 / 毛色 / 特征 / 状态 / 关系 / 故事 / 封面 / 公开点 / 相册；即使无改动也生成一条留痕" vertex="1">
+          <mxGeometry height="34" width="520" x="870" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="v-50" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="749" as="geometry" />
+        </mxCell>
+        <mxCell id="v-51" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="749" as="geometry" />
+        </mxCell>
+        <mxCell id="e-52" edge="1" parent="1" source="v-50" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-51" value="保存 Cat + 相册；新增 CatEditHistory(editorId=当前用户, changedFields, changeDetail)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-53" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="804" as="geometry" />
+        </mxCell>
+        <mxCell id="v-54" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1389" y="804" as="geometry" />
+        </mxCell>
+        <mxCell id="e-55" edge="1" parent="1" source="v-53" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#6A4B95;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#6A4B95;labelBackgroundColor=#FFFFFF;verticalAlign=top;" target="v-54" value="SQL：UPDATE cat；INSERT / DELETE cat_photo；INSERT cat_edit_history">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-56" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1389" y="854" as="geometry" />
+        </mxCell>
+        <mxCell id="v-57" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="854" as="geometry" />
+        </mxCell>
+        <mxCell id="e-58" edge="1" parent="1" source="v-56" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#6A4B95;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#6A4B95;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-57" value="提交事务 → 受影响行数 / 新增 history id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-59" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1209" y="899" as="geometry" />
+        </mxCell>
+        <mxCell id="v-60" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="899" as="geometry" />
+        </mxCell>
+        <mxCell id="e-61" edge="1" parent="1" source="v-59" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#6A4B95;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#6A4B95;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-60" value="返回更新后的 Cat / CatEditHistory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-62" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="1019" y="944" as="geometry" />
+        </mxCell>
+        <mxCell id="v-63" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="834" y="944" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64" edge="1" parent="1" source="v-62" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-63" value="返回 CatView；事务提交后才返回（异常整体回滚）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-65" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="834" y="989" as="geometry" />
+        </mxCell>
+        <mxCell id="v-66" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="654" y="989" as="geometry" />
+        </mxCell>
+        <mxCell id="e-67" edge="1" parent="1" source="v-65" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#1F7A65;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#1F7A65;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-66" value="返回 Result(code, message, data)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-68" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="654" y="1029" as="geometry" />
+        </mxCell>
+        <mxCell id="v-69" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="294" y="1029" as="geometry" />
+        </mxCell>
+        <mxCell id="e-70" edge="1" parent="1" source="v-68" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#2F6EA5;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#2F6EA5;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-69" value="Jackson 序列化为 JSON，HTTP 200；统一响应体">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v-71" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="294" y="1069" as="geometry" />
+        </mxCell>
+        <mxCell id="v-72" parent="1" style="shape=rect;fillColor=none;strokeColor=none;opacity=0;" value="" vertex="1">
+          <mxGeometry height="2" width="2" x="116" y="1069" as="geometry" />
+        </mxCell>
+        <mxCell id="e-73" edge="1" parent="1" source="v-71" style="edgeStyle=straight;rounded=0;html=1;strokeColor=#2F6EA5;strokeWidth=1.7;startArrow=none;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#2F6EA5;labelBackgroundColor=#FFFFFF;verticalAlign=top;dashed=1;dashPattern=6 4;" target="v-72" value="success(res)：code 正常 → setData；401 清 token 回登录">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

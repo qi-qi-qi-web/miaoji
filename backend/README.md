@@ -11,7 +11,7 @@
 
 1. 复制 `src/main/resources/application-example.properties` 为 `src/main/resources/application.properties`。真实文件被 `.gitignore` 忽略，**不要提交数据库口令或任何真实 Key**。
 2. 用环境变量或本机忽略文件设置 `MIAOJI_DB_URL`、`MIAOJI_DB_USERNAME`、`MIAOJI_DB_PASSWORD`、`MIAOJI_UPLOAD_DIR`。当前项目库名 `miaoji`，连接串带 `characterEncoding=UTF-8&serverTimezone=Asia/Shanghai`。`AMAP_WEB_KEY` 只由后端 `AmapService` 从环境读取，真实值不入库、不打印、不发前端。
-3. 默认：`server.port=8080`；`spring.jpa.hibernate.ddl-auto=validate`（不自动 DDL，缺表/字段不匹配会启动失败）；`open-in-view=false`；`show-sql=false`；未添加宽松 CORS。`ddl-auto` 不得改为 update；不自行建库/建表/导种子/改数据。
+3. 默认：`server.port=8080`；`spring.jpa.hibernate.ddl-auto=validate`（不自动 DDL，缺表/字段不匹配会启动失败）；`open-in-view=false`；`show-sql=false`。H5 联调时浏览器与后端不同源，`WebConfig.addCorsMappings` 仅对 `/api/**` 开放 `miaoji.cors.allowed-origin-patterns` 配置的来源，默认 `http://localhost:*,http://127.0.0.1:*`，方法 GET/POST/PUT/DELETE/OPTIONS、请求头 Authorization/Content-Type、无 Cookie credentials；不开放任意站点。`ddl-auto` 不得改为 update。
 4. 上传限制：单文件 `5MB`、单次请求 `20MB`；`miaoji.upload-dir` 默认 `./uploads`，其下 `cats/` 存图，数据库只存 `/uploads/cats/<uuid>.<ext>` 相对路径；`backend/uploads/` 已忽略。高德 regeo 的 HTTP 总超时 3000ms；有效 Key/坏 Key 探针已通过，超时故障注入未实测。
 5. 在 `backend/` 下构建与启动（真实凭据通过本机忽略配置/环境，不在命令行历史或仓库记录）：
 
@@ -38,7 +38,7 @@ $mvn = 'D:\IDEA\apache-maven-3.9.12\bin\mvn.cmd'
 
 ## 测试与当前边界
 
-- `mvn -o test`：**20 项通过**，0 failures/errors/skipped。除原有应用入口、Jackson 时间、静态路径、Bearer 拦截外，新增 AuthService 2、CatService 6、FeedingLogService 4、FileStorageService 2；覆盖密码正反例、归属403/不存在404、枚举/路径校验、在校投喂/未来时间、上传重命名/魔数/大小/类型。测试配置位于 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`。
+- `mvn -o test`：**26 项通过**，0 failures/errors/skipped。包含原有认证/注册/档案/投喂/上传单测与 `WebConfigCorsTest` 2 项（本机来源预检放行、无关来源拒绝）。真实 H5 2026-12-24 晚用 `VITE_USE_MOCK=false` 验证登录、读取及自主注册→跨用户编辑留痕；详见仓库根 `DEVLOG.md` E-021。
 - 打包 JAR 在临时 18080 启动，Boot 4.1.1/Tomcat、Hikari 连接真实 `miaoji` 库、JPA `validate` 成功。经只读确认五表均无数据；未执行 DDL/DML，未新增种子。
 - 忽略区探针 `api_smoke_18080.mjs`：**16/16** 通过（未登录正常 multipart 为401；登录缺/错字段/坏 JSON/空库不成功为400或401；未知路由404、错误方法405；看板非法分页/空态/XSS输出来源转义）。它不代表授权写接口已通过。
-- **仍未验证**：真实账号成功登录/token 请求、档案写入与编辑删除、真实上传回显、投喂落库、真实公开点位行/距离排序、有数据看板、故障注入、完整 App 联调、真机/高德 SDK/云打包。需用户准备数据或确认独立测试方案后再补 Apifox/Postman 证据；不要将忽略区日志或真实 Key 放进 Git。
+- **仍未验证（截至 v1.9）**：真实 H5 的新建档、仅建档者删除、图片上传回显、投喂 POST 落库、退出与过期 401 清 token、超时/断网故障注入；Android 真机/高德 SDK/定位相册/云打包仍未完成。H5 只用于接口与界面回归，不能代替真机证据；忽略区日志或真实 Key 不进 Git。

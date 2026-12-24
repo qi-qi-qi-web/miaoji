@@ -1,0 +1,125 @@
+<mxfile host="app.diagrams.net" agent="Miaoji v1.2 XML authoring">
+  <diagram id="miaoji-业务流程图" name="业务流程图">
+    <mxGraphModel dx="1153" dy="786" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="1620" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v-3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=25;fontFamily=Microsoft YaHei;fontColor=#17324D;" value="&lt;b&gt;《喵籍》核心业务流程图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="1180" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="v-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#172B3A;strokeColor=#172B3A;fontColor=#FFFFFF;fontSize=13;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;fontStyle=1;arcSize=50;" value="&lt;b&gt;启动 App / 进入认证页&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="260" x="450" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="v-6" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4DE;strokeColor=#D6A14B;fontColor=#6A4915;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=4;" value="本地有有效 token？" vertex="1">
+          <mxGeometry height="78" width="350" x="400" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="v-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#1C3F5D;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;登录 / 注册页（F01）&lt;/b&gt;&lt;br&gt;登录：用户名、密码非空 → API-01&lt;br&gt;注册：用户名 3~30 位字母数字下划线、昵称 2~30 字、&lt;br&gt;密码 8~64 位且两次一致 → API-15；成功后保存 token" vertex="1">
+          <mxGeometry height="108" width="620" x="260" y="282" as="geometry" />
+        </mxCell>
+        <mxCell id="v-8" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4DE;strokeColor=#D6A14B;fontColor=#6A4915;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=4;" value="认证成功？" vertex="1">
+          <mxGeometry height="76" width="280" x="430" y="432" as="geometry" />
+        </mxCell>
+        <mxCell id="v-9" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FDECEA;strokeColor=#D8867E;fontColor=#7A302B;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="400 / 401 / 409 等错误提示&lt;br&gt;保留已填内容，允许重试" vertex="1">
+          <mxGeometry height="75" width="285" x="40" y="433" as="geometry" />
+        </mxCell>
+        <mxCell id="v-10" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#1B5B4B;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="保存 token（key = token）&lt;br&gt;统一请求层自动注入 Authorization: Bearer &amp;lt;token&amp;gt;" vertex="1">
+          <mxGeometry height="72" width="465" x="325" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="v-11" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#1C3F5D;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;图鉴首页 onShow → API-03 条件 + 分页&lt;/b&gt;&lt;br&gt;Loading → 列表 / Empty / Error；可搜索、筛选、翻页" vertex="1">
+          <mxGeometry height="82" width="580" x="280" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="v-12" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#1B5B4B;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="观猫地图 F05 / F06（可选增强）&lt;br&gt;API-10 公开点 → markers；定位可用时 API-11 逆地理 / 距离排序" vertex="1">
+          <mxGeometry height="86" width="345" x="830" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="v-13" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#1C3F5D;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;猫咪详情 API-04&lt;/b&gt;&lt;br&gt;封面 / 相册 / 档案 / 公开点 / 最近投喂&lt;br&gt;底部入口：编辑、投喂小记；编辑记录 API-16" vertex="1">
+          <mxGeometry height="96" width="510" x="310" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="v-14" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#1B5B4B;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="任何登录同学可投喂&lt;br&gt;API-12 / 13 / 14&lt;br&gt;非在校返回 409" vertex="1">
+          <mxGeometry height="78" width="300" x="870" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="v-15" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F3EDFA;strokeColor=#9B84C0;fontColor=#4F3870;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;所有登录用户均可见「编辑」&lt;/b&gt;（F04 / F07）&lt;br&gt;新建者与任何其他已登录同学都可以修改档案&lt;br&gt;删除入口与 DELETE 仍仅建档者（created_by）" vertex="1">
+          <mxGeometry height="96" width="640" x="255" y="940" as="geometry" />
+        </mxCell>
+        <mxCell id="v-16" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#1C3F5D;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="编辑表单回填（非当前创建者也可编辑）&lt;br&gt;API-06 PUT 全量更新；校验字段与公开观猫点" vertex="1">
+          <mxGeometry height="82" width="555" x="285" y="1075" as="geometry" />
+        </mxCell>
+        <mxCell id="v-17" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E8F6EF;strokeColor=#4B9A86;fontColor=#1B5B4B;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;CatService.update（@Transactional）&lt;/b&gt;&lt;br&gt;比较旧值 / 新值 → 保存 Cat + 相册&lt;br&gt;→ 新增 CatEditHistory（editor_id = 当前登录用户、edited_at、changed_fields、change_detail）" vertex="1">
+          <mxGeometry height="112" width="680" x="235" y="1195" as="geometry" />
+        </mxCell>
+        <mxCell id="v-18" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EAF3FB;strokeColor=#5B8DB8;fontColor=#1C3F5D;fontSize=12;fontFamily=Microsoft YaHei;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;提交成功 → onShow 重新请求&lt;/b&gt;&lt;br&gt;详情 API-04 + 编辑记录 API-16 / 列表 API-03&lt;br&gt;展示新数据与“谁在何时改了哪些字段（旧 → 新）”" vertex="1">
+          <mxGeometry height="112" width="590" x="280" y="1355" as="geometry" />
+        </mxCell>
+        <mxCell id="e-19" edge="1" parent="1" source="v-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-20" edge="1" parent="1" source="v-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.55;entryY=0;" target="v-7" value="否（或 token 过期，下次请求 401 后回此）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-21" edge="1" parent="1" source="v-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.9;entryY=-0.026;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="v-11" value="是：直接进入 / 继续上次页面">
+          <mxGeometry relative="1" x="-0.1488" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="200" />
+              <mxPoint x="802" y="200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-22" edge="1" parent="1" source="v-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-23" edge="1" parent="1" source="v-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="v-9" value="否">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-24" edge="1" parent="1" source="v-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#8595A6;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0.5;exitY=0;entryX=0.03;entryY=0.5;" target="v-7" value="修正后重试">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-25" edge="1" parent="1" source="v-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-10" value="是（登录 / 注册成功均返回 {token, user}）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-26" edge="1" parent="1" source="v-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-27" edge="1" parent="1" source="v-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.45;exitY=1;entryX=0.25;entryY=0;" target="v-13" value="选猫卡 / 地图 marker → 点位卡 → 猫卡">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-28" edge="1" parent="1" source="v-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.98;exitY=0.5;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="v-12" value="Tab 切换">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-29" edge="1" parent="1" source="v-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.033;exitY=1.019;entryX=1;entryY=0.25;exitDx=0;exitDy=0;exitPerimeter=0;" target="v-13" value="点位卡 / 在校猫列表">
+          <mxGeometry relative="1" x="-0.0224" as="geometry">
+            <Array as="points">
+              <mxPoint x="841.4" y="576" />
+              <mxPoint x="840" y="576" />
+              <mxPoint x="840" y="819" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-30" edge="1" parent="1" source="v-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="v-14" value="底部「写一条投喂小记」">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-31" edge="1" parent="1" source="v-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#7658A4;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-15" value="点「编辑」（任意登录同学）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-32" edge="1" parent="1" source="v-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#7658A4;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-16" value="保存">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-33" edge="1" parent="1" source="v-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#4D6582;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-17" value="校验通过">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-34" edge="1" parent="1" source="v-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v-18" value="事务提交（任何一步失败整体回滚）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-35" edge="1" parent="1" source="v-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#398B77;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0.35;exitY=1;entryX=0.95;entryY=0.2;" target="v-18" value="提交成功（同样刷新）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-36" edge="1" parent="1" source="v-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.6;strokeColor=#8595A6;endArrow=block;endFill=1;fontSize=11;fontFamily=Microsoft YaHei;fontColor=#314B63;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.35;entryX=1;entryY=0.85;" target="v-13" value="返回详情继续查看">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="1394.2" />
+              <mxPoint x="920" y="876.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

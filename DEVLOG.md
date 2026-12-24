@@ -485,3 +485,24 @@
 | 2026-12-24 | 文档/契约 v1.7 | v1.2 紧急修订：账号自主注册、观猫点DB预置、所有登录同学可编辑并强制历史；同步实体/权限/接口/DOCX/原型与XML图源 |
 
 > EV-016：自主注册+协作编辑留痕、六表种子、24项单测、13/13真实授权集成、8屏原型/墨刀导入与修订DOCX；证据为本地忽略日志与源码，待最终Git提交即可交接。
+
+## E-021 · 2026-12-24 晚 · H5 × 真实 Spring Boot/MySQL 联调：受限 CORS 修复与真实浏览器两条链路
+
+- **目标与授权**：用户要求按 TODO 推进下一阶段，优先 H5/uni-app 与真实后端联调，记录真实问题/修复/测试并提交，诚实保留真机等未完成项。全程不在业务源码硬编码临时主机地址；真实联调使用忽略目录 `.local-secrets/h5-real-src` 的隔离副本、`.local-secrets/h5-real-dist` 与 JDK17 构建产物，验证后停止自建测试进程。
+- **配置改动**：`miaoji/utils/config.js` 从固定 `USE_MOCK=true`/固定主机改为 `const env = import.meta.env || {}`；`USE_MOCK = env.VITE_USE_MOCK !== 'false'`，未设置时仍离线 Mock；`BASE_URL = env.VITE_BASE_URL || 'http://10.0.2.2:8080'`。使用 HBuilderX `uni.js build -p h5` 注入了 `VITE_USE_MOCK=false` 和本机测试端口，编译产物经核对不再持有旧联调地址。业务源码默认零配置仍可离线演示。
+- **真实问题 1（阻断）**：390×844 H5 点击演示账号 qiqi 登录后停留登录页并显示“网络连接失败，请检查后端服务是否可用”。CDP Network 记录浏览器先预检 `OPTIONS http://127.0.0.1:8080/api/auth/login`，HTTP200 却缺少 `Access-Control-Allow-Origin`；后端 `WebConfig` 当时仅排除了登录/注册拦截，没有跨源响应头。原注释/PLAN“不发 H5 请求所以不需要 CORS”只在纯 Android 目标成立，H5 联调需要浏览器策略支持。
+- **修复**：`backend/src/main/java/edu/nxu/miaoji/config/WebConfig.java` 增加可配置 `miaoji.cors.allowed-origin-patterns`，默认仅 `http://localhost:*,http://127.0.0.1:*`；仅映射 `/api/**`，允许 GET/POST/PUT/DELETE/OPTIONS 与 Authorization/Content-Type 头，`allowCredentials(false)`、maxAge 3600。没有 `*` 任意来源，没有放开 Cookie/表单 CSRF 范围；真正业务鉴权仍由 `AuthInterceptor` 的 Bearer token 完成。外部联调可显式改配置，不将临时端口写死代码。
+- **真实问题 2（测试误导，不是产品缺陷）**：修复并重建后首次烟测仍请求旧的 `http://127.0.0.1:8080/api/auth/login`。原因是 CDP 测试从已经打开的同源同 hash 路径 `#/pages/login/login` 再 `Page.navigate` 没有真正加载新的入口脚本；Network 报出的旧脚本 hash 暴露了残留页面，而非新 CORS 失效。测试改为禁缓存并先 `about:blank` 再导航，重新请求新编译脚本和 `127.0.0.1:18081`。这条排查说明仅看界面/HTTP单测不足，必须核对浏览器实际请求 URL 与编译产物指纹。
+- **后端回归**：新增 `backend/src/test/java/edu/nxu/miaoji/config/WebConfigCorsTest.java`：本机 H5 来源可预检 Bearer/JSON API、无关网站来源被拒；首次测试用了旧 Spring API 编译失败后调整到当前 Boot4/Spring7 的 `HttpMethod` 与 `CorsRegistry` 读取方式。`mvn -o test` 最终 **26 项通过**（0 fail/error/skip）：原有24 + CORS 2；`mvn -o -DskipTests package` 重建JAR成功。测试进程用隔离端口18081连接真实六表库 validate 成功；未停止或修改用户原8080进程。
+- **真实浏览器回归 A（5/5）**：`.local-secrets/build/h5_real_smoke_test.mjs`（忽略脚本）在 390×844 CDP 真实模式下，后端 `127.0.0.1:18081`，前端静态预览 `127.0.0.1:8766`。通过真实 qiqi/demo123 → `POST /api/auth/login` → 服务端 token（非 mock-token）存储 → 路由图鉴显示6只/4卡；点击首卡真实详情 `id=101` 显示橘子、编辑记录林同学/健康→需观察、照片投喂等；真实公开地图显示点位与在校猫；我的显示真实统计2档案/5投喂等。日志：`PASS 5`、`exceptions:0`、`consoleErrors:0`；证据截图更新在忽略区 `.local-secrets/previews/h5-*-cdp.png`（其中真实运行截图与 Mock 原型风格一致但数据来自 Boot/MySQL）。
+- **真实浏览器回归 B（4/4，授权可回滚写库）**：`.local-secrets/build/h5_real_collab_cdp_test.mjs` 在真实 H5 上切到注册，填写昵称小满 / 用户名xiaoman / 密码orange123 / 确认密码，提交后 Boot 创建临时用户 id=8 并签发真实 token，自动路由图鉴。新用户进入非本人创建的橘子#101 可见编辑入口；进入编辑页看不到删除按钮（删除仍仅建档者）；通过表单把性格关键词从“贪吃、慢热、爱贴贴”改为“贪吃、慢热、爱贴贴、亲人”，保存返回详情。真实 DB 回读/API 详情历史从1变2，最新编辑者为小满，第一详情为“性格关键词：「贪吃、慢热、爱贴贴」→「贪吃、慢热、爱贴贴、亲人」”。日志 `PASS 4 exceptions:0 consoleErrors:0`，截图 `h5-register-cdp.png`、`h5-index-cdp.png`、`h5-history-before-cdp.png`、`h5-history-after-edit-cdp.png` 等均在忽略目录。
+- **清理与证据边界**：测试后通过忽略的本地 DBA 辅助工具按快照回滚，删除临时用户xiaoman(id8)及其唯一历史行(id9)，恢复 cat#101 的 `personality='贪吃、慢热、爱贴贴'` 与 `updated_at='2026-12-23 09:18:00'`；回读用户恢复为3个种子、历史6行、cat#101其余字段未变。自增序列正常留下空号，不影响数据一致性。E-020 中“真实 API H5 注册→编辑”措辞不准确：当时文件中的 CDP 显示的是 Mock token（mock-token-xiaoman），应归为 Mock 回归；本次 E-021 才是真实服务端 token 及数据库落库证据。Mock 运行/旧原型截图不能充当本次真实联调证据。
+- **前端静态检查**：`validate_frontend_skeleton.cjs` 更新为允许 `VITE_USE_MOCK` 环境开关但仍断言未设置默认离线 Mock；`VALIDATION_SUMMARY` 0 failures。
+- **原型图片替换（用户回传成品）**：用户已完成新版图示/DOCX/墨刀原型，并回传 `docs/原型/画布 (3)/`。AI 将登录/注册/图鉴/猫咪详情/观猫地图/我的/数据看板共7张有效终稿覆盖旧 PNG（470px手机/1920桌面），按当前文件重新合成 `docs/原型/总览.png`。**用户回传的 `画布 (3)/新建编辑.png` 与 `画布 (3)/猫咪详情.png` 完全相同（SHA-256 278575ad10ba…）且目视为详情，不是编辑表单**；未拿错误详情图冒充 F04，暂保留旧正确编辑表单 PNG，README 明示待用户补发正确导出。源 HTML 保留作为交互参考，不宣称与新图逐像素一致。未改用户已完成的设计图示/DOCX。
+- **尚未验证/诚实保留**：真实 H5 的新建档、仅建档者删除、真实 multipart 上传回显、投喂真实 POST落库、退出/过期401清token自动回登录、高德超时/断网故障注入仍未在 H5 全链完成；Android/uni-app 真机或模拟器运行、原生高德 `<map>` SDK/定位权限、相册相机、APK 云打包、录屏与教师最终验收未完成。后端此前授权集成和本次浏览器两条链路不等于全部端到端验收。
+
+| 日期 | 版本 | 变更/理由 |
+|---|---|---|
+| 2026-12-24 晚 | 联调 v1.9 | H5 真实 API 开关和受限 CORS；26 项单测、真实 H5 5/5 + 协作4/4，临时数据回滚，保留真机与未覆盖 H5 写链路待办 |
+
+> EV-017：真实 H5 跨域问题已定位并修复（本机来源预检通过），真实浏览器已登录读取种子数据并用自主注册新用户完成他人档案协作编辑与历史回读；临时用户/历史/档案字段回滚；仅原型替换7张有效 PNG 并重新合成总览，F04缺用户正确导出。
