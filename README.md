@@ -52,4 +52,16 @@
 2. 用 HBuilderX 自带的 ADB 重新映射端口：`adb -s <设备序列号> reverse tcp:8080 tcp:8080`；再执行 `adb reverse --list` 确认有 `tcp:8080`。Redmi 23117RK66C 的序列号为 `5d668f13`，此命令也可直接运行于 `D:\HBuilderX\plugins\launcher-tools\tools\adbs\adb.exe`。
 3. 回到 App 点“重试”或重新进入页面。若设备原本持有重启前的登录 token，后端会返回失效；前端应清除旧会话并回到登录页，重新登录即可。后端 `AuthTokenStore` 是进程内存储，重启后所有旧 token 失效是预期的安全行为，不等同于数据库登录失败。
 
+### 自动恢复 8080 映射
+
+可在连接真机后启动一次仓库内的监听脚本，由它在后台等价执行上面的第 2 步，不必再手工反复输入 `adb reverse`：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\watch-android-reverse.ps1
+```
+
+脚本同时兼容 Windows PowerShell 5.1 与 PowerShell 7。每 2 秒检查一次：只要检测到状态为 `device` 的手机且电脑 `127.0.0.1:8080` 已能接受 TCP 连接，而当前 reverse 列表缺少 8080，就立即执行 `adb -s <序列号> reverse tcp:8080 tcp:8080` 并校验结果；IDEA 重启后端或 USB/HBuilderX 调试连接重建后会自动补齐，无需改后端业务代码。默认使用 HBuilderX 自带 ADB，可用 `-AdbPath`、`-Serial`、`-Port`、`-PollSeconds` 覆盖；Windows 下也可双击 `scripts\start-android-reverse-watcher.cmd`。运行状态写入 `%TEMP%\miaoji-adb-reverse-watch.log`。该脚本是当前登录会话内的轻量守护，不安装系统服务；电脑重启后重新启动一次即可，若需要登录自启可将其加入 Windows 启动项。
+
+只读看板在后端启动后由同一 Spring Boot 提供，直接用电脑浏览器打开 `http://localhost:8080/dashboard/cats`（或 `http://127.0.0.1:8080/dashboard/cats`）；手机浏览器可访问 `http://<电脑局域网IP>:8080/dashboard/cats`（需放通防火墙），不要用手机的 `localhost`。看板根路径 `/dashboard` 不是页面入口。
+
 若不再使用 USB 调试，可把 `.env.local` 的 `VITE_BASE_URL` 改为电脑的局域网地址、重新构建并放通对应防火墙端口；不要把真实口令、token 或本机 `.env.local` 提交到仓库。

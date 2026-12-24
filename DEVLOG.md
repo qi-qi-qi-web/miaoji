@@ -536,3 +536,10 @@
 - **真机证据**：ADB 截屏 `android-after-backend-restart.png` 的“我的”页显示“加载失败 / 网络连接失败，请检查后端服务是否可用”。`adb reverse --list` 只有 HBuilderX 自建 `tcp:8000/tcp:8001`，没有8080。该文案来自 `miaoji/utils/request.js` 的 `uni.request.fail`，表示请求未到后端（若是 DB 口令错误，后端启动会失败/接口会返回业务错误，不会是客户端网络失败）。根因是手机连接 `127.0.0.1:8080` 依赖临时 ADB reverse，重启/重连调试会话后映射会丢失。
 - **恢复与回归**：执行 `adb reverse tcp:8080 tcp:8080` 后 `reverse --list` 含8080；用 `monkey -p io.dcloud.HBuilder -c android.intent.category.LAUNCHER 1` 恢复 App 触发 onShow 请求，真机 `android-after-reverse-retry.png` 自动回到登录页（说明网络恢复后旧 token 被401拒绝，`request.js` 的 `handleUnauthorized` 清会话并回登录；非数据库账号错误）。无需修改或重启用户 IDEA 后端，本轮无业务源码变更。
 - **操作说明**：README 增补真机联调排障：每次重启/重连后先确认后端本机 HTTP 可达，再重新 `adb reverse tcp:8080 tcp:8080`、确认映射、点重试并用最新账号密码重新登录；后端进程内存 token 重启自然失效。替代方案是改 Wi-Fi/局域网仓库外配置并重建；不提交口令。
+
+## E-025 · 2026-12-24 夜 · 自动维护真机 8080 反向映射
+
+- **需求**：用户希望 IDEA 重启后端后不再手工重复 `adb reverse tcp:8080 tcp:8080`，并询问只读看板地址。
+- **实现**：新增 `scripts/watch-android-reverse.ps1`（Windows PowerShell 5.1 兼容）与双击入口 `scripts/start-android-reverse-watcher.cmd`。脚本仅在“存在 ready 的 ADB 设备且本机 tcp:8080 可连接”时检查 `adb -s <serial> reverse --list`，缺少映射才执行并复核 `adb reverse tcp:8080 tcp:8080`；用本地互斥量防止重复启动，默认每 2 秒轮询，状态变化写入 `%TEMP%\miaoji-adb-reverse-watch.log`，不改后端业务源码和凭据。
+- **验证**：实际启动后日志记录 `5d668f13 backend up; reverse mapped=True`；人为执行 `adb -s 5d668f13 reverse --remove tcp:8080` 使列表只剩8000/8001，等待下一轮轮询后日志记录 `backend ready; restoring adb reverse tcp:8080`、`mapping restored: tcp:8080 -> tcp:8080`，`reverse --list` 再次包含8080。电脑端同时实测 `GET http://127.0.0.1:8080/dashboard/cats` 返回 HTTP 200、`text/html;charset=UTF-8`；`GET /api/spots` 未带令牌 HTTP 200（业务401）。未停止或重启用户正在使用的 IDEA 后端。
+- **看板地址**：本机 `http://localhost:8080/dashboard/cats`；手机浏览器走局域网 `http://<电脑局域网IP>:8080/dashboard/cats`。`/dashboard` 根路径没有映射，可选查询参数 `keyword`、`lifeStatus`、`spotId`、`page`、`size`。
