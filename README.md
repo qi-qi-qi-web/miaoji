@@ -2,6 +2,8 @@
 
 > **2026-12-24 紧急修订 v1.2：开放同学自主注册；所有登录同学均可协作编辑档案并强制留痕；观猫点等基础数据仍由数据库预置。**
 
+> **2026-12-24 夜联调进展（DEVLOG E-022）**：Android 真机 Redmi 23117RK66C（Android 16）已通过 HBuilderX 5.24 标准调试基座运行，经 ADB reverse 与本机真实 Spring Boot/MySQL 连通。真机 WebView 完成真实登录（服务端 token）、图鉴、详情编辑历史、公开点位地图 Tab 与个人统计读取，5/5 通过。该结果仅为“真机+真实 API”可达性基线，不是独立 APK，也未验证原生高德底图/定位/上传/云打包；详见 [TODO](TODO.md) 与 [DEVLOG](DEVLOG.md) E-022。
+
 “喵籍”面向校园散养猫信息分散、观察难以沉淀的问题，以“一只猫一份可信档案”为核心。Android/uni-app 负责采集互动，Spring Boot 负责业务规则与数据访问，MySQL 8.4 持久化，Thymeleaf 提供同库只读看板。
 
 ## v1.2 权威口径

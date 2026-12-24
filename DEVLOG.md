@@ -506,3 +506,18 @@
 | 2026-12-24 晚 | 联调 v1.9 | H5 真实 API 开关和受限 CORS；26 项单测、真实 H5 5/5 + 协作4/4，临时数据回滚，保留真机与未覆盖 H5 写链路待办 |
 
 > EV-017：真实 H5 跨域问题已定位并修复（本机来源预检通过），真实浏览器已登录读取种子数据并用自主注册新用户完成他人档案协作编辑与历史回读；临时用户/历史/档案字段回滚；仅原型替换7张有效 PNG 并重新合成总览，F04缺用户正确导出。
+
+## E-022 · 2026-12-24 夜 · Android 真机 × HBuilderX × 真实后端可达性首轮基线
+
+- **范围与停止点**：用户先要求利用当前已连接安卓真机推进下一步；取得真机真实 API 5/5 基线后又明确“将工作截止在确认真机、HBuilderX 与网络/后端可达性并进行一次推送”。本轮据此停止在可达性基线，不继续实现原生地图或打包；目标文档与提交同步到该边界。
+- **真机与 HBuilderX**：ADB `D:\HBuilderX\plugins\launcher-tools\tools\adbs\adb.exe` 识别设备 serial `5d668f13`，型号 Redmi 23117RK66C（manet），Android 16。通过 CUA 操作 HBuilderX 5.24 的菜单“运行→运行到手机或模拟器→运行到Android App基座”，设备选择窗显示 Redmi 正在 miaoji；选择标准基座 `io.dcloud.HBuilder` 并重新运行。HBuilderX 控制台显示 `项目 miaoji 编译成功`、`ready in 7548ms`、同步手机端程序文件成功、标准基座最新及启动；ADB 截屏 `android-real-launch.png` 为重新构建后的真实登录页。**这是标准 HBuilderX 调试基座，不是独立 APK。**
+- **配置与网络**：新增本地忽略配置 `miaoji/.env.local`：`VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`（不发入仓库）；`adb reverse tcp:8080 tcp:8080` 打通真机回环至电脑用户自启的后端8080。真机调试构建 `unpackage/dist/dev/app-plus/app-service.js` 核对 `define_import_meta_env_default` 实际为 `VITE_USE_MOCK:"false"`、`VITE_BASE_URL:"http://127.0.0.1:8080"`。后端8080不是本轮启动，未停用户进程；未改业务源码或新增原生SDK配置。
+- **真机自动化方式与真实问题**：MIUI 禁止 `adb shell input tap/text`（INJECT_EVENTS），改用 Android WebView 调试协议：发现 abstract socket `webview_devtools_remote_41097`，`adb forward tcp:9333` 后经 `/json/list` 与 WebSocket 在真实 WebView 执行点击、输入事件、读取页面与截图。app-plus 路由切页会重建 target（旧 connect 报 not found），脚本改为按 document.title 动态轮询重连；plus 端 token 位于 `plus.storage` 而非 localStorage，清会话用 `plus.storage.clear()+localStorage.clear()+plus.runtime.restart()`；`uni.switchTab` 不适用自定义Tab，改为返回后点击 `.tab-item`（源码最终 reLaunch）。开发脚本在忽略区 `.local-secrets/build/android_real_smoke_test.mjs`，临时调试证据均在忽略区。
+- **真机实测（开发构建+真实Boot/MySQL）**：`.local-secrets/android-real-smoke.log` 最终 `ANDROID_SMOKE_SUMMARY {"passed":5,"exceptions":0,"consoleErrors":0}`。逐项：① Android 16 WebView UA（uni-app Html5Plus）真实渲染登录页，412×898 CSS 视口；② 输入演示账号后登录路由到 `pages/index/index`，`plus.storage` token 长度43、非 mock，图鉴真实6只/4卡（橘子、小橘灯、奶盖、煤球，加载更多还有2只）；③ 真机详情显示齐同学建档、林同学“健康→需观察”真实编辑历史、故事、相册、三条投喂；④ 地图 Tab `pages/map/map` 显示真实公开点位“图书馆南门花坛/银杏大道”等与后端返回的2只在校猫；⑤ 我的 Tab `pages/mine/mine` 显示真实齐同学 @qiqi、我的档案2、我的投喂5、本地收藏4及实际记录。证据截图：`.local-secrets/previews/android-login-cdp.png`、`android-index-real-cdp.png`、`android-detail-real-cdp.png`、`android-map-real-cdp.png`、`android-mine-real-cdp.png`。真实来源由引导配置、真实 token 形态、后端/种子数据字段及真实会话共同印证；CDP Network 事件在切页旧 target 销毁后未保留，不宣称记录了独立抓包。
+- **明确未做/边界**：本轮未启用高德 Android 原生 `<map>` 或验证 SDK 底图，地图仍是应用内示意底图叠加真实 API 返回的点位/在校猫；未做原生定位、权限拒绝/超时/regeo 降级、相册相机与真实上传、新建/删除/投喂写入表单、401 自动退出、云打包 APK、全新安装、录屏或教师验收。H5/浏览器/mock 截图和上一轮结果不作为真机证据，本轮真机结果也不外推为上述未测链路。
+
+| 日期 | 版本 | 变更/理由 |
+|---|---|---|
+| 2026-12-24 夜 | 真机可达性 v1.10 | 真机+HBuilderX 标准基座+真实后端登录读取5/5；只记录基线，原生SDK/上传/APK等保留待办 |
+
+> EV-018：Android 真机标准基座实际编译运行并经 adb reverse 访问真实 Spring Boot，真机 WebView 5/5、0异常/0 console error；授权范围已截止在可达性确认并推送，不宣称原生地图/APK 完成。
