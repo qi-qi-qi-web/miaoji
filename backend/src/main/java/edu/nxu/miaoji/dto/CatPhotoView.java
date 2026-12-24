@@ -1,3 +1,7 @@
 package edu.nxu.miaoji.dto;
 
-// TODO(D3): 猫咪相册照片输出模型占位；尚未声明字段。
+import java.time.LocalDateTime;
+
+/** 相册行，只暴露相对访问路径。 */
+public record CatPhotoView(Long id, String path, String caption, Integer sortOrder, LocalDateTime createdAt) {
+}

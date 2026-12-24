@@ -1,9 +1,9 @@
 # PLAN.md — 《喵籍》全栈综合实训实施计划
 
-> 版本：v1.4（2026-12-23 晚：D5 前端原型骨架已实现并验证）　历史：v1.3 配置实现、v1.2 结构口径补记、v1.0（2026-12-16）
+> 版本：v1.6（2026-12-24：D3/D4/D6 后端业务实现，空库边界实测；待真实数据端到端验收）　历史：v1.5 前端去赘文回归、v1.4 前端骨架、v1.3 配置实现、v1.2 结构口径补记、v1.0（2026-12-16）
 > 项目：**喵籍** — 校园流浪猫图鉴与观猫地图　｜　工作区：`D:\miaoji`　｜　默认分支：`main`
 > 远端：`origin = https://github.com/qi-qi-qi-web/miaoji.git`（SSH：`git@github.com:qi-qi-qi-web/miaoji.git`）
-> **当前阶段：D2 设计基线已交付；D3 后端基础配置已实现；D5 前端原型骨架已先行实现并验证。** 用户已提供并连接本地数据库；后端完成基础配置、认证拦截与上传静态映射，业务接口仍待实现。随后用户明确要求「现在可以开始分模块编码了，首先实现前端的原型骨架」：`miaoji/` 已从注释占位变为可点击的六页三 Tab 原型，本地 mock 可持久化演示，但默认仍是原型数据，未与真实业务 API、高德 SDK 或真机联调。D1–D8 是教学日程，不是对已完成工作的声称；以文件、命令与运行证据为准。
+> **当前阶段：D2 设计基线已交付；D5 六页三 Tab 前端 mock 已实现并经界面精简回归；D3/D4/D6 后端业务代码已按 TODO 实现并完成20项单测、真实空库启动与16项只读边界冒烟。** 用户已提供并连接本地 `miaoji` 数据库，五表为空；边界是禁止本轮自行建库/建表/导种子/写数据。故真实账号授权写入、上传回显、投喂落库、有数据看板、超时故障注入、App↔真后端与真机验收尚未完成。用户最新指示为「按 todo 进入下一阶段」，本轮落实为可独立编码的业务实现，不等同全部验收通过。D1–D8 是教学日程，不是对已完成工作的声称；以文件、命令与运行证据为准。
 >
 > **2026-12-23 晚最新边界（优先于下文旧阶段措辞）**：用户已提供数据库并连接，授权本轮只读连接/启动校验；不得自行建库、建表、导种子、修改表数据或把 `ddl-auto` 改为 update。当前本地项目数据库名为 `miaoji`，真实凭据只存被忽略的本机配置。后续调试尽量使用真机，**不要启动 MuMu 模拟器**。后端 Spring Boot 版本以用户提供参考 `D:\WEB2\spring-mvc-pratice\pom.xml` 的 **4.1.1** 为准，覆盖设计早期记载的 4.0.8；沿用其 5 项直接依赖，不随意新增包。
 
@@ -34,9 +34,11 @@
 - **已做（设计/配置）**：`docs/database/schema.sql`（5 表 DDL）；`docs/需求分析与系统设计文档.docx`（3,274,879 字节；PDF 预览 44 页；22 张表、6 幅插图；章节 2–4 共 6,425 汉字，超过 2,000 字要求）；`docs/diagrams/` 五类图 PNG（其中 ER/系统总体/功能架构/业务流程图附 DOT/SVG 图源）；`docs/接口清单.md`（14 REST+1 看板）；`docs/原型/` 七页可点击 HTML/PNG 与总览；本 PLAN；根 README/.gitignore；Git 提交并推送。
 - **已做（外部平台）**：高德控制台的包名、发布版 SHA1 与调试版 SHA1 均已绑定到 Android Key，并重新打开设置确认保存；Web 服务 Key 已建，将来只由后端通过 `AMAP_WEB_KEY` 读取。调试指纹只用于本地 debug 包，不改变“发布签名与发布包以发布证书为准”的门禁。
 - **已做（托管证据）**：设计提交 `638948556a16f33cd9cb3aeb9e4e0f35db776886` 已推送 `origin/main`，`git ls-remote` 与从公开远端浅克隆的树哈希均核对一致；本机 `.local-secrets/`、真实 Key/Keystore 均未入库。详见 DEVLOG E-013。
-- **已做（D3 基础配置，2026-12-23 晚）**：`backend/` 已实现 `MiaojiApplication`、`JacksonTimeConfig`、`StaticResourceConfig`、`AuthTokenStore`、`AuthInterceptor`、`WebConfig`；其余业务分层/看板仍为占位（前端占位已按下条更新）。`mvn -o -q test` 6 项通过；JAR 在 8080 启动，Hikari 连接用户准备的 `miaoji` 库，`ddl-auto=validate`、`open-in-view=false` 生效；上传目录只读 GET 200、目录/不存在404；`/api/**` 缺失/无效 token 返回 HTTP200+code401、无宽 CORS。未执行 DDL/DML。详见 E-016。
+- **已做（D3 基础配置，2026-12-23 晚；后续实现见 E-019）**：`backend/` 已实现 `MiaojiApplication`、`JacksonTimeConfig`、`StaticResourceConfig`、`AuthTokenStore`、`AuthInterceptor`、`WebConfig`；截至 E-016 时其余业务分层/看板为占位，现已在 v1.6 更新为真实实现。`mvn -o -q test` 当时6项通过；JAR在8080启动，Hikari连接用户准备的`miaoji`库，`ddl-auto=validate`、`open-in-view=false`生效；上传目录只读GET200、目录/不存在404；`/api/**`缺失/无效token返回HTTP200+code401、无宽CORS。未执行DDL/DML。详见 E-016。
 - **已做（D5 前端原型骨架，2026-12-23 晚）**：`miaoji/` 六页与三 Tab、`app-tabbar`、`cat-card`/`state-view`/`feeding-sheet`、`api/`、`utils/`、`mock/index.js` 已实现；默认 `USE_MOCK=true`，登录 `qiqi / demo123` 仅本地演示。已有 SFC 静态校验、mock 20 项运行测试、真实 uni-app H5 构建和 390×844 CDP 烟测 5/5 的证据；地图仍是 CSS 示意，未做真机/高德 SDK/真实上传与后端联调。详见 E-017。
-- **仍待实际验证**：登录/统一响应/业务接口与实体映射、App → 自己 Boot 的真实请求、真机页面/设备能力（相册相机/上传）、高德 Android SDK 地图/定位与后端 regeo、发布包与 APK；本阶段只证明后端配置启动/连接/静态映射/拦截，以及前端本地 mock 骨架的 H5 编译与烟测，不把这些写成真实业务或真机验收已通过。
+- **已做（D5 清爽化回归，2026-12-23 晚）**：按用户要求精简登录/图鉴/详情/地图/我的/编辑/投喂 Sheet 的重复说明与说明性赘文，保留必要安全/占位声明；SFC 静态校验0失败、mock 20/20、最终 H5 重新编译、CDP 5/5及编辑/Sheet视觉回归通过。详见 E-018。
+- **已做（D3/D4/D6 后端业务，2026-12-24 上午）**：五 Entity/枚举、五 Repository、统一响应/异常、真实 PBKDF2 登录/token/退出、档案 CRUD/归属校验、点位/附近排序、投喂、上传/静态映射、高德 regeo 适配与只读 Thymeleaf 看板已实现。`mvn test` 20项通过；临时18080 JAR连真实空库 validate 成功，16项只读/401/异常/看板冒烟通过；AMap 有效Key/坏Key探针通过。`sterilized/publicVisible` 实体适配 JDBC BIT 为 Boolean，DTO仍0/1；未改库表/写数据/新增依赖。详见 E-019。
+- **仍待实际验证**：用户库目前为空且本轮禁止写库/造种子，因此真实口令成功登录换token、带token新增/编辑/删除/上传/投喂落库、公开点位实际行、有数据看板、超时/断网故障注入、App → 自己 Boot 的真实请求、真机页面/设备能力（相册相机/上传）、高德 Android SDK 地图/定位/云打包、APK/录屏均待验收；不要把空库单测/Mock/H5当端到端完成。
 - **不是当前承诺的产物**：未实现功能、运行截图、APK、录屏仍属于后续；需求设计中的接口/字段是冻结契约，编码开始后不得静默偏离。
 
 ---
@@ -361,7 +363,7 @@ miaoji/  # 现有 uni-app 工程（项目根同名子目录，保留以便 HBuil
 | 03 App原型 | 每页至少1张、能看出跳转；F10看板 | `docs/原型/*.html` 7 页、PNG 7 张、总览；含登录→图鉴→详情→编辑和Tab跳转 | D5实现以原型为参照；不把原型当运行截图 |
 | 04 功能架构图 | 后端 Entity/Repository/Service/Controller 四层 + App pages/components/utils/api 四类 | `docs/diagrams/功能架构图.png`+`.dot`；另有系统总体架构图 | 代码包结构按此落地，评审名称/目录真实 |
 | 05 接口清单 | 编号/路径/方法/参数/响应样例/错误码；≥8；与实际 Controller 一一 | `docs/接口清单.md`（14 REST + dashboard + 通用错误/示例）；主文档第四章 | D3实现按 API 编号一一对应；Apifox/Postman逐接口证据 |
-| 06 源代码 | backend含README启动/baseURL/演示账号/Git；app完整uni-app | 工程在 `miaoji/`，本阶段仅设计证据；**尚未实现** | D1–D6编码；README写清晰，不提交真实密码；根 `README.md` 同步 |
+| 06 源代码 | backend含README启动/baseURL/演示账号/Git；app完整uni-app | `miaoji/` 六页mock原型已实现；`backend/` D3/D4/D6业务代码与20项单测已实现，真实数据端到端验收待办 | 依TODO补齐真实数据验收；README写清晰，不提交真实密码；根 `README.md` 同步 |
 | 07 App界面截图 | 按 F 编号、带设备状态栏 | 暂无；原型非截图 | D4–D6真机/模拟器保存最终版截图 |
 | 08 接口验证截图 | 工具全班统一；每接口一张，方法路径/HTTP状态/JSON齐全，按API编号 | 暂无 | D3–D4逐接口产出并核对最终Controller |
 | 09 APK与录屏 | 可安装APK；≤2分钟演示录屏 | 暂无 | D6打包/录制，D7归档；签名证书本地保管 |

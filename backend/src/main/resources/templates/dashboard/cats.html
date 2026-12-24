@@ -1,1 +1,155 @@
-<!-- TODO(D3): F10 Thymeleaf 只读看板模板占位。尚未实现模板、查询或任何写入/管理入口。 -->
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>喵籍 · 猫咪档案总览</title>
+    <style>
+        :root { --cream:#f4efe6; --paper:#fffdf9; --ink:#2e2925; --muted:#7d7064; --line:#e8dfd3; --brand:#d76b3d; --teal:#237a72; --amber:#a56a1a; }
+        * { box-sizing:border-box; }
+        body { margin:0; color:var(--ink); background:linear-gradient(180deg,#f8f2e9 0,#f2ebdf 100%); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        .topbar { height:66px; padding:0 52px; display:flex; align-items:center; justify-content:space-between; background:rgba(255,253,249,.92); border-bottom:1px solid var(--line); }
+        .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; }
+        .brand-mark { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#ed8b61; color:#3a251c; }
+        .brand small { color:var(--muted); font-weight:400; margin-left:2px; padding-left:13px; border-left:1px solid var(--line); font-size:12px; }
+        .readonly { padding:7px 14px; border-radius:99px; color:#1d7168; background:#e1f2ed; border:1px solid #b9ded3; font-size:12px; font-weight:600; }
+        main { max-width:1320px; margin:0 auto; padding:38px 28px 32px; }
+        .eyebrow { color:var(--brand); font-size:11px; letter-spacing:2px; font-weight:800; margin:0 0 8px; }
+        h1 { font-size:34px; letter-spacing:-1px; margin:0 0 10px; }
+        .lead { color:var(--muted); margin:0 0 24px; font-size:13px; }
+        .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+        .stat { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:17px 20px; min-height:94px; box-shadow:0 5px 18px rgba(73,50,25,.04); }
+        .stat small { display:block; color:var(--muted); font-size:11px; margin-bottom:7px; }
+        .stat strong { font-size:29px; line-height:1; }
+        .stat em { font-style:normal; color:var(--muted); font-size:11px; margin-left:5px; }
+        .stat .big { font-family:Georgia,serif; letter-spacing:.3px; }
+        .filter { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; padding:18px 20px; background:var(--paper); border:1px solid var(--line); border-radius:16px; margin-bottom:20px; }
+        .field { display:flex; flex-direction:column; gap:6px; min-width:180px; flex:1; }
+        .field label { font-size:11px; font-weight:700; color:#5f5248; }
+        .field input, .field select { height:38px; padding:0 13px; border-radius:9px; border:1px solid #dcd1c3; background:#fffdf9; color:var(--ink); font:inherit; font-size:13px; }
+        .field input:focus, .field select:focus { outline:2px solid #f1c8b0; outline-offset:1px; border-color:var(--brand); }
+        .btn { height:38px; padding:0 22px; border-radius:9px; border:1px solid var(--line); background:var(--paper); font:inherit; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+        .btn-primary { color:white; border-color:var(--brand); background:var(--brand); font-weight:700; }
+        .table-card { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:var(--paper); box-shadow:0 6px 22px rgba(73,50,25,.04); }
+        .table-head { display:flex; align-items:center; justify-content:space-between; padding:17px 20px 14px; }
+        .table-head h2 { margin:0; font-size:15px; }
+        .table-head span { color:var(--muted); font-size:11px; }
+        table { border-collapse:collapse; width:100%; font-size:12px; }
+        th { text-align:left; color:#776b61; font-size:11px; font-weight:600; background:#fbf6ef; padding:11px 10px; white-space:nowrap; }
+        td { padding:13px 10px; border-top:1px solid #eee6db; vertical-align:middle; }
+        tr:hover td { background:#fffaf4; }
+        .id { color:var(--brand); font-weight:800; }
+        .cover { width:42px; height:42px; border-radius:10px; object-fit:cover; display:block; background:#f2e4d2; }
+        .cover-fallback { width:42px; height:42px; border-radius:10px; background:linear-gradient(145deg,#ffe0bf,#f4b9a7); display:grid; place-items:center; font-size:20px; }
+        .catname { font-size:13px; font-weight:700; }
+        .tag { display:inline-block; padding:4px 9px; border-radius:99px; background:#f1ece5; font-size:10px; font-weight:600; white-space:nowrap; }
+        .tag.on { background:#e3f4ee; color:#226f63; }
+        .tag.observe { background:#fff1cc; color:#956019; }
+        .tag.healthy { background:#e3f4ee; color:#226f63; }
+        .tag.gone { background:#eee7e1; color:#766a61; }
+        .spot { color:#655a50; }
+        .muted { color:var(--muted); }
+        .empty { text-align:center; padding:58px 20px !important; color:var(--muted); }
+        .empty strong { display:block; color:var(--ink); margin-bottom:6px; font-size:15px; }
+        .pager { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-top:1px solid #eee6db; font-size:11px; color:var(--muted); }
+        .pages { display:flex; gap:6px; align-items:center; }
+        .pages a, .pages span { min-width:29px; height:29px; display:grid; place-items:center; border-radius:8px; padding:0 8px; }
+        .pages a { border:1px solid var(--line); background:#fffdf9; }
+        .pages a.current { border-color:var(--brand); background:var(--brand); color:white; font-weight:700; }
+        .pages .disabled { opacity:.4; }
+        .foot { display:flex; justify-content:space-between; gap:16px; color:#7d7166; font-size:11px; margin-top:16px; }
+        code { padding:2px 6px; border-radius:5px; background:#ece4d8; font-family:Consolas,monospace; font-size:10px; }
+        @media (max-width:900px) { .topbar { padding:0 20px; } .brand small { display:none; } .stats { grid-template-columns:repeat(2,1fr); } .table-card { overflow-x:auto; } table { min-width:900px; } .foot { flex-direction:column; } }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🐾</span><span>喵籍</span><small>校园观猫档案 · 数据看板</small></div>
+    <span class="readonly">只读查询 · 不提供新增 / 编辑 / 删除</span>
+</header>
+<main>
+    <p class="eyebrow">MIAOJI / ARCHIVE DASHBOARD</p>
+    <h1>猫咪档案总览</h1>
+    <p class="lead">按名字、在校状态和公开观猫点筛选，查看大家共同记录的校园猫咪档案。</p>
+
+    <section class="stats" aria-label="当前查询统计">
+        <div class="stat"><small>当前筛选结果</small><strong th:text="${totalElements}">0</strong><em>条档案</em></div>
+        <div class="stat"><small>本页在校</small><strong th:text="${onCampusCount}">0</strong><em>条</em></div>
+        <div class="stat"><small>本页需留意</small><strong th:text="${needAttentionCount}">0</strong><em>条 · 需观察或治疗中</em></div>
+        <div class="stat"><small>数据来源</small><strong class="big" style="font-size:23px">MySQL</strong><em>分页查询</em></div>
+    </section>
+
+    <form class="filter" method="get" th:action="@{/dashboard/cats}" role="search">
+        <div class="field" style="flex:1.4">
+            <label for="keyword">关键词 · 名字或毛色</label>
+            <input id="keyword" name="keyword" type="search" maxlength="50" th:value="${keyword}" placeholder="例如：橘子 / 橘白">
+        </div>
+        <div class="field">
+            <label for="lifeStatus">在校状态</label>
+            <select id="lifeStatus" name="lifeStatus">
+                <option value="">全部状态</option>
+                <option th:each="status : ${lifeStatuses}" th:value="${status.label()}" th:text="${status.label()}" th:selected="${lifeStatus == status.label()}">在校</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="spotId">公开观猫点</label>
+            <select id="spotId" name="spotId">
+                <option value="">全部观猫点</option>
+                <option th:each="spot : ${spots}" th:value="${spot.id()}" th:text="${spot.name()}" th:selected="${selectedSpotId != null and spot.id() == selectedSpotId}">图书馆南门花坛</option>
+            </select>
+        </div>
+        <input type="hidden" name="size" th:value="${size}">
+        <button class="btn btn-primary" type="submit">查询</button>
+        <a class="btn" th:href="@{/dashboard/cats}">重置</a>
+    </form>
+
+    <section class="table-card" aria-label="筛选结果">
+        <div class="table-head">
+            <h2>筛选结果 <span style="color:var(--brand);font-size:11px" th:text="'共 ' + ${totalElements} + ' 条'">共 0 条</span></h2>
+            <span th:text="'第 ' + ${page} + ' / ' + ${totalPages} + ' 页 · 每页 ' + ${size} + ' 条'">第 1 / 1 页</span>
+        </div>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>封面</th><th>名字</th><th>性别</th><th>毛色</th><th>健康</th><th>在校状态</th><th>公开观猫点</th><th>记录人</th><th>最近更新</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="cat : ${cats}">
+                <td class="id" th:text="'#' + ${cat.id()}">#101</td>
+                <td>
+                    <img th:if="${cat.coverPath() != null and !cat.coverPath().isEmpty()}" class="cover" th:src="${cat.coverPath()}" th:alt="${cat.name() + '的封面'}">
+                    <span th:unless="${cat.coverPath() != null and !cat.coverPath().isEmpty()}" class="cover-fallback">🐾</span>
+                </td>
+                <td><span class="catname" th:text="${cat.name()}">橘子</span></td>
+                <td th:text="${cat.gender()}">公</td>
+                <td th:text="${cat.coatColor()}">橘白</td>
+                <td><span class="tag" th:classappend="${cat.healthStatus() == '健康'} ? 'healthy' : (${cat.healthStatus() == '需观察' or cat.healthStatus() == '治疗中'} ? 'observe' : '')" th:text="${cat.healthStatus()}">健康</span></td>
+                <td><span class="tag" th:classappend="${cat.lifeStatus() == '在校'} ? 'on' : 'gone'" th:text="${cat.lifeStatus()}">在校</span></td>
+                <td class="spot" th:text="${cat.spotName() != null ? cat.spotName() : '—'}">图书馆南门花坛</td>
+                <td th:text="${cat.createdBy() != null ? cat.createdBy().nickname() : '—'}">齐同学</td>
+                <td class="muted" th:text="${displayTimes.get(cat.id())}">2026-12-23 09:18</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(cats)}">
+                <td class="empty" colspan="10"><strong>没有找到符合条件的猫咪档案</strong>可以尝试更换关键词、清除筛选条件，或等待同学们记录新的观察。</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="pager">
+            <span th:text="'显示第 ' + ${#lists.isEmpty(cats) ? 0 : (page - 1) * size + 1} + '–' + ${#lists.isEmpty(cats) ? 0 : (page - 1) * size + #lists.size(cats)} + ' 条，共 ' + ${totalElements} + ' 条'">显示第 1–0 条，共 0 条</span>
+            <nav class="pages" aria-label="分页">
+                <a th:if="${page > 1}" th:href="@{/dashboard/cats(page=${prevPage},size=${size},keyword=${keyword},lifeStatus=${lifeStatus},spotId=${selectedSpotId})}">上一页</a>
+                <span th:unless="${page > 1}" class="disabled">上一页</span>
+                <a th:each="number : ${pageNumbers}" th:href="@{/dashboard/cats(page=${number},size=${size},keyword=${keyword},lifeStatus=${lifeStatus},spotId=${selectedSpotId})}" th:text="${number}" th:classappend="${number == page} ? 'current' : ''">1</a>
+                <a th:if="${page < totalPages}" th:href="@{/dashboard/cats(page=${nextPage},size=${size},keyword=${keyword},lifeStatus=${lifeStatus},spotId=${selectedSpotId})}">下一页</a>
+                <span th:unless="${page < totalPages}" class="disabled">下一页</span>
+            </nav>
+        </div>
+    </section>
+
+    <div class="foot">
+        <span>🔒 只读看板：与 App 共用同一 MySQL，不提供 AJAX 写操作、上传或档案维护入口。</span>
+        <span>数据接口 <code>GET /dashboard/cats</code></span>
+    </div>
+</main>
+</body>
+</html>

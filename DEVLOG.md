@@ -377,6 +377,26 @@
 
 ---
 
+## E-019 | 2026-12-24 上午 | D3/D4/D6 后端真实业务实现 | 五实体/仓储、认证、档案/投喂/点位/上传/只读看板代码落地；实机只读冒烟与单元测试通过，授权写链路待库内数据
+
+**目标（对应 TODO ID）**：用户指示「按 todo 进入下一阶段」。按 TODO §2 推进后端真实业务与接口：D3-03～09、D4-01～09/12/13、D6-08/09 的实现、单元测试与当前数据边界内可执行的验证。保持既有约束：数据库由用户准备，本轮不建库/建表/导种子/写数据，不改表结构；前端仍默认 Mock，不冒充联调或真机验收。
+
+**实际修改**：
+- 持久层：完成 `User/Cat/CatPhoto/Spot/FeedingLog` 实体关联和 `CatEnums`（4 枚举中文 label）；完成 5 个 Repository（含派生查询、条件分页）。实机 `ddl-auto=validate` 发现 MySQL JDBC 对 `TINYINT(1)` 报告为 BIT，与初始 Integer 映射不兼容；仅将 `Cat.sterilized`、`Spot.publicVisible` 改为 Boolean，DTO 仍按契约返回 0/1，未改数据库表或数据。
+- 业务层与接口：完成 `Result/PageResult/ErrorCode/BusinessException/GlobalExceptionHandler`、PBKDF2 认证与退出、档案筛选分页/详情/创建/本人更新删除、归属校验、公开点位、Haversine 附近点、投喂新增与分页、图片上传白名单与魔数校验、高德 regeo 3 秒总超时与降级。Controller 对应 API-01～14 与 `/dashboard/cats`；`dashboard/cats.html` 为只读 Thymeleaf 列表/筛选/计数/分页/空态，无写入入口。
+
+**实际输出/证据**：
+- `mvn test`：20 项通过，0 failures/errors/skipped（原 6 项 + 新增 AuthService 2、CatService 6、FeedingLogService 4、FileStorageService 2）；覆盖 PBKDF2 正反例、归属 403/404、字段与路径校验、在校投喂限制及未来时间、上传重命名/魔数/大小/类型。新增 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker` 使用 subclass mock maker，规避本机 Mockito inline agent 自附加失败；未新增 Maven 依赖。
+- 打包后的 JAR 在临时 18080 启动，Hikari 连接真实 `miaoji` 库且 JPA validate 成功；只读核对五表当前均无数据，未执行 DDL/DML。`api_smoke_18080.mjs` 实测 16/16 通过：未登录接口（含正常 multipart 上传）为 HTTP200+code401；缺字段/畸形 JSON 为 code400、错误方法 405、空库登录不成功为统一 401；只读看板可无 token 访问，空态/转义/非法分页容错通过。
+- 真实 AMap 适配器探针（忽略目录，Key 从本机环境读取且不回显）：有效 Key 对校区附近坐标 regeo 返回非空地址，耗时 592ms；无效 Key 返回空并耗时 198ms，满足失败不阻塞的降级设计。超时/断网/总 3 秒上限未以故障注入单独实测；真实业务授权成功链路、写库、数据行渲染/分页因库空且本轮不写库，尚未做端到端验收。
+- 看板空态截图：`.local-secrets/previews/backend-dashboard-empty.png`（忽略）；未将临时测试进程或测试上传文件纳入提交。完整日志/临时探针仅在忽略区。
+
+**问题与排障**：首次 JAR 启动因 bit/integer schema 校验失败，按实际 JDBC 类型修正实体后启动成功且 20 项单测通过。未登录且没有 multipart 的探针请求先触发 415 内容协商；改用正常 multipart 文件请求后确认由认证拦截返回 code401，符合真实请求路径。
+
+**结论与下一步**：后端真实业务代码与可独立验证的证据已交付；空库下无法验证的授权 CRUD、真实投喂落库、公开点位/高德经 Controller 的完整返回以及有数据看板仍标 `[~]`。需用户准备与设计一致的测试数据/账号（或授权测试方案）后再做 Apifox/Postman 逐接口验收、更新任务书交付截图与联调；不把本轮单测/401探针写成完整端到端通过。
+
+---
+
 ## 2. 后续记录模板（D1–D7 每完成一段复制填写）
 
 ```
@@ -427,6 +447,7 @@
 | EV-012 | D3 Boot 配置实现、单元测试、真启动与 HTTP 探针 | DEVLOG E-016；`backend/src/main/java/.../config`、`service/AuthTokenStore`、`backend/src/test/...`；忽略区 `.local-secrets/previews/spring-boot-config-*.log` 与 `-http-smoke.txt` | 6 测试通过；真 MySQL 启动/静态映射/401 通过；业务 API/App 未实现 |
 | EV-013 | D5 前端原型骨架：六页三 Tab、组件、本地 mock 与运行测试 | `miaoji/` 页面/组件/API/mock/utils；DEVLOG E-017；忽略区 `.local-secrets/build/frontend_skeleton_*`、`h5_cdp_smoke_test.mjs` 与 `previews/h5-*-cdp.png` | SFC 静态校验通过；mock 20/20；真实 H5 构建成功；CDP 烟测 5/5；非真机/非真实 API/非高德 SDK 验收 |
 | EV-014 | D5 前端界面文案精简与回归 | DEVLOG E-018；`miaoji/` 页面与展示组件；忽略区 `.local-secrets/build/h5_cdp_extra_visual_check.mjs`、`previews/h5-{login,index,detail,map,mine,edit,feeding-sheet}-cdp.png` | 静态校验 0 失败；Mock 20/20；最终 H5 重编译；CDP 5/5 + 编辑/投喂 Sheet 补充检查无异常；仅 Mock 原型 |
+| EV-015 | D3/D4/D6 后端业务实现、单测与当前空库边界内冒烟 | DEVLOG E-019；`backend/src/main/java/**`、`backend/src/test/java/**`；忽略区 `.local-secrets/build/api_smoke_18080.mjs`、`.local-secrets/tmp/amap-live-probe.txt`、`.local-secrets/previews/backend-dashboard-empty.png` | 20 项单测通过；JAR 连真实库启动；16 项只读/401/异常/看板冒烟通过；AMap 有效/坏 Key 探针符合降级；写库与有数据验收待完成 |
 | — | 环境、连通、接口、截图等 | 待 D1/D3 起补 | 未开始 |
 
 ---
@@ -441,5 +462,6 @@
 | 2026-12-23 v1.3 | D3 进入配置实现：Boot 入口、Jackson 时间、上传只读映射、token 存储/Bearer 拦截已实现并实测；记录 6 项单测、真实启动与 HTTP 结果；业务接口仍未实现 | 用户 18:26 告知数据库已连接并要求实现 Spring Boot 配置 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / backend/README.md / backend/** / .gitignore |
 | 2026-12-23 v1.4 | 前端骨架从占位进入可运行原型：六页、三 Tab、easycom 组件、本地 mock 与交互；记录 SFC 校验、mock 运行时、H5 构建及 CDP 证据与降级边界 | 用户 21:34 指示先分模块实现前端原型骨架 | PLAN.md / TODO.md / DEVLOG.md / Agent.md / README.md / miaoji/** |
 | 2026-12-23 v1.5 | D5 原型界面去说明性赘文与重复信息，收紧信息层级和空态/提示，回归最终 H5 构建与浏览器交互；不改变接口、mock 数据或其他范围 | 用户 22:11 要求“优化前端页面，减少不必要的说明性文字，使界面更加清爽” | DEVLOG.md / TODO.md / miaoji/** |
+| 2026-12-24 v1.6 | D3/D4/D6 后端业务从占位落地到实现；记录 schema Boolean 修正、20 项单测、真实空库启动、16 项只读冒烟与 AMap 探针；明确写库/授权成功/有数据看板未验收 | 用户“按 todo 进入下一阶段”；数据库为空且既有边界禁止本轮写库/造种子 | DEVLOG.md / TODO.md / PLAN.md / Agent.md / README.md / backend/** |
 
 > 后续若有接口清单/ER 变更：先记录本表，再改文档，再改代码，再做证据重拍；D2 已确认接口若变更须重新请教师确认（任务书要求）。

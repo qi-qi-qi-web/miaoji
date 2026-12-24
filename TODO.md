@@ -47,27 +47,29 @@
 ## 2. 下一阶段：后端真实业务与接口（优先）
 
 ### 数据模型与持久层
-- [ ] **D3-03/04** 实现 `User`、`Cat`、`CatPhoto`、`Spot`、`FeedingLog` 五个 Entity、枚举与 `LocalDateTime/BigDecimal` 映射；建立 `@ManyToOne`/`@OneToMany` 双向关联，防 JSON 循环序列化。
-- [ ] **D3-05** 实现五个 Repository、至少 3 个派生查询及 `Pageable/@Query` 条件分页；补运行测试证明返回结果正确。
-- [ ] **D3-DATA-01** 核实用户已准备的 `miaoji` 库实际五表/种子/演示账号状态并记录只读证据；**不得自行建库、建表、导种子或改表数据**，如缺数据请用户处理后再验证。
+- [x] **D3-03/04** 实现 `User`、`Cat`、`CatPhoto`、`Spot`、`FeedingLog` 五个 Entity、枚举与 `LocalDateTime/BigDecimal` 映射；建立 `@ManyToOne`/`@OneToMany` 双向关联，防 JSON 循环序列化。（E-019；JPA validate 通过；布尔列按 JDBC BIT 映射为 Boolean，DTO 仍输出 0/1。）
+- [~] **D3-05** 实现五个 Repository、至少 3 个派生查询及 `Pageable/@Query` 条件分页；补运行测试证明返回结果正确。（E-019：实现、单测及空态查询通过；库空，尚不能证明有数据结果/排序分页。）
+- [x] **D3-DATA-01** 核实用户已准备的 `miaoji` 库实际五表/种子/演示账号状态并记录只读证据；**不得自行建库、建表、导种子或改表数据**，如缺数据请用户处理后再验证。（E-019：五表结构 validate 通过；目前为空，无账号/种子/业务数据。）
 
 ### 统一响应、异常与业务分层
-- [ ] **D3-09** 实现 `Result<T>`、`PageResult`、`ErrorCode`、`BusinessException`、`GlobalExceptionHandler`，覆盖参数校验/业务/未知异常，响应统一 `code/message/data`。
-- [ ] **D3-06** 实现 `CatService` 与所需 DTO/VO：列表组合筛选分页、详情含相册/公开点、创建、本人编辑/删除、归属与不存在校验。
-- [ ] **D3-07/08** 实现 `SpotService`、`CatController`、`SpotController`：API-03～API-08、API-10；Controller 只做绑定与委派。
-- [ ] **D4-01/02** 完成真实 `AuthService/AuthController`：PBKDF2 密码校验、安全随机 token、登录/退出与当前用户解析；移除占位状态。
-- [ ] **D4-03/04** 实现写操作归属 403/未登录 401/不存在 404 与 Jakarta `@Valid` 字段校验；任何人不能越权修改/删除他人档案。
-- [ ] **D4-05/06** 实现 `POST /api/files/images` Multipart 上传、白名单/大小/空文件校验、UUID 重命名、路径穿越防护与统一错误；返回 `/uploads/...` 相对路径。
-- [ ] **D4-07** 创建/编辑档案落库封面与相册相对路径并校验其合法性；详情/列表返回的图片可经静态映射实际访问。
-- [ ] **D4-08/09** 实现 `AmapService` 与 API-11：仅后端读取 `AMAP_WEB_KEY`，总超时≤3s、校验 `status/infocode`、日志脱敏；上游失败仍返回 nearby spots 且 `addressResolved=false`。
+- [x] **D3-09** 实现 `Result<T>`、`PageResult`、`ErrorCode`、`BusinessException`、`GlobalExceptionHandler`，覆盖参数校验/业务/未知异常，响应统一 `code/message/data`。（E-019；空库只读冒烟实际覆盖 400/401/405、畸形 JSON 与看板；授权写链路未做完整工具验收。）
+- [x] **D3-06** 实现 `CatService` 与所需 DTO/VO：列表组合筛选分页、详情含相册/公开点、创建、本人编辑/删除、归属与不存在校验。（E-019；单测覆盖创建规格化、非本人403、缺失404与非法路径；真实写库待数据门禁。）
+- [x] **D3-07/08** 实现 `SpotService`、`CatController`、`SpotController`：API-03～API-08、API-10；Controller 只做绑定与委派。（E-019；公开点过滤、距离排序与在校计数已编码/启动校验，真数据结果待验证。）
+- [~] **D4-01/02** 完成真实 `AuthService/AuthController`：PBKDF2 密码校验、安全随机 token、登录/退出与当前用户解析；移除占位状态。（E-019：代码/哈希单测与空库失败登录、未登录 401 实测；库空，正确口令换 token/带 token 请求尚未实测。）
+- [~] **D4-03/04** 实现写操作归属 403/未登录 401/不存在 404 与 Jakarta `@Valid` 字段校验；任何人不能越权修改/删除他人档案。（E-019：业务层归属403/404与字段校验有单测；用显式校验避免新增 Maven 依赖，未使用 `@Valid`；真实授权写接口未联调。）
+- [~] **D4-05/06** 实现 `POST /api/files/images` Multipart 上传、白名单/大小/空文件校验、UUID 重命名、路径穿越防护与统一错误；返回 `/uploads/...` 相对路径。（E-019：服务单测验证真实写临时目录、重命名/魔数/大小/类型；仅实测未登录 multipart 被401拦截，授权上传待有账号后验收。）
+- [~] **D4-07** 创建/编辑档案落库封面与相册相对路径并校验其合法性；详情/列表返回的图片可经静态映射实际访问。（E-019：路径白名单、封面去重、相册保序单测通过；写库与上传回显待有数据后联调。）
+- [~] **D4-08/09** 实现 `AmapService` 与 API-11：仅后端读取 `AMAP_WEB_KEY`，总超时≤3s、校验 `status/infocode`、日志脱敏；上游失败仍返回 nearby spots 且 `addressResolved=false`。（E-019：有效 Key 探针返回地址592ms、无效 Key 降级198ms；超时/断网故障注入与带鉴权 API-11 整链未实测。）
 - [ ] **D4-10/11** 实测正常 regeo、坏 Key/断网/超时降级、非法经纬度、只返回公开观猫点及 distanceMeters 排序，保存真实 JSON 证据。
-- [ ] **D4-12/13** 实现 FeedingLog DTO/Service/Controller：API-12/API-13/API-14、仅在校猫可新增投喂、`fedAt` 上限、本人记录过滤、长度校验与分页。
-- [ ] **D6-08/09** 实现只读 Thymeleaf 看板 `GET /dashboard/cats`：关键字/在校状态/公开观猫点筛选、计数、分页、空态；不提供任何写入入口。
+- [x] **D4-12/13** 实现 FeedingLog DTO/Service/Controller：API-12/API-13/API-14、仅在校猫可新增投喂、`fedAt` 上限、本人记录过滤、长度校验与分页。（E-019：服务/分页参数/非在校409/未来时间单测通过；真实写库与授权HTTP待数据。）
+- [~] **D6-08/09** 实现只读 Thymeleaf 看板 `GET /dashboard/cats`：关键字/在校状态/公开观猫点筛选、计数、分页、空态；不提供任何写入入口。（E-019：模板已实现，真实 HTTP 空态/转义/非法分页和截图通过；有数据行的筛选/计数/分页待验证。）
 
 ### 后端验证
-- [ ] **D3-11/12** 用课程指定真实工具（Apifox/Postman 待确认）逐项调用登录、档案 CRUD、筛选分页、观猫点、上传、投喂、附近排序；证据含方法/路径、HTTP 状态、响应 JSON。
+- [ ] **D3-11/12** 用课程指定真实工具（Apifox/Postman 待确认）逐项调用登录、档案 CRUD、筛选分页、观猫点、上传、投喂、附近排序；证据含方法/路径、HTTP 状态、响应 JSON。**当前阻塞：用户库为空且本轮禁止写库/造种子，需用户准备账号与测试数据，或确认独立测试数据方案。**
 - [ ] **D3-13** 逐项对照 `docs/接口清单.md` 与真实 Controller 映射/DTO/错误码；更新任何必要变更记录与文档。
 - [ ] **D4-14** 汇总统一异常、401/403/404/400、成功响应、真实上传与 regeo 成功/降级证据；测试后不留临时进程或测试凭据。
+
+> 2026-12-24 D3/D4/D6 实现记录见 DEVLOG E-019：代码与单测/空库边界内证据已落盘；`[~]` 表示代码已实现但真实授权、写库、有数据或故障注入的验收尚未完成，不等同最终完成。
 
 ---
 

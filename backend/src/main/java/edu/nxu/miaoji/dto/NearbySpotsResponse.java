@@ -1,3 +1,12 @@
 package edu.nxu.miaoji.dto;
 
-// TODO(D3): API-11 附近公开观猫点响应模型占位；尚未声明字段或距离排序逻辑。
+import java.math.BigDecimal;
+import java.util.List;
+
+/** 附近观猫点返回结构；逆地理失败时仅 currentAddress 为 null、addressResolved=false。 */
+public record NearbySpotsResponse(String currentAddress, boolean addressResolved, List<NearbySpot> spots) {
+
+    public record NearbySpot(Long id, String name, String address, BigDecimal longitude, BigDecimal latitude,
+            Integer radiusM, String description, Long catCount, Long distanceMeters) {
+    }
+}

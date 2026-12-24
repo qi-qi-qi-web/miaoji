@@ -1,3 +1,12 @@
 package edu.nxu.miaoji.repository;
 
-// TODO(D3): user 表数据访问占位；尚未实现任何查询。
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.nxu.miaoji.entity.User;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByUsername(String username);
+}

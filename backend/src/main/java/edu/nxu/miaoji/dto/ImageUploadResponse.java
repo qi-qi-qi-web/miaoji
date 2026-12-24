@@ -1,3 +1,5 @@
 package edu.nxu.miaoji.dto;
 
-// TODO(D3): API-09 上传成功响应模型占位；尚未声明字段或存储逻辑。
+/** 上传成功后返回的站内相对路径。 */
+public record ImageUploadResponse(String path) {
+}

@@ -1,3 +1,126 @@
 package edu.nxu.miaoji.service;
 
-// TODO(D3): 认证业务服务占位；尚未实现口令校验、会话签发或其他逻辑。
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.security.spec.InvalidKeySpecException;
+import java.util.Base64;
+import java.util.Optional;
+
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import edu.nxu.miaoji.common.BusinessException;
+import edu.nxu.miaoji.common.ErrorCode;
+import edu.nxu.miaoji.dto.LoginRequest;
+import edu.nxu.miaoji.dto.LoginResponse;
+import edu.nxu.miaoji.entity.User;
+import edu.nxu.miaoji.repository.UserRepository;
+
+/**
+ * 认证业务：PBKDF2-HMAC-SHA256 口令校验和内存会话签发。
+ */
+@Service
+public class AuthService {
+
+    public static final String ALGORITHM = "pbkdf2_sha256";
+    public static final int ITERATIONS = 120_000;
+    public static final int SALT_BYTES = 16;
+    public static final int HASH_BITS = 256;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final UserRepository userRepository;
+    private final AuthTokenStore tokenStore;
+
+    public AuthService(UserRepository userRepository, AuthTokenStore tokenStore) {
+        this.userRepository = userRepository;
+        this.tokenStore = tokenStore;
+    }
+
+    /**
+     * 生成数据库使用的编码串；调用方不得把明文口令或结果写入日志。
+     */
+    public static String hashPassword(String rawPassword) {
+        byte[] salt = new byte[SALT_BYTES];
+        RANDOM.nextBytes(salt);
+        byte[] hash = derive(rawPassword, salt, ITERATIONS, HASH_BITS);
+        return ALGORITHM + "$" + ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt)
+                + "$" + Base64.getEncoder().encodeToString(hash);
+    }
+
+    public static boolean verifyPassword(String rawPassword, String encoded) {
+        if (rawPassword == null || encoded == null) {
+            return false;
+        }
+        String[] parts = encoded.split("\\$");
+        if (parts.length != 4 || !ALGORITHM.equals(parts[0])) {
+            return false;
+        }
+        try {
+            int iterations = Integer.parseInt(parts[1]);
+            if (iterations < 1 || iterations > 2_000_000) {
+                return false;
+            }
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expected = Base64.getDecoder().decode(parts[3]);
+            if (salt.length < 8 || expected.length != 32) {
+                return false;
+            }
+            byte[] actual = derive(rawPassword, salt, iterations, expected.length * 8);
+            return MessageDigest.isEqual(expected, actual);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    private static byte[] derive(String password, byte[] salt, int iterations, int bits) {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, bits);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException ex) {
+            throw new IllegalStateException("当前 JDK 不支持 PBKDF2-HMAC-SHA256", ex);
+        } finally {
+            spec.clearPassword();
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        if (request == null || isBlank(request.username()) || request.password() == null
+                || request.password().isEmpty()) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "请输入用户名和密码");
+        }
+        String username = request.username().trim();
+        if (username.length() > 50 || request.password().length() > 200) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "用户名或密码格式不正确");
+        }
+        Optional<User> found = userRepository.findByUsername(username);
+        if (found.isEmpty()) {
+            // 不存在账号也执行等成本派生，避免通过响应时间放大账号枚举差异。
+            derive(request.password(), new byte[SALT_BYTES], ITERATIONS, HASH_BITS);
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户名或密码错误");
+        }
+        User user = found.get();
+        if (!verifyPassword(request.password(), user.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户名或密码错误");
+        }
+        String token = tokenStore.issue(user.getId());
+        return new LoginResponse(token, new LoginResponse.UserInfo(user.getId(), user.getUsername(),
+                user.getNickname(), user.getAvatarPath()));
+    }
+
+    /** 退出只撤销当前 Bearer token，其他会话不受影响。 */
+    public void logout(String token) {
+        if (token != null) {
+            tokenStore.revoke(token);
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+}

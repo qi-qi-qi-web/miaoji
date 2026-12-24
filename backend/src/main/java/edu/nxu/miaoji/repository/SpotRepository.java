@@ -1,3 +1,15 @@
 package edu.nxu.miaoji.repository;
 
-// TODO(D3): spot 表数据访问占位；尚未实现任何查询。
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.nxu.miaoji.entity.Spot;
+
+public interface SpotRepository extends JpaRepository<Spot, Long> {
+
+    List<Spot> findAllByPublicVisibleOrderByIdAsc(Boolean publicVisible);
+
+    Optional<Spot> findByIdAndPublicVisible(Long id, Boolean publicVisible);
+}

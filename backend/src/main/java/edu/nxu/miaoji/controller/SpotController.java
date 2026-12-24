@@ -1,3 +1,28 @@
 package edu.nxu.miaoji.controller;
 
-// TODO(D3): F05/F07 公开观猫点控制器占位；后续适配只读点位列表，不公开实时坐标。
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import edu.nxu.miaoji.common.Result;
+import edu.nxu.miaoji.dto.SpotView;
+import edu.nxu.miaoji.service.SpotService;
+
+/** API-10：公开粗略观猫点只读列表。 */
+@RestController
+@RequestMapping("/api/spots")
+public class SpotController {
+
+    private final SpotService spotService;
+
+    public SpotController(SpotService spotService) {
+        this.spotService = spotService;
+    }
+
+    @GetMapping
+    public Result<List<SpotView>> list() {
+        return Result.ok(spotService.listPublic());
+    }
+}

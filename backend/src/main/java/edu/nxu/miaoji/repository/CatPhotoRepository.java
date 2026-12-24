@@ -1,3 +1,12 @@
 package edu.nxu.miaoji.repository;
 
-// TODO(D3): cat_photo 表数据访问占位；尚未实现任何查询。
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.nxu.miaoji.entity.CatPhoto;
+
+public interface CatPhotoRepository extends JpaRepository<CatPhoto, Long> {
+
+    List<CatPhoto> findByCatIdOrderBySortOrderAscIdAsc(Long catId);
+}

@@ -1,3 +1,5 @@
 package edu.nxu.miaoji.dto;
 
-// TODO(D3): 用户公开摘要 DTO 占位；不得包含 password_hash；尚未声明字段。
+/** 嵌套在档案、投喂记录中的最小用户信息，不包含口令或会话凭据。 */
+public record UserBrief(Long id, String nickname) {
+}
