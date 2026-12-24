@@ -529,3 +529,10 @@
 - **修复**：`miaoji/pages/cat/detail.vue` 的返回，`miaoji/pages/cat/edit.vue` 的返回及编辑保存成功后的返回，共 3 处统一显式传入 `{ delta: 1 }`；其余导航调用原本均带对象参数，无需修改。这是 HBuilderX 5.24 / Vue 3 标准基座运行时的参数健壮性问题，不涉及后端接口或数据。
 - **真机回归**：热重编译后 `app-service.js` 已包含 3 处新参数；真机图鉴→详情→编辑→返回均正常，期间 TypeError 为 0。修正真机烟测脚本为点击真实 `.nav-back` 控件（不再由脚本调用裸 `uni.navigateBack()` 掩盖产品回调），最终 `ANDROID_SMOKE_SUMMARY {"passed":5,"exceptions":0,"consoleErrors":0}`，同时扫描原生 logcat 的 `TypeError|Failed to execute the callback|reportJSException` 计数为 0。证据在忽略区 `.local-secrets/android-real-smoke-after-backfix.log`、`.local-secrets/previews/android-back-fixed.png`、`.local-secrets/previews/android-back-with-delta.png`、`.local-secrets/logcat-2241.txt`。
 - **未扩大范围**：仅修复真机返回参数并重跑已确认的真实接口读取链路；原生 `<map>`、定位、相册上传、APK 云打包等仍按原 TODO 待办。
+
+## E-024 · 2026-12-24 夜 · IDEA 重启后 App 显示“加载失败”的排障：ADB reverse 丢失，不是数据库配置错误
+
+- **现象与核实**：用户告知数据库已改名为 `train_12024242337` 并提供口令（秘密不记录），询问为何每次在 IDEA 重启后端后 App 显示加载失败。核对本地忽略的 `backend/src/main/resources/application.properties` 与 `target/classes/application.properties`，两者均已指向该库；未复述或提交凭据。对 22:56 启动的真实后端使用种子演示账号重新 POST `/api/auth/login` 成功，随后带新 token 读取 `/api/cats?page=1&size=4`、`/api/spots`、`/api/feeding-logs/mine?page=1&size=2` 均为业务 `code=0`，证明 DB 连接与数据可用。
+- **真机证据**：ADB 截屏 `android-after-backend-restart.png` 的“我的”页显示“加载失败 / 网络连接失败，请检查后端服务是否可用”。`adb reverse --list` 只有 HBuilderX 自建 `tcp:8000/tcp:8001`，没有8080。该文案来自 `miaoji/utils/request.js` 的 `uni.request.fail`，表示请求未到后端（若是 DB 口令错误，后端启动会失败/接口会返回业务错误，不会是客户端网络失败）。根因是手机连接 `127.0.0.1:8080` 依赖临时 ADB reverse，重启/重连调试会话后映射会丢失。
+- **恢复与回归**：执行 `adb reverse tcp:8080 tcp:8080` 后 `reverse --list` 含8080；用 `monkey -p io.dcloud.HBuilder -c android.intent.category.LAUNCHER 1` 恢复 App 触发 onShow 请求，真机 `android-after-reverse-retry.png` 自动回到登录页（说明网络恢复后旧 token 被401拒绝，`request.js` 的 `handleUnauthorized` 清会话并回登录；非数据库账号错误）。无需修改或重启用户 IDEA 后端，本轮无业务源码变更。
+- **操作说明**：README 增补真机联调排障：每次重启/重连后先确认后端本机 HTTP 可达，再重新 `adb reverse tcp:8080 tcp:8080`、确认映射、点重试并用最新账号密码重新登录；后端进程内存 token 重启自然失效。替代方案是改 Wi-Fi/局域网仓库外配置并重建；不提交口令。

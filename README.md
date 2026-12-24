@@ -41,3 +41,15 @@
 - HTTPS：`https://github.com/qi-qi-qi-web/miaoji.git`
 - SSH：`git@github.com:qi-qi-qi-web/miaoji.git`
 - 默认分支：`main`
+
+## 真机联调：重启后端后出现“网络连接失败，请检查后端服务是否可用”
+
+这不是数据库名称或口令变更导致的报错。当前 Android 调试配置使用 `VITE_BASE_URL=http://127.0.0.1:8080`，手机上的 `127.0.0.1` 指向手机自己，必须由 **ADB reverse** 临时转发到电脑的 8080。该映射不是永久配置，HBuilderX 调试连接或设备重连后可能只剩它自己的 8000/8001，导致 App 的请求在到达后端前就进入 `uni.request.fail`，页面因此显示上述通用错误。IDEA 重启后端本身不会修改数据库配置。
+
+重启或重连后依次处理：
+
+1. 确认电脑端后端已启动：本机 `curl.exe -i http://127.0.0.1:8080/api/spots` 应收到 JSON（未带 token 时业务码为 401 属正常，说明 HTTP 服务可达）。
+2. 用 HBuilderX 自带的 ADB 重新映射端口：`adb -s <设备序列号> reverse tcp:8080 tcp:8080`；再执行 `adb reverse --list` 确认有 `tcp:8080`。Redmi 23117RK66C 的序列号为 `5d668f13`，此命令也可直接运行于 `D:\HBuilderX\plugins\launcher-tools\tools\adbs\adb.exe`。
+3. 回到 App 点“重试”或重新进入页面。若设备原本持有重启前的登录 token，后端会返回失效；前端应清除旧会话并回到登录页，重新登录即可。后端 `AuthTokenStore` 是进程内存储，重启后所有旧 token 失效是预期的安全行为，不等同于数据库登录失败。
+
+若不再使用 USB 调试，可把 `.env.local` 的 `VITE_BASE_URL` 改为电脑的局域网地址、重新构建并放通对应防火墙端口；不要把真实口令、token 或本机 `.env.local` 提交到仓库。
