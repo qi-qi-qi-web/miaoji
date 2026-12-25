@@ -284,7 +284,7 @@
 					this.userLocated = true
 					this.mapLongitude = this.userLongitude
 					this.mapLatitude = this.userLatitude
-					return getNearby({ longitude: location.longitude, latitude: location.latitude, limit: 20 })
+					return getNearby({ longitude: location.longitude, latitude: location.latitude, limit: 10 })
 				}).then((result) => {
 					const map = {}
 					;(result.spots || []).forEach((spot) => { map[spot.id] = spot.distanceMeters })
@@ -379,8 +379,8 @@
 	.locate-sort-btn { flex-shrink: 0; padding: 13rpx 19rpx; border-radius: 18rpx; background: #fffdf9; border: 2rpx solid #e8dccc; color: #776657; font-size: 21rpx; font-weight: 700; }
 	.locate-sort-btn.busy { opacity: 0.58; }
 	.nearby-scroll { width: 100%; white-space: nowrap; margin-top: 15rpx; }
-	.nearby-chips { display: inline-flex; gap: 11rpx; padding-right: 10rpx; }
-	.nearby-chip { display: flex; align-items: center; gap: 7rpx; padding: 11rpx 17rpx; border-radius: 999rpx; background: #f8f3ed; color: #73665a; font-size: 21rpx; border: 2rpx solid transparent; }
+	.nearby-chips { display: inline-flex; width: max-content; gap: 11rpx; padding-right: 10rpx; }
+	.nearby-chip { flex-shrink: 0; white-space: nowrap; display: flex; align-items: center; gap: 7rpx; padding: 11rpx 17rpx; border-radius: 999rpx; background: #f8f3ed; color: #73665a; font-size: 21rpx; border: 2rpx solid transparent; }
 	.nearby-chip.active { background: #fff1e5; color: #a95f3f; border-color: #f2c9ad; font-weight: 700; }
 	.chip-rank { color: #c18a62; font-weight: 800; }
 	.chip-distance { padding-left: 7rpx; color: #398a7e; font-weight: 700; }

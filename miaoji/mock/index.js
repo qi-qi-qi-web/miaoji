@@ -354,7 +354,7 @@ export function mockNearby(params) {
 	const points = SPOTS.map((spot) => Object.assign(spotView(spot, state), {
 		distanceMeters: distanceMeters({ longitude: longitude, latitude: latitude }, spot)
 	})).sort((a, b) => a.distanceMeters - b.distanceMeters)
-	const limit = Math.max(1, Math.min(20, Number(p.limit) || points.length))
+	const limit = Math.max(1, Math.min(10, Number(p.limit) || points.length))
 	const nearest = points[0]
 	return delay({ currentAddress: nearest.name + '附近', addressResolved: true, spots: points.slice(0, limit) })
 }
