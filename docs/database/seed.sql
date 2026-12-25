@@ -10,10 +10,10 @@ INSERT IGNORE INTO `user` (id, username, password_hash, nickname, avatar_path) V
 INSERT IGNORE INTO `user` (id, username, password_hash, nickname, avatar_path) VALUES (3, 'chenyu', 'pbkdf2_sha256$120000$MDTixfq+l3mXtiBE33LEOQ==$OaUd6ma8o/zOBh+ErJepyy4iB3COCQU+fMpSf0RqwDw=', '陈同学', NULL);
 
 -- 公开观猫点：仅由 SQL 预置，应用不提供新增、修改、删除接口
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (1, '图书馆南门花坛', '校园中区 · 图书馆南侧', '113.617310', '22.721420', 80, 1, '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (2, '教学楼东门长廊', '校园东区 · 教学楼东门', '113.621800', '22.722950', 70, 1, '午后有檐下阴凉，请保持安静，不打扰休息。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (3, '食堂后门小花坛', '校园西区 · 食堂后门', '113.616420', '22.719650', 60, 1, '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (4, '学生活动中心北侧', '校园中区 · 活动中心北侧台阶', '113.618800', '22.720680', 90, 1, '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (1, '图书馆南门花坛', '校园中区 · 逸夫图书馆南侧', '106.138254', '38.499678', 80, 1, '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (2, '教学楼东门长廊', '校园东区 · 教学楼东门', '106.139050', '38.497175', 70, 1, '午后有檐下阴凉，请保持安静，不打扰休息。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (3, '食堂后门小花坛', '校园西区 · 兰竹苑餐厅后门', '106.140162', '38.494972', 60, 1, '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (4, '学生活动中心北侧', '校园中区 · 文化广场北侧', '106.139883', '38.496666', 90, 1, '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。');
 
 -- 六只示例猫：created_by 是首建者；updated_by/编辑留痕在 cat_edit_history，不覆盖首建者
 INSERT IGNORE INTO `cat` (id, name, gender, coat_color, personality, friendliness, health_status, sterilized, life_status, relationship_note, story, cover_path, spot_id, created_by, created_at, updated_at) VALUES (101, '橘子', '公', '橘白', '贪吃、慢热、爱贴贴', '亲人', '需观察', 1, '在校', '常驻图书馆南门，和奶盖是好饭搭子', '第一次见是在图书馆南门的银杏树下，它很自然地在台阶上坐下，像在等一份午饭。现在听到开罐头的动静就会小跑过来。最近吃饭有一点慢，已提醒同伴多观察它的口腔情况。', '/uploads/cats/seed_orange.png', 1, 1, '2026-12-19 10:20:00', '2026-12-23 09:18:00');

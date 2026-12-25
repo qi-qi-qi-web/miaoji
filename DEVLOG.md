@@ -543,3 +543,11 @@
 - **实现**：新增 `scripts/watch-android-reverse.ps1`（Windows PowerShell 5.1 兼容）与双击入口 `scripts/start-android-reverse-watcher.cmd`。脚本仅在“存在 ready 的 ADB 设备且本机 tcp:8080 可连接”时检查 `adb -s <serial> reverse --list`，缺少映射才执行并复核 `adb reverse tcp:8080 tcp:8080`；用本地互斥量防止重复启动，默认每 2 秒轮询，状态变化写入 `%TEMP%\miaoji-adb-reverse-watch.log`，不改后端业务源码和凭据。
 - **验证**：实际启动后日志记录 `5d668f13 backend up; reverse mapped=True`；人为执行 `adb -s 5d668f13 reverse --remove tcp:8080` 使列表只剩8000/8001，等待下一轮轮询后日志记录 `backend ready; restoring adb reverse tcp:8080`、`mapping restored: tcp:8080 -> tcp:8080`，`reverse --list` 再次包含8080。电脑端同时实测 `GET http://127.0.0.1:8080/dashboard/cats` 返回 HTTP 200、`text/html;charset=UTF-8`；`GET /api/spots` 未带令牌 HTTP 200（业务401）。未停止或重启用户正在使用的 IDEA 后端。
 - **看板地址**：本机 `http://localhost:8080/dashboard/cats`；手机浏览器走局域网 `http://<电脑局域网IP>:8080/dashboard/cats`。`/dashboard` 根路径没有映射，可选查询参数 `keyword`、`lifeStatus`、`spotId`、`page`、`size`。
+
+## E-026 · 2026-12-25 晨 · Android 原生高德地图与定位入口
+
+- **范围**：用户明确只做原生高德 `<map>`/定位 SDK，其他未完成项暂不做。H5/Mock 继续使用 CSS 示意底图，不破坏离线演示。
+- **实现**：`miaoji/manifest.json` 增加 Maps、Geolocation 模块及定位权限/AMap 配置；仓库保留 `__REPLACE_WITH_LOCAL_AMAP_ANDROID_KEY__`，构建前由被忽略的 `.local-secrets/amap.env` 注入真实 Android Key。`miaoji/pages/map/map.vue` 的 `#ifdef APP-PLUS` 分支改为原生 `<map>`，绑定数据库公开 spot 的 GCJ-02 markers、选中范围圆与定位按钮；marker 图标为 `miaoji/static/markers/*.png`，不引入远程图标。
+- **真机证据**：Redmi 23117RK66C / HBuilderX 5.24 标准调试基座成功编译运行；logcat 显示 AMap `libAMapSDK_MAP_v10_0_700.so` 已加载，物理截屏可见高德底图水印、校园道路与 4 个点位，证明不是 H5 的 CSS 示意底图。反复出现的 `HighText/System.err` 仅是高德 SDK 在 Android 16 上读取无障碍高对比度设置的可选调用异常，未阻止地图绘制。
+- **数据修复**：核验发现旧预置点位（约 113.617,22.721）落在广州南沙龙穴岛水域，地图虽正常但只见海面；四个点与 `CAMPUS_CENTER`、`CAMPUS_RANGE`、Mock、种子 SQL、接口清单示例同步改为宁夏大学怀远校区真实 GCJ-02 地标（逸夫图书馆、德厚楼教学楼、兰竹苑餐厅、文化广场附近），并通过授权连接更新了本机数据库 `spot` 的 4 行；未改表结构。
+- **覆盖物**：原生地图 Surface 会盖住普通 WebView 按钮，定位入口改用 `cover-view` 后真机截图右上角浮钮可见；通过 ADB appops 授予了标准基座定位权限。受 MIUI shell 输入限制，未自动点到该原生浮钮，因此真实 `uni.getLocation` 成功、拒绝、超时、附近排序及 marker tap 跳转仍应人工点击验收，不宣称全部定位链路已通过。未导出新 APK/录屏。

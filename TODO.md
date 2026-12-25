@@ -1,9 +1,10 @@
 # TODO.md — 《喵籍》当前执行清单
 
-- 版本：v1.10（2026-12-24 夜 Android 真机可达性与真实后端首轮基线；v1.9 及以下为历史记录）
+- 版本：v1.11（2026-12-25 晨 Android 原生高德地图接入；v1.10 及以下为历史记录）
 - 配套：[PLAN.md](./PLAN.md) · [DEVLOG.md](./DEVLOG.md) · [Agent.md](./Agent.md) · [README.md](./README.md)
 - 状态：`[x]` 已完成并有证据　`[~]` 部分完成/仅 Mock 原型　`[ ]` 未完成　`[!]` 待外部确认或阻塞
 - **v1.10 当前结论**：用户要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已通过 HBuilderX 标准调试基座在 Redmi 23117RK66C（Android 16）真机运行 miaoji，忽略配置 `.env.local` 构建后实际使用 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`；经 `adb reverse tcp:8080` 访问本机用户运行的真实 Spring Boot。Android WebView 实测 5/5：登录页渲染、登录获真实服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位地图 Tab、真实个人统计均可达，0 未捕获异常/0 console error；详见 DEVLOG E-022。此为**标准基座 + 真实 API**首轮基线，不是可安装 APK，也未实现或验证原生高德底图/定位/上传/云打包。原生地图 SDK、定位与权限、上传投喂、401、APK/录屏仍待办。
+- **v1.11 当前增量**：按用户“只做原生高德 `<map>`/定位 SDK，其他未完成项先不做”，App 分支已接入 uni-app 原生 `<map>`、AMap Android SDK、真实 markers/选中圈/定位按钮，并修正预置点位原为海域坐标的问题；真机已见宁夏大学校园底图、4 个公开点位及实际定位权限已授予。APK 打包、真实定位成功/拒绝/超时两分支、marker 点击、上传、401、录屏仍未验收；详见 DEVLOG E-026。
 
 ## 0. v1.10 Android 真机可达性（2026-12-24 夜）
 

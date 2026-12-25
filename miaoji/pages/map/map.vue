@@ -23,6 +23,13 @@
 			</view>
 
 			<block v-else>
+				<!-- #ifdef APP-PLUS -->
+				<view class="map-wrap native-map-wrap">
+					<map id="miaoji-amap" class="native-map" :longitude="mapLongitude" :latitude="mapLatitude" :scale="mapScale" :markers="mapMarkers" :circles="mapCircles" @markertap="onMarkerTap"></map>
+					<cover-view class="map-locate native-locate" :class="{ spinning: locating }" @click="refreshNearby">◎</cover-view>
+				</view>
+				<!-- #endif -->
+				<!-- #ifndef APP-PLUS -->
 				<view class="map-wrap">
 					<view class="map-bg"></view>
 					<view class="park park-one"></view>
@@ -41,6 +48,7 @@
 					<view class="map-locate" :class="{ spinning: locating }" @click="refreshNearby"><text>◎</text></view>
 					<text class="map-logo">示意底图</text>
 				</view>
+				<!-- #endif -->
 
 				<view class="place-sheet card">
 					<view class="grabber"></view>
@@ -109,6 +117,7 @@
 	import { listCats } from '../../api/cats.js'
 	import { getToken } from '../../utils/request.js'
 	import { catVisual, formatDistance } from '../../utils/format.js'
+	import { CAMPUS_CENTER } from '../../utils/config.js'
 
 	export default {
 		data: function() {
@@ -125,6 +134,12 @@
 				locating: false,
 				locationReady: false,
 				locationSimulated: false,
+				userLocated: false,
+				userLongitude: 0,
+				userLatitude: 0,
+				mapLongitude: Number(CAMPUS_CENTER.longitude),
+				mapLatitude: Number(CAMPUS_CENTER.latitude),
+				mapScale: 16,
 				currentAddress: '',
 				locationMessage: '',
 				nearbySpots: [],
@@ -141,7 +156,59 @@
 				return value === undefined ? '' : formatDistance(value)
 			},
 			showMyDot: function() {
-				return this.locationReady
+				return this.userLocated
+			},
+			mapMarkers: function() {
+				const markers = this.spots.map((spot, index) => {
+					const selected = spot.id === this.selectedSpotId
+					const tone = this.markerTone(spot, index)
+					const icon = tone === 'pin-selected' ? 'pin-selected.png' : (tone === 'pin-teal' ? 'pin-teal.png' : 'pin-orange.png')
+					const count = Number.isFinite(Number(spot.catCount)) ? Number(spot.catCount) : 0
+					return {
+						id: Number(spot.id),
+						latitude: Number(spot.latitude),
+						longitude: Number(spot.longitude),
+						iconPath: '/static/markers/' + icon,
+						width: 34,
+						height: 42,
+						anchor: { x: 0.5, y: 1 },
+						callout: {
+							content: String(count),
+							display: 'ALWAYS',
+							color: '#FFFFFF',
+							fontSize: 12,
+							fontWeight: 'bold',
+							bgColor: selected ? '#2F2B28' : (tone === 'pin-teal' ? '#24897C' : '#EE6C4E'),
+							borderRadius: 12,
+							padding: 4,
+							textAlign: 'center'
+						}
+					}
+				})
+				if (this.userLocated) {
+					markers.push({
+						id: 999999,
+						latitude: this.userLatitude,
+						longitude: this.userLongitude,
+						iconPath: '/static/markers/user-dot.png',
+						width: 22,
+						height: 22,
+						anchor: { x: 0.5, y: 0.5 },
+						zIndex: 20
+					})
+				}
+				return markers
+			},
+			mapCircles: function() {
+				if (!this.selectedSpot) return []
+				return [{
+					latitude: Number(this.selectedSpot.latitude),
+					longitude: Number(this.selectedSpot.longitude),
+					radius: Number(this.selectedSpot.radiusM) || 60,
+					color: '#882F897C',
+					fillColor: '#222F897C',
+					strokeWidth: 2
+				}]
 			}
 		},
 		onLoad: function(options) {
@@ -169,6 +236,7 @@
 					this.selectedSpotId = desired || 0
 					this.state = 'ready'
 					this.initializedOnce = true
+					this.focusSpot(this.selectedSpot)
 					if (this.selectedSpotId) this.loadSpotCats(this.selectedSpotId)
 					else { this.spotCats = []; this.catsError = '' }
 				}).catch((err) => {
@@ -193,7 +261,17 @@
 				const id = Number(spotId)
 				if (!this.spots.some((spot) => spot.id === id)) return
 				this.selectedSpotId = id
+				this.focusSpot(this.selectedSpot)
 				this.loadSpotCats(id)
+			},
+			focusSpot: function(spot) {
+				if (!spot || !Number.isFinite(Number(spot.longitude)) || !Number.isFinite(Number(spot.latitude))) return
+				this.mapLongitude = Number(spot.longitude)
+				this.mapLatitude = Number(spot.latitude)
+			},
+			onMarkerTap: function(event) {
+				const detail = (event && event.detail) || {}
+				this.selectSpot(detail.markerId)
 			},
 			refreshNearby: function() {
 				if (this.locating || this.state !== 'ready') return
@@ -201,6 +279,11 @@
 				this.locationMessage = ''
 				locateUser().then((location) => {
 					this.locationSimulated = !!location.simulated
+					this.userLongitude = Number(location.longitude)
+					this.userLatitude = Number(location.latitude)
+					this.userLocated = true
+					this.mapLongitude = this.userLongitude
+					this.mapLatitude = this.userLatitude
 					return getNearby({ longitude: location.longitude, latitude: location.latitude, limit: 20 })
 				}).then((result) => {
 					const map = {}
@@ -252,6 +335,11 @@
 	.caption-title { display: block; color: #286e67; font-size: 24rpx; font-weight: 800; line-height: 1.55; }
 	.map-state { min-height: 500rpx; border-radius: 34rpx; overflow: hidden; }
 	.map-wrap { position: relative; height: 820rpx; border-radius: 40rpx; overflow: hidden; border: 2rpx solid #e5d8c7; background-color: #e8eedc; box-shadow: 0 16rpx 35rpx rgba(94, 74, 44, 0.11); }
+	/* #ifdef APP-PLUS */
+	.native-map-wrap { background-color: #e8eedc; }
+	.native-map { width: 100%; height: 100%; border-radius: 38rpx; }
+	.native-locate { z-index: 20; }
+	/* #endif */
 	.map-bg { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: linear-gradient(116deg, transparent 32%, #fffdf8 32.5%, #fffdf8 36%, transparent 36.5%), linear-gradient(28deg, transparent 46%, #fffdf8 46.5%, #fffdf8 50%, transparent 50.5%), linear-gradient(84deg, transparent 72%, #fffdf8 72.5%, #fffdf8 76%, transparent 76.5%), linear-gradient(154deg, transparent 12%, #faf7ed 12.5%, #faf7ed 16%, transparent 16.5%); background-color: #e8eedc; }
 	.park { position: absolute; background: #d5e7c2; }
 	.park-one { width: 276rpx; height: 204rpx; left: -45rpx; top: 340rpx; border-radius: 39% 61% 56% 44% / 42% 46% 54% 58%; transform: rotate(19deg); }

@@ -9,23 +9,23 @@ export const BASE_URL = env.VITE_BASE_URL || 'http://10.0.2.2:8080'
 
 // GCJ-02 坐标，仅作为地图未定位时的默认视野与定位失败回退中心。
 export const CAMPUS_CENTER = Object.freeze({
-	longitude: 113.61762,
-	latitude: 22.72170,
+	longitude: 106.13920,
+	latitude: 38.49750,
 	name: '校园中心'
 })
 
 // 校园合理范围；真实定位超出此范围视为异常，不发送逆地理请求。
 export const CAMPUS_RANGE = Object.freeze({
-	minLongitude: 113.6070,
-	maxLongitude: 113.6280,
-	minLatitude: 22.7140,
-	maxLatitude: 22.7310
+	minLongitude: 106.1350,
+	maxLongitude: 106.1430,
+	minLatitude: 38.4930,
+	maxLatitude: 38.5010
 })
 
 // 仅用于原型演示“定位成功后附近排序”，不参与真实 API 请求。
 export const MOCK_LOCATION = Object.freeze({
-	longitude: 113.61880,
-	latitude: 22.72068,
+	longitude: 106.139883,
+	latitude: 38.496666,
 	name: '学生活动中心附近'
 })
 

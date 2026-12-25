@@ -17,7 +17,10 @@
             "delay" : 0
         },
         /* 模块配置 */
-        "modules" : {},
+        "modules" : {
+            "Maps" : {},
+            "Geolocation" : {}
+        },
         /* 应用发布信息 */
         "distribute" : {
             /* android打包配置 */
@@ -37,13 +40,33 @@
                     "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
                     "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
                     "<uses-feature android:name=\"android.hardware.camera\"/>",
-                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>"
                 ]
             },
             /* ios打包配置 */
             "ios" : {},
             /* SDK配置 */
-            "sdkConfigs" : {}
+            "sdkConfigs" : {
+                "maps" : {
+                    "amap" : {
+                        "name" : "miaoji",
+                        "appkey_android" : "__REPLACE_WITH_LOCAL_AMAP_ANDROID_KEY__",
+                        "appkey_ios" : ""
+                    }
+                },
+                "geolocation" : {
+                    "amap" : {
+                        "name" : "miaoji",
+                        "appkey_android" : "__REPLACE_WITH_LOCAL_AMAP_ANDROID_KEY__",
+                        "appkey_ios" : ""
+                    },
+                    "system" : {
+                        "__platform__" : [ "android" ]
+                    }
+                }
+            }
         }
     },
     /* 快应用特有相关 */

@@ -14,10 +14,10 @@ const USERS = [
 ]
 
 const SPOTS = [
-	{ id: 1, name: '图书馆南门花坛', address: '校园中区 · 图书馆南侧', longitude: 113.617310, latitude: 22.721420, radiusM: 80, description: '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。' },
-	{ id: 2, name: '教学楼东门长廊', address: '校园东区 · 教学楼东门', longitude: 113.621800, latitude: 22.722950, radiusM: 70, description: '午后有檐下阴凉，请保持安静，不打扰休息。' },
-	{ id: 3, name: '食堂后门小花坛', address: '校园西区 · 食堂后门', longitude: 113.616420, latitude: 22.719650, radiusM: 60, description: '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。' },
-	{ id: 4, name: '学生活动中心北侧', address: '校园中区 · 活动中心北侧台阶', longitude: 113.618800, latitude: 22.720680, radiusM: 90, description: '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。' }
+	{ id: 1, name: '图书馆南门花坛', address: '校园中区 · 逸夫图书馆南侧', longitude: 106.138254, latitude: 38.499678, radiusM: 80, description: '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。' },
+	{ id: 2, name: '教学楼东门长廊', address: '校园东区 · 教学楼东门', longitude: 106.139050, latitude: 38.497175, radiusM: 70, description: '午后有檐下阴凉，请保持安静，不打扰休息。' },
+	{ id: 3, name: '食堂后门小花坛', address: '校园西区 · 兰竹苑餐厅后门', longitude: 106.140162, latitude: 38.494972, radiusM: 60, description: '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。' },
+	{ id: 4, name: '学生活动中心北侧', address: '校园中区 · 文化广场北侧', longitude: 106.139883, latitude: 38.496666, radiusM: 90, description: '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。' }
 ]
 
 function seedCats() {
