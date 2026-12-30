@@ -104,11 +104,12 @@
 </template>
 
 <script>
-	import { listMyCats, getCat, localFavorites, localSearch } from '../../api/cats.js'
+	import { listMyCats, getCat } from '../../api/cats.js'
 	import { listMyFeedings } from '../../api/feeding.js'
 	import { logout } from '../../api/auth.js'
 	import { getToken, getStoredUser, clearSession } from '../../utils/request.js'
 	import { catVisual, formatDateTime, formatFeedTime } from '../../utils/format.js'
+	import { getFavoriteIds, getSearchHistory, clearLocalPreferences } from '../../utils/local-state.js'
 
 	export default {
 		data: function() {
@@ -133,7 +134,7 @@
 			visibleCats: function() { return this.showAllCats ? this.myCats.slice(0, 50) : this.myCats.slice(0, 3) },
 			visibleFeeds: function() { return this.showAllFeeds ? this.myFeeds.slice(0, 50) : this.myFeeds.slice(0, 3) },
 			searchHistoryText: function() {
-				const list = localSearch.all()
+				const list = getSearchHistory()
 				return list && list.length ? list.join('、') : '暂无'
 			}
 		},
@@ -162,7 +163,7 @@
 			loadMine: function() {
 				this.state = 'loading'
 				this.errorMsg = ''
-				const favoriteIds = localFavorites.all().slice()
+				const favoriteIds = getFavoriteIds()
 				const loaders = [
 					listMyCats({ page: 1, size: 50 }),
 					listMyFeedings({ page: 1, size: 50 })
@@ -202,7 +203,7 @@
 					cancelText: '取消',
 					success: (res) => {
 						if (!res.confirm) return
-						localFavorites.clear()
+						clearLocalPreferences()
 						this.favoriteCats = []
 						this.counts = Object.assign({}, this.counts, { favorites: 0 })
 						uni.showToast({ title: '已清除', icon: 'none' })

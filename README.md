@@ -4,6 +4,8 @@
 
 > **2026-12-30 v1.12 权限与点位修订（DEVLOG E-027）**：拍照、相册选择、定位在 Android 端改为按需显式申请权限；拒绝时分别保留表单、提示错误或回退校园中心并保留公开点位。观猫点统一为三校区 9 个数据库预置点，真实库、种子 SQL 与离线 Mock 同步，猫咪档案与图片未改。
 
+> **2026-12-30 v1.13 项目资产清理（DEVLOG E-028）**：前后端联调已完成，删除不再需要的离线 Mock 数据层与演示账号快捷入口；本地偏好/搜索历史独立保留，所有业务请求固定走真实 API。同步移除源码中的模拟定位与 Mock 分支，清理旧 IDE 输出并忽略 `out/`。猫咪档案、图片、观猫点数据及用户原型/设计附件未改。
+
 > **2026-12-24 夜联调进展（DEVLOG E-022）**：Android 真机 Redmi 23117RK66C（Android 16）已通过 HBuilderX 5.24 标准调试基座运行，经 ADB reverse 与本机真实 Spring Boot/MySQL 连通。真机 WebView 完成真实登录（服务端 token）、图鉴、详情编辑历史、公开点位地图 Tab 与个人统计读取，5/5 通过。该结果仅为“真机+真实 API”可达性基线，不是独立 APK，也未验证原生高德底图/定位/上传/云打包；详见 [TODO](TODO.md) 与 [DEVLOG](DEVLOG.md) E-022。
 
 “喵籍”面向校园散养猫信息分散、观察难以沉淀的问题，以“一只猫一份可信档案”为核心。Android/uni-app 负责采集互动，Spring Boot 负责业务规则与数据访问，MySQL 8.4 持久化，Thymeleaf 提供同库只读看板。
@@ -32,12 +34,12 @@
 ## 工程与验证
 
 - **后端** `backend/`：JDK 17、Spring Boot 4.1.1、Maven 3.9.x。Controller→Service→Repository→Entity，统一 `Result{code,message,data}`、PBKDF2-HMAC-SHA256 密码哈希、内存 Bearer token、JPA 关联/派生查询/分页、Multipart 上传白名单与 UUID 重写、高德 regeo 超时降级、全局异常；无新增 Security/Lombok 等依赖。`mvn -o test` **26 项通过**（含受限 CORS 预检回归）。H5 跨域只开放 `miaoji.cors.allowed-origin-patterns` 配置的本机开发来源，默认仅 `http://localhost:*` 与 `http://127.0.0.1:*`，不使用允许任意站点的 `*`。
-- **前端** `miaoji/`：经典 uni-app，Vue 3 Options API，JavaScript。六页三 Tab，`pages/login/login` 支持登录/自主注册，`pages/cat/detail` 对任意登录用户显示编辑入口并展示真实编辑记录，`pages/cat/edit` 保存时由后端留痕，仅建档者显示删除。`utils/config.js` 默认离线 Mock；显式 `VITE_USE_MOCK=false` + `VITE_BASE_URL` 构建可接真实后端。已在隔离 H5 构建上完成真实登录→图鉴/详情/地图/我的 5/5，及真实自主注册→编辑他人档案留痕 4/4；临时数据已清理。H5 仅作接口/界面回归，不代表真机、高德 SDK 或 APK。
+- **前端** `miaoji/`：经典 uni-app，Vue 3 Options API，JavaScript。六页三 Tab，`pages/login/login` 支持登录/自主注册，`pages/cat/detail` 对任意登录用户显示编辑入口并展示真实编辑记录，`pages/cat/edit` 保存时由后端留痕，仅建档者显示删除。v1.13 起已删除 `mock/` 和全部 `USE_MOCK` 分支，`utils/config.js` 的 `BASE_URL` 默认 `http://10.0.2.2:8080`，可由 `VITE_BASE_URL` 覆盖；不再有内置演示账号或模拟定位。本地收藏、搜索历史由 `utils/local-state.js` 独立保存。清理后源码静态校验 0 失败、真实 API 契约/本地偏好测试 14/14；此前的真实 H5 联调证据仍见 DEVLOG E-021/E-023。
 - **原型** `docs/原型/`：用户已用网页版墨刀重绘并回传 `画布 (3)` PNG；其中 7 张有效终稿已替换旧 PNG 并合成新总览，`F04-F07-新建编辑.png` 因用户回传的对应导出与猫咪详情字节重复，暂保留旧正确图，说明见 [原型说明](docs/原型/README.md)。
 - **设计图示与文档**：用户已更新 `docs/diagrams/` 的图示 PNG/XML 与 v1.2 DOCX；新版本不重导 PDF，也不由 AI 再次覆盖用户手工修改的设计基线。
 - **保密**：真实数据库口令、AMap Key、Keystore、token 仅在本机忽略的 `.local-secrets/` 或环境变量；仓库只留变量名 `AMAP_WEB_KEY` 等占位。禁止把 `backend/src/main/resources/application.properties` 或种子用户密码哈希写入文档或提交。
-- **原生地图与点位（v1.11 → v1.12）**：Android App 分支使用 uni-app 原生 `<map>`/高德 SDK，H5/Mock 保留 CSS 示意底图。2026-12-30 起预置观猫点为三校区 9 处：怀远校区咖啡屋、菜鸟驿站、食堂后门小花坛、文萃校区图书馆、兰沁苑餐厅、德润楼、贺兰山校区餐厅、文荟楼、教学楼；坐标使用数据库预置的 GCJ-02。真实 Android Key 只存在被忽略的本地配置，仓库 `manifest.json` 保留占位符；新增相册权限只在本地工作副本，仓库版本不含真实 Key。
-- **权限（v1.12）**：`utils/device-permission.js` 负责 Android 运行时权限；编辑/投喂的相册与拍照先请求对应权限再调用 `uni.chooseImage`，地图定位先申请 FINE+COARSE 再调用 `uni.getLocation(gcj02)`。非 Android 和 Mock 流程保持原行为。HiShell 等受限 ROM 禁止 shell 撤销权限时，真机弹窗/拒绝仍需人工点一次验收；不要以单元测试替代真机结论。
+- **原生地图与点位（v1.11 → v1.13）**：Android App 分支使用 uni-app 原生 `<map>`/高德 SDK，H5 保留仅用于界面回归的 CSS 展示底图，不再注入模拟点位/模拟定位。三校区 9 处观猫点由数据库预置：怀远校区咖啡屋、菜鸟驿站、食堂后门小花坛、文萃校区图书馆、兰沁苑餐厅、德润楼、贺兰山校区餐厅、文荟楼、教学楼；坐标为数据库预置的 GCJ-02。真实 Android Key 只存在被忽略的本地配置，仓库 `manifest.json` 保留占位符。
+- **权限（v1.12 → v1.13）**：`utils/device-permission.js` 负责 Android 运行时权限；编辑/投喂的相册与拍照先请求对应权限再调用 `uni.chooseImage`，地图定位先申请 FINE+COARSE 再调用 `uni.getLocation(gcj02)`。权限流程只由真实交互触发，不依赖已删除的 Mock。HiShell 等受限 ROM 禁止 shell 撤销权限时，真机弹窗/拒绝仍需人工点一次验收；不要以单元测试替代真机结论。
 - **尚未完成**：可安装 APK、真机权限弹窗/拒绝截图、定位超时与 regeo 降级、marker 点击跳详情、录屏；用户已确认相册选图上传的文件可入库，完整新建/编辑/删除/投喂真实写入回归与 401、故障注入仍待补证据；不得以 H5 或静态原型替代真机交付。
 
 ## 代码托管

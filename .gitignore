@@ -15,6 +15,7 @@ keystore-password.txt
 node_modules/
 unpackage/
 target/
+out/
 *.log
 .idea/
 .vscode/

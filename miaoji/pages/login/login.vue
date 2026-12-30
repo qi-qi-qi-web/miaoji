@@ -51,10 +51,6 @@
 				<view class="login-btn btn btn-primary" :class="{ 'btn-disabled': submitting }" @click="mode === 'login' ? handleLogin() : handleRegister()">
 					<text>{{ submitting ? (mode === 'login' ? '正在登录…' : '正在创建…') : (mode === 'login' ? '登录，去看看猫 →' : '创建账号，加入喵籍 →') }}</text>
 				</view>
-				<view class="demo-hint" v-if="mode === 'login' && isMock">
-					<text class="demo-dot"></text>
-					<text>演示账号：{{ demoAccount.username }} / {{ demoAccount.password }}</text>
-				</view>
 				<view class="register-note" v-if="mode === 'register'">
 					<text>注册后即可共同维护猫咪档案 · 观猫点由校园统一维护</text>
 				</view>
@@ -65,22 +61,19 @@
 
 <script>
 	import { login, register as registerUser } from '../../api/auth.js'
-	import { MOCK_DEMO_ACCOUNT, USE_MOCK } from '../../utils/config.js'
 	import { getToken, saveSession } from '../../utils/request.js'
 
 	export default {
 		data: function() {
 			return {
 				mode: 'login',
-				username: USE_MOCK ? MOCK_DEMO_ACCOUNT.username : '',
-				password: USE_MOCK ? MOCK_DEMO_ACCOUNT.password : '',
+				username: '',
+				password: '',
 				nickname: '',
 				confirmPassword: '',
 				focusField: '',
 				submitting: false,
-				errorMsg: '',
-				isMock: USE_MOCK,
-				demoAccount: MOCK_DEMO_ACCOUNT
+				errorMsg: ''
 			}
 		},
 		onLoad: function() {
@@ -98,9 +91,6 @@
 				if (next === 'register') {
 					this.username = ''
 					this.nickname = ''
-				} else if (this.isMock) {
-					this.username = this.demoAccount.username
-					this.password = this.demoAccount.password
 				}
 			},
 			finishAuth: function(data, username, isRegister) {
@@ -193,7 +183,5 @@
 	.login-input { flex: 1; height: 86rpx; line-height: 86rpx; font-size: 29rpx; color: #2c2723; }
 	.login-error { margin: -2rpx 0 18rpx; padding: 15rpx 20rpx; border-radius: 18rpx; color: #b7463c; background: #ffe9e4; font-size: 24rpx; }
 	.login-btn { min-height: 94rpx; border-radius: 28rpx; margin-top: 8rpx; font-size: 31rpx; letter-spacing: 1rpx; }
-	.demo-hint { margin-top: 26rpx; display: flex; align-items: center; justify-content: center; gap: 10rpx; padding: 15rpx 18rpx; border-radius: 18rpx; background: #edf6f2; color: #4e7e73; font-size: 23rpx; }
-	.demo-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #4aa394; }
 	.register-note { margin-top: 24rpx; text-align: center; font-size: 22rpx; line-height: 1.65; color: #847567; }
 </style>

@@ -1,13 +1,25 @@
 # TODO.md — 《喵籍》当前执行清单
 
-- 版本：v1.12（2026-12-30 Android 权限流程 + 三校区预置点位修订；v1.11 及以下为历史记录）
+- 版本：v1.13（2026-12-30 清理离线 Mock、模拟定位与旧构建输出；v1.12 及以下为历史记录）
 - 配套：[PLAN.md](./PLAN.md) · [DEVLOG.md](./DEVLOG.md) · [Agent.md](./Agent.md) · [README.md](./README.md)
 - 状态：`[x]` 已完成并有证据　`[~]` 部分完成/仅 Mock 原型　`[ ]` 未完成　`[!]` 待外部确认或阻塞
 - **v1.10 历史结论**：用户要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已通过 HBuilderX 标准调试基座在 Redmi 23117RK66C（Android 16）真机运行 miaoji，忽略配置 `.env.local` 构建后实际使用 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`；经 `adb reverse tcp:8080` 访问本机用户运行的真实 Spring Boot。Android WebView 实测 5/5：登录页渲染、登录获真实服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位地图 Tab、真实个人统计均可达，0 未捕获异常/0 console error；详见 DEVLOG E-022。此为**标准基座 + 真实 API**首轮基线，不是可安装 APK，也未实现或验证原生高德底图/定位/上传/云打包。原生地图 SDK、定位与权限、上传投喂、401、APK/录屏仍待办。
 - **v1.11 历史增量**：按用户“只做原生高德 `<map>`/定位 SDK，其他未完成项先不做”，App 分支已接入 uni-app 原生 `<map>`、AMap Android SDK、真实 markers/选中圈/定位按钮，并修正预置点位原为海域坐标的问题；真机已见宁夏大学校园底图、4 个公开点位。进一步触发真实 `uni.getLocation(gcj02)` 成功，页面显示“当前约在 校园内”，后端按实际位置返回四点的距离并按 153/242/333/493 m 排序；顺带修复 nearby 请求 `limit:20` 超出后端 1–10 校验与距离胶囊在真机纵向换行两处缺陷。APK 打包、权限拒绝/超时与 regeo 降级、marker 点击、上传、401、录屏仍未验收；详见 DEVLOG E-026。
 
 
-## 0. v1.12 Android 权限与三校区点位（2026-12-30）
+## 0. v1.13 前后端联调后的项目资产清理（2026-12-30）
+
+- **范围与原则**：用户确认前后端已联调，要求整理并删除过期无用页面/文件。只删无用的演示与生成资产，不删六页业务代码、后端接口、数据库预置点、原型/设计图/需求文档，也不改猫咪种子与图片；保留本地收藏/搜索历史和真实设备权限流程。
+- [x] **CLEAN-01 下线离线 Mock**：删除 `miaoji/mock/index.js`；`api/auth|cats|feeding|spots|map.js`、`utils/request.js`、`utils/format.js` 移除 `USE_MOCK` 分支，业务请求、上传、图片解析固定使用真实 API。删除 `utils/config.js` 的 Mock 标志、演示账号、模拟位置配置，仅保留可被 `VITE_BASE_URL` 覆盖的真实地址默认值、校园中心/范围及地图 Key 环境变量名。
+- [x] **CLEAN-02 清理 UI 演示残留**：登录页移除 `qiqi/demo123` 提示、默认填充及 Mock 注册说明；地图页移除模拟定位标识、模拟成功提示和伪造定位分支；图鉴/我的/详情/编辑不再从 mock 引用收藏或搜索历史。
+- [x] **CLEAN-03 保留真实本地偏好**：新增 `utils/local-state.js` 承载本地收藏和最近5条搜索历史，空存储返回空列表；删除/清理时只清这些偏好，不触碰真实 token。地图真实定位失败仍回退校园中心并保留公开点位。
+- [x] **CLEAN-04 生成物与旧输出**：删除旧的未跟踪 `out/`（IDE 产物，曾含本地环境副本）；`.gitignore` 增加 `out/`，后续生成物不进入版本库。源码目录扫描无 `USE_MOCK`/`mock` 等过期引用；`miaoji/mock` 空目录受运行中 HBuilderX 文件锁保留，不被 Git 跟踪，不构成代码依赖。
+- [x] **VERIFY-CLEAN-01** `validate_frontend_skeleton.cjs`：`PAGES_OK` 六页；`VALIDATION_SUMMARY {"vue":11,"js":12,"styles":11,"templates":10,"failures":0}`。
+- [x] **VERIFY-CLEAN-02** 隔离 esbuild 回归：空收藏/搜索、收藏过滤去重、搜索历史 trim/去重/前置/上限5、清空偏好、16 个真实 API 端点、multipart 上传、真实定位结果无 simulated、图片地址解析，共 **14/14 通过**；测试桩仅位于忽略区，不进入产品。
+- [~] **VERIFY-CLEAN-03** HBuilderX 增量编译已报告编译成功；随后标准基座启动提示设备上 `io.dcloud.HBuilder` 入口不存在，故本轮未生成新的真机截图，也不以静态/Node 回归冒充真机。需先确保调试基座已安装并恢复 ADB reverse，再复测登录页（无演示账号快捷提示）、地图真实定位与上传/投喂。
+- **历史说明**：下方 v1.12/v1.11 条目的“离线 Mock 同步”等表述为当时已完成事实；Mock 已于本版本删除，当前运行以前述 v1.13 条目为准。
+
+## 0. v1.12 Android 权限与三校区点位（2026-12-30，历史）
 
 - **v1.12 当前增量**：用户要求补上拍照/相册/定位的显式权限申请与拒绝降级，并把观猫点替换为三校区预置点。新增 `miaoji/utils/device-permission.js`；`pages/cat/edit.vue` 的封面/相册、`components/feeding-sheet/feeding-sheet.vue` 的投喂选图统一走权限前置的 `chooseImageWithPermission`，`api/map.js` 定位先申请 FINE+COARSE。Android 14+ 相册申请 READ_MEDIA_IMAGES + READ_MEDIA_VISUAL_USER_SELECTED，Android 13 申请 READ_MEDIA_IMAGES，Android 12 及以下申请 READ_EXTERNAL_STORAGE。拒绝相册/相机时页面保留输入并显示对应错误；拒绝定位时沿用校园中心、清空附近排序、保留公开 markers。非 Android/H5 不申请原生权限。
 - [x] **D5-PERM-01** `device_permission_test_entry.mjs`（esbuild Node 仿真）7/7：Android 14 相册细分权限、Android 13 及以下分支、FINE+COARSE 拒绝、选图来源菜单、拒绝拍照不调相机、取消不算权限错误、H5 契约不变。

@@ -179,9 +179,10 @@
 </template>
 
 <script>
-	import { getCat, getCatEditHistory, localFavorites } from '../../api/cats.js'
+	import { getCat, getCatEditHistory } from '../../api/cats.js'
 	import { resolveImageUrl, catVisual, formatDateTime, formatFeedTime } from '../../utils/format.js'
 	import { getStoredUser, getToken } from '../../utils/request.js'
+	import { getFavoriteIds, saveFavoriteIds } from '../../utils/local-state.js'
 
 	export default {
 		data: function() {
@@ -230,7 +231,7 @@
 				return
 			}
 			this.user = getStoredUser() || {}
-			const favorites = localFavorites.all()
+			const favorites = getFavoriteIds()
 			this.favorited = favorites.indexOf(Number(this.catId)) >= 0
 			this.loadDetail(true)
 			this.loadHistory()
@@ -286,10 +287,10 @@
 			},
 			toggleFavorite: function() {
 				const id = Number(this.catId)
-				let ids = localFavorites.all().slice()
+				let ids = getFavoriteIds()
 				if (ids.indexOf(id) >= 0) ids = ids.filter((item) => item !== id)
 				else ids.unshift(id)
-				localFavorites.save(ids)
+				saveFavoriteIds(ids)
 				this.favorited = ids.indexOf(id) >= 0
 				uni.showToast({ title: this.favorited ? '已收藏' : '已取消收藏', icon: 'none' })
 			},

@@ -155,11 +155,12 @@
 </template>
 
 <script>
-	import { getCat, createCat, updateCat, deleteCat, localFavorites } from '../../api/cats.js'
+	import { getCat, createCat, updateCat, deleteCat } from '../../api/cats.js'
 	import { listSpots, uploadCatImage } from '../../api/spots.js'
 	import { getToken, getStoredUser } from '../../utils/request.js'
 	import { resolveImageUrl, catVisual } from '../../utils/format.js'
 	import { chooseImageWithPermission } from '../../utils/device-permission.js'
+	import { getFavoriteIds, saveFavoriteIds } from '../../utils/local-state.js'
 
 	function emptyForm() {
 		return {
@@ -414,7 +415,7 @@
 				this.deleting = true
 				this.errorMsg = ''
 				deleteCat(this.editId).then(() => {
-					localFavorites.save(localFavorites.all().filter((id) => Number(id) !== Number(this.editId)))
+					saveFavoriteIds(getFavoriteIds().filter((id) => Number(id) !== Number(this.editId)))
 					uni.showToast({ title: '已删除', icon: 'none' })
 					uni.reLaunch({ url: '/pages/index/index' })
 				}).catch((err) => {

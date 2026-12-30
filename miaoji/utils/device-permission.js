@@ -1,4 +1,4 @@
-// 仅在 Android App 运行时向系统申请所需权限；H5、Mock 和小程序保持原有选择能力。
+// 仅在 Android App 运行时向系统申请所需权限；H5 等平台保持原有选择能力。
 function isAndroidApp() {
 	return typeof plus !== 'undefined' && plus.android &&
 		typeof plus.android.requestPermissions === 'function' &&

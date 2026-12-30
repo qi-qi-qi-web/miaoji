@@ -1,4 +1,4 @@
-import { BASE_URL, CAMPUS_RANGE, USE_MOCK } from './config.js'
+import { BASE_URL, CAMPUS_RANGE } from './config.js'
 
 function pad(value) {
 	return value < 10 ? '0' + value : '' + value
@@ -44,7 +44,6 @@ export function nowText() {
 /** 仅集中处理相对 /uploads 路径；绝对地址、本地临时图片原样返回。 */
 export function resolveImageUrl(path) {
 	if (!path) return ''
-	if (USE_MOCK) return String(path).indexOf('mock://') === 0 ? '' : path
 	if (/^(https?:|data:|file:|blob:|content:|\/?static\/)/.test(path)) return path
 	return BASE_URL + (String(path).charAt(0) === '/' ? '' : '/') + path
 }

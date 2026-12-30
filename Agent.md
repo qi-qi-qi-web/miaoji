@@ -1,4 +1,6 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.12）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.13）
+
+> **v1.13 最新状态（2026-12-30 清理后，优先于以下全部历史）**：前后端已联调，用户要求清理过期演示资产。已删除 `miaoji/mock/index.js` 及所有 `USE_MOCK`/模拟定位/演示账号分支，API 一律走真实后端；本地收藏与搜索历史改由 `utils/local-state.js` 持久化并在清空时只清偏好。`utils/config.js` 仅剩真实 `BASE_URL`（可由 `VITE_BASE_URL` 覆盖）、校园范围和 Key 环境变量名。`.gitignore` 已加 `out/`，旧未跟踪 `out/` 已删除；HBuilderX 占用的空 `miaoji/mock` 目录不残留文件、不被 Git 跟踪。源码静态校验0失败，隔离 esbuild 真实 API/本地偏好回归14/14。HBuilderX 热重载一度报编译成功，但设备调试基座缺失，未获新真机结果；不要声称已做 APK 或新真机验收。当前说明见 DEVLOG E-028/TODO v1.13，下面文字均为历史版本口径。
 
 > **v1.12 最新状态（2026-12-30，优先于以下历史）**：Android 权限流程与点位修订已落盘。`miaoji/utils/device-permission.js` 统一原生权限；编辑/投喂选图先申请相机或相册权限，定位先申请 FINE+COARSE 再取位置。三校区 DB 预置观猫点9个，真实 MySQL、`seed.sql`、Mock及地图示意样式同步；6只猫及其图片/历史未改。真机重编译成功、页面可见新点；7项权限仿真测试通过。不可用ADB/脚本绕过受限ROM；真机弹窗及拒绝仍待人工确认。详见 DEVLOG E-027/TODO v1.12；旧v1.2资料不再代表最新点位。
 

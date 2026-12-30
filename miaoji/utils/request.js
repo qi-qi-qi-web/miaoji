@@ -1,4 +1,4 @@
-import { BASE_URL, USE_MOCK } from './config.js'
+import { BASE_URL } from './config.js'
 
 const TOKEN_KEY = 'token'
 const USER_KEY = 'miaoji_user'
@@ -73,9 +73,8 @@ function handleUnauthorized() {
 	}, 0)
 }
 
-/** 真实环境走 multipart；原型模式直接返回本地预览路径，不伪装为服务器上传。 */
+/** 以 multipart 上传图片；服务端返回受信相对路径后才可用于档案提交。 */
 export function uploadImage(filePath) {
-	if (USE_MOCK) return Promise.resolve({ path: filePath })
 	return new Promise((resolve, reject) => {
 		const token = getToken()
 		uni.uploadFile({

@@ -75,7 +75,8 @@
 </template>
 
 <script>
-	import { listCats, localSearch } from '../../api/cats.js'
+	import { listCats } from '../../api/cats.js'
+	import { getSearchHistory, pushSearchHistory } from '../../utils/local-state.js'
 	import { getStoredUser, getToken } from '../../utils/request.js'
 
 	export default {
@@ -126,7 +127,7 @@
 				return
 			}
 			this.user = getStoredUser() || { nickname: '同学' }
-			this.history = localSearch.all()
+			this.history = getSearchHistory()
 			this.refreshList(true)
 		},
 		methods: {
@@ -171,7 +172,7 @@
 				const text = String(this.keyword || '').trim()
 				this.activeKeyword = text
 				this.keyword = text
-				if (text) this.history = localSearch.push(text)
+				if (text) this.history = pushSearchHistory(text)
 				this.refreshList(true)
 			},
 			clearKeyword: function() {
@@ -186,7 +187,7 @@
 			},
 			toggleHistory: function() {
 				this.showHistory = !this.showHistory
-				if (this.showHistory) this.history = localSearch.all()
+				if (this.showHistory) this.history = getSearchHistory()
 			},
 			useHistory: function(text) {
 				this.keyword = text

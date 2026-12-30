@@ -44,7 +44,7 @@
 					</view>
 
 					<view v-if="showMyDot" class="me-dot"></view>
-					<view v-if="showMyDot" class="map-note">{{ locationSimulated ? '我的位置 · 模拟' : '我的位置 · 附近' }}</view>
+					<view v-if="showMyDot" class="map-note">我的位置 · 附近</view>
 					<view class="map-locate" :class="{ spinning: locating }" @click="refreshNearby"><text>◎</text></view>
 					<text class="map-logo">示意底图</text>
 				</view>
@@ -71,7 +71,7 @@
 					<view class="nearby-bar">
 						<view class="flex-1">
 							<text v-if="locating" class="nearby-text">正在定位…</text>
-							<text v-else-if="locationReady" class="nearby-text blue">📍 当前约在 {{ currentAddress || '校园内' }}<text v-if="locationSimulated" class="sim-tag">模拟定位</text></text>
+							<text v-else-if="locationReady" class="nearby-text blue">📍 当前约在 {{ currentAddress || '校园内' }}</text>
 							<text v-else-if="locationMessage" class="nearby-text error">{{ locationMessage }}</text>
 							<text v-else class="nearby-text">定位后按距离排序附近点位</text>
 						</view>
@@ -133,7 +133,6 @@
 				catsRequestSeq: 0,
 				locating: false,
 				locationReady: false,
-				locationSimulated: false,
 				userLocated: false,
 				userLongitude: 0,
 				userLatitude: 0,
@@ -278,7 +277,6 @@
 				this.locating = true
 				this.locationMessage = ''
 				locateUser().then((location) => {
-					this.locationSimulated = !!location.simulated
 					this.userLongitude = Number(location.longitude)
 					this.userLatitude = Number(location.latitude)
 					this.userLocated = true
@@ -292,7 +290,7 @@
 					this.nearbySpots = result.spots || []
 					this.currentAddress = result.currentAddress || ''
 					this.locationReady = true
-					uni.showToast({ title: this.locationSimulated ? '已使用模拟定位' : '定位成功', icon: 'none' })
+					uni.showToast({ title: '定位成功', icon: 'none' })
 				}).catch((err) => {
 					this.locationReady = false
 					this.nearbySpots = []
@@ -380,7 +378,6 @@
 	.nearby-text { display: block; font-size: 21rpx; line-height: 1.6; color: #786a5e; }
 	.nearby-text.blue { color: #36709d; }
 	.nearby-text.error { color: #b96a55; }
-	.sim-tag { display: inline-block; margin-left: 8rpx; padding: 1rpx 10rpx; background: #dcecf6; color: #3c79a1; border-radius: 8rpx; font-size: 18rpx; }
 	.locate-sort-btn { flex-shrink: 0; padding: 13rpx 19rpx; border-radius: 18rpx; background: #fffdf9; border: 2rpx solid #e8dccc; color: #776657; font-size: 21rpx; font-weight: 700; }
 	.locate-sort-btn.busy { opacity: 0.58; }
 	.nearby-scroll { width: 100%; white-space: nowrap; margin-top: 15rpx; }
