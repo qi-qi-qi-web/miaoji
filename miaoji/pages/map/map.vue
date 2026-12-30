@@ -303,10 +303,15 @@
 			},
 			markerStyle: function(spot, index) {
 				const positions = {
-					1: { left: 270, top: 574 },
-					2: { left: 548, top: 286 },
-					3: { left: 126, top: 422 },
-					4: { left: 510, top: 404 }
+					1: { left: 212, top: 576 },
+					2: { left: 292, top: 626 },
+					3: { left: 362, top: 540 },
+					4: { left: 478, top: 280 },
+					5: { left: 560, top: 204 },
+					6: { left: 416, top: 250 },
+					7: { left: 578, top: 352 },
+					8: { left: 620, top: 300 },
+					9: { left: 510, top: 366 }
 				}
 				const pos = positions[spot.id] || { left: 150 + (index % 4) * 115, top: 330 + (index % 3) * 115 }
 				return 'left:' + pos.left + 'rpx;top:' + pos.top + 'rpx;'

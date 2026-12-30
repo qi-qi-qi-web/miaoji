@@ -1,4 +1,6 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.9）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.12）
+
+> **v1.12 最新状态（2026-12-30，优先于以下历史）**：Android 权限流程与点位修订已落盘。`miaoji/utils/device-permission.js` 统一原生权限；编辑/投喂选图先申请相机或相册权限，定位先申请 FINE+COARSE 再取位置。三校区 DB 预置观猫点9个，真实 MySQL、`seed.sql`、Mock及地图示意样式同步；6只猫及其图片/历史未改。真机重编译成功、页面可见新点；7项权限仿真测试通过。不可用ADB/脚本绕过受限ROM；真机弹窗及拒绝仍待人工确认。详见 DEVLOG E-027/TODO v1.12；旧v1.2资料不再代表最新点位。
 
 > **v1.10 最新状态（2026-12-24 夜，优先于下文 v1.9）**：用户在 Android 真机连接后要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已用 HBuilderX 5.24 标准调试基座在 Redmi 23117RK66C（Android 16，adb serial `5d668f13`）运行；忽略文件 `miaoji/.env.local` 设 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`，通过 `adb reverse tcp:8080 tcp:8080` 访问用户本机真实 Boot。真机 WebView 实测 5/5：登录页、真实登录换 43 位服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位列表及“我的”真实统计，0 异常/0 控制台错误；证据 `.local-secrets/android-real-smoke.log` 与 `.local-secrets/previews/android-*-real-cdp.png`。这是标准基座调试图，不是 APK；原生高德底图/定位、上传、投喂、401、云打包、录屏均未继续实现或验收。真机调试通过 WebView CDP 而非 ADB 注入。详见 DEVLOG E-022；v1.9 H5 结论是历史基线，不覆盖本轮真机口径。
 

@@ -16,17 +16,17 @@ export const CAMPUS_CENTER = Object.freeze({
 
 // 校园合理范围；真实定位超出此范围视为异常，不发送逆地理请求。
 export const CAMPUS_RANGE = Object.freeze({
-	minLongitude: 106.1350,
-	maxLongitude: 106.1430,
-	minLatitude: 38.4930,
-	maxLatitude: 38.5010
+	minLongitude: 106.1270,
+	maxLongitude: 106.1500,
+	minLatitude: 38.4900,
+	maxLatitude: 38.5070
 })
 
 // 仅用于原型演示“定位成功后附近排序”，不参与真实 API 请求。
 export const MOCK_LOCATION = Object.freeze({
-	longitude: 106.139883,
-	latitude: 38.496666,
-	name: '学生活动中心附近'
+	longitude: 106.139200,
+	latitude: 38.497500,
+	name: '校园中心附近'
 })
 
 // 原型演示账号，仅本地 mock 校验使用，不代表后端生产账号。

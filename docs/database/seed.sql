@@ -10,10 +10,15 @@ INSERT IGNORE INTO `user` (id, username, password_hash, nickname, avatar_path) V
 INSERT IGNORE INTO `user` (id, username, password_hash, nickname, avatar_path) VALUES (3, 'chenyu', 'pbkdf2_sha256$120000$MDTixfq+l3mXtiBE33LEOQ==$OaUd6ma8o/zOBh+ErJepyy4iB3COCQU+fMpSf0RqwDw=', '陈同学', NULL);
 
 -- 公开观猫点：仅由 SQL 预置，应用不提供新增、修改、删除接口
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (1, '图书馆南门花坛', '校园中区 · 逸夫图书馆南侧', '106.138254', '38.499678', 80, 1, '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (2, '教学楼东门长廊', '校园东区 · 教学楼东门', '106.139050', '38.497175', 70, 1, '午后有檐下阴凉，请保持安静，不打扰休息。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (3, '食堂后门小花坛', '校园西区 · 兰竹苑餐厅后门', '106.140162', '38.494972', 60, 1, '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。');
-INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (4, '学生活动中心北侧', '校园中区 · 文化广场北侧', '106.139883', '38.496666', 90, 1, '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (1, '怀远校区咖啡屋', '怀远校区 · 文萃北街217号', '106.139848', '38.495205', 70, 1, '校区内的咖啡店周边，常有猫在安静角落歇脚；请远观，不追摸、不投喂人类食物。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (2, '菜鸟驿站', '怀远校区 · 8号公寓对面', '106.139560', '38.493220', 60, 1, '同学们取寄快递的必经处，来往较多；请留出通道，不要围堵休息的猫。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (3, '食堂后门小花坛', '怀远校区 · 兰竹苑餐厅后门', '106.140162', '38.494972', 60, 1, '食堂后门的小花坛，常用餐后经过；可远观，不提倡随意投喂人类食物。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (4, '文萃校区图书馆', '文萃校区 · 图书馆', '106.136031', '38.501761', 70, 1, '图书馆外的安静角落，常有猫在绿荫下歇脚；请轻声观察，不追逐。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (5, '文萃校区兰沁苑餐厅', '文萃校区 · 兰沁苑餐厅', '106.132425', '38.503425', 65, 1, '餐厅周边的绿化带，来往同学较多；请在步道外侧轻声观察。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (6, '文萃校区德润楼', '文萃校区 · 德润楼', '106.133725', '38.501925', 60, 1, '教学楼外的安静角落，常有猫在树荫下休息；请勿追逐或惊醒它们。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (7, '贺兰山校区餐厅', '贺兰山校区 · 餐厅', '106.145149', '38.504338', 65, 1, '餐厅周边的开阔绿地，饭点人来人往；请与猫咪保持距离，不妨碍通行。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (8, '贺兰山校区文荟楼', '贺兰山校区 · 文荟楼', '106.146703', '38.504516', 70, 1, '文荟楼外的绿化带，适合远远观察；请保持安静，不打扰猫咪休息。');
+INSERT IGNORE INTO `spot` (id, name, address, longitude, latitude, radius_m, public_visible, description) VALUES (9, '贺兰山校区教学楼', '贺兰山校区 · 教学楼', '106.140320', '38.502167', 60, 1, '教学楼附近的草坪与步道，请只远观，不聚集、不追逐。');
 
 -- 六只示例猫：created_by 是首建者；updated_by/编辑留痕在 cat_edit_history，不覆盖首建者
 INSERT IGNORE INTO `cat` (id, name, gender, coat_color, personality, friendliness, health_status, sterilized, life_status, relationship_note, story, cover_path, spot_id, created_by, created_at, updated_at) VALUES (101, '橘子', '公', '橘白', '贪吃、慢热、爱贴贴', '亲人', '需观察', 1, '在校', '常驻图书馆南门，和奶盖是好饭搭子', '第一次见是在图书馆南门的银杏树下，它很自然地在台阶上坐下，像在等一份午饭。现在听到开罐头的动静就会小跑过来。最近吃饭有一点慢，已提醒同伴多观察它的口腔情况。', '/uploads/cats/seed_orange.png', 1, 1, '2026-12-19 10:20:00', '2026-12-23 09:18:00');

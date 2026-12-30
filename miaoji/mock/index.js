@@ -14,10 +14,15 @@ const USERS = [
 ]
 
 const SPOTS = [
-	{ id: 1, name: '图书馆南门花坛', address: '校园中区 · 逸夫图书馆南侧', longitude: 106.138254, latitude: 38.499678, radiusM: 80, description: '银杏树下的开阔花坛，常有同学在这里读书和远远看猫。' },
-	{ id: 2, name: '教学楼东门长廊', address: '校园东区 · 教学楼东门', longitude: 106.139050, latitude: 38.497175, radiusM: 70, description: '午后有檐下阴凉，请保持安静，不打扰休息。' },
-	{ id: 3, name: '食堂后门小花坛', address: '校园西区 · 兰竹苑餐厅后门', longitude: 106.140162, latitude: 38.494972, radiusM: 60, description: '同学们取餐后常经过的小花坛，可远观，不提倡随意投喂人类食物。' },
-	{ id: 4, name: '学生活动中心北侧', address: '校园中区 · 文化广场北侧', longitude: 106.139883, latitude: 38.496666, radiusM: 90, description: '傍晚较安静的台阶与灌木边，活动散场时请留意来往同学。' }
+	{ id: 1, name: '怀远校区咖啡屋', address: '怀远校区 · 文萃北街217号', longitude: 106.139848, latitude: 38.495205, radiusM: 70, description: '校区内的咖啡店周边，常有猫在安静角落歇脚；请远观，不追摸、不投喂人类食物。' },
+	{ id: 2, name: '菜鸟驿站', address: '怀远校区 · 8号公寓对面', longitude: 106.139560, latitude: 38.493220, radiusM: 60, description: '同学们取寄快递的必经处，来往较多；请留出通道，不要围堵休息的猫。' },
+	{ id: 3, name: '食堂后门小花坛', address: '怀远校区 · 兰竹苑餐厅后门', longitude: 106.140162, latitude: 38.494972, radiusM: 60, description: '食堂后门的小花坛，常用餐后经过；可远观，不提倡随意投喂人类食物。' },
+	{ id: 4, name: '文萃校区图书馆', address: '文萃校区 · 图书馆', longitude: 106.136031, latitude: 38.501761, radiusM: 70, description: '图书馆外的安静角落，常有猫在绿荫下歇脚；请轻声观察，不追逐。' },
+	{ id: 5, name: '文萃校区兰沁苑餐厅', address: '文萃校区 · 兰沁苑餐厅', longitude: 106.132425, latitude: 38.503425, radiusM: 65, description: '餐厅周边的绿化带，来往同学较多；请在步道外侧轻声观察。' },
+	{ id: 6, name: '文萃校区德润楼', address: '文萃校区 · 德润楼', longitude: 106.133725, latitude: 38.501925, radiusM: 60, description: '教学楼外的安静角落，常有猫在树荫下休息；请勿追逐或惊醒它们。' },
+	{ id: 7, name: '贺兰山校区餐厅', address: '贺兰山校区 · 餐厅', longitude: 106.145149, latitude: 38.504338, radiusM: 65, description: '餐厅周边的开阔绿地，饭点人来人往；请与猫咪保持距离，不妨碍通行。' },
+	{ id: 8, name: '贺兰山校区文荟楼', address: '贺兰山校区 · 文荟楼', longitude: 106.146703, latitude: 38.504516, radiusM: 70, description: '文荟楼外的绿化带，适合远远观察；请保持安静，不打扰猫咪休息。' },
+	{ id: 9, name: '贺兰山校区教学楼', address: '贺兰山校区 · 教学楼', longitude: 106.140320, latitude: 38.502167, radiusM: 60, description: '教学楼附近的草坪与步道，请只远观，不聚集、不追逐。' }
 ]
 
 function seedCats() {

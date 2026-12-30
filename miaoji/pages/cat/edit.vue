@@ -159,6 +159,7 @@
 	import { listSpots, uploadCatImage } from '../../api/spots.js'
 	import { getToken, getStoredUser } from '../../utils/request.js'
 	import { resolveImageUrl, catVisual } from '../../utils/format.js'
+	import { chooseImageWithPermission } from '../../utils/device-permission.js'
 
 	function emptyForm() {
 		return {
@@ -273,15 +274,11 @@
 				this.form.spotId = index === 0 ? null : this.spots[index - 1].id
 			},
 			pickImages: function(count) {
-				return new Promise((resolve, reject) => {
-					uni.chooseImage({
-						count: count,
-						sizeType: ['compressed'],
-						sourceType: ['album', 'camera'],
-						success: (res) => resolve(res.tempFilePaths || []),
-						fail: (err) => reject(err)
-					})
-				})
+				return chooseImageWithPermission({
+					count: count,
+					sizeType: ['compressed'],
+					sourceType: ['album', 'camera']
+				}).then((res) => (res && res.tempFilePaths) || [])
 			},
 			chooseCover: function() {
 				if (this.uploadingCover) return

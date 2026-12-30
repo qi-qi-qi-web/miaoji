@@ -1,10 +1,21 @@
 # TODO.md — 《喵籍》当前执行清单
 
-- 版本：v1.11（2026-12-25 晨 Android 原生高德地图接入；v1.10 及以下为历史记录）
+- 版本：v1.12（2026-12-30 Android 权限流程 + 三校区预置点位修订；v1.11 及以下为历史记录）
 - 配套：[PLAN.md](./PLAN.md) · [DEVLOG.md](./DEVLOG.md) · [Agent.md](./Agent.md) · [README.md](./README.md)
 - 状态：`[x]` 已完成并有证据　`[~]` 部分完成/仅 Mock 原型　`[ ]` 未完成　`[!]` 待外部确认或阻塞
-- **v1.10 当前结论**：用户要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已通过 HBuilderX 标准调试基座在 Redmi 23117RK66C（Android 16）真机运行 miaoji，忽略配置 `.env.local` 构建后实际使用 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`；经 `adb reverse tcp:8080` 访问本机用户运行的真实 Spring Boot。Android WebView 实测 5/5：登录页渲染、登录获真实服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位地图 Tab、真实个人统计均可达，0 未捕获异常/0 console error；详见 DEVLOG E-022。此为**标准基座 + 真实 API**首轮基线，不是可安装 APK，也未实现或验证原生高德底图/定位/上传/云打包。原生地图 SDK、定位与权限、上传投喂、401、APK/录屏仍待办。
-- **v1.11 当前增量**：按用户“只做原生高德 `<map>`/定位 SDK，其他未完成项先不做”，App 分支已接入 uni-app 原生 `<map>`、AMap Android SDK、真实 markers/选中圈/定位按钮，并修正预置点位原为海域坐标的问题；真机已见宁夏大学校园底图、4 个公开点位。进一步触发真实 `uni.getLocation(gcj02)` 成功，页面显示“当前约在 校园内”，后端按实际位置返回四点的距离并按 153/242/333/493 m 排序；顺带修复 nearby 请求 `limit:20` 超出后端 1–10 校验与距离胶囊在真机纵向换行两处缺陷。APK 打包、权限拒绝/超时与 regeo 降级、marker 点击、上传、401、录屏仍未验收；详见 DEVLOG E-026。
+- **v1.10 历史结论**：用户要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已通过 HBuilderX 标准调试基座在 Redmi 23117RK66C（Android 16）真机运行 miaoji，忽略配置 `.env.local` 构建后实际使用 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`；经 `adb reverse tcp:8080` 访问本机用户运行的真实 Spring Boot。Android WebView 实测 5/5：登录页渲染、登录获真实服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位地图 Tab、真实个人统计均可达，0 未捕获异常/0 console error；详见 DEVLOG E-022。此为**标准基座 + 真实 API**首轮基线，不是可安装 APK，也未实现或验证原生高德底图/定位/上传/云打包。原生地图 SDK、定位与权限、上传投喂、401、APK/录屏仍待办。
+- **v1.11 历史增量**：按用户“只做原生高德 `<map>`/定位 SDK，其他未完成项先不做”，App 分支已接入 uni-app 原生 `<map>`、AMap Android SDK、真实 markers/选中圈/定位按钮，并修正预置点位原为海域坐标的问题；真机已见宁夏大学校园底图、4 个公开点位。进一步触发真实 `uni.getLocation(gcj02)` 成功，页面显示“当前约在 校园内”，后端按实际位置返回四点的距离并按 153/242/333/493 m 排序；顺带修复 nearby 请求 `limit:20` 超出后端 1–10 校验与距离胶囊在真机纵向换行两处缺陷。APK 打包、权限拒绝/超时与 regeo 降级、marker 点击、上传、401、录屏仍未验收；详见 DEVLOG E-026。
+
+
+## 0. v1.12 Android 权限与三校区点位（2026-12-30）
+
+- **v1.12 当前增量**：用户要求补上拍照/相册/定位的显式权限申请与拒绝降级，并把观猫点替换为三校区预置点。新增 `miaoji/utils/device-permission.js`；`pages/cat/edit.vue` 的封面/相册、`components/feeding-sheet/feeding-sheet.vue` 的投喂选图统一走权限前置的 `chooseImageWithPermission`，`api/map.js` 定位先申请 FINE+COARSE。Android 14+ 相册申请 READ_MEDIA_IMAGES + READ_MEDIA_VISUAL_USER_SELECTED，Android 13 申请 READ_MEDIA_IMAGES，Android 12 及以下申请 READ_EXTERNAL_STORAGE。拒绝相册/相机时页面保留输入并显示对应错误；拒绝定位时沿用校园中心、清空附近排序、保留公开 markers。非 Android/H5 不申请原生权限。
+- [x] **D5-PERM-01** `device_permission_test_entry.mjs`（esbuild Node 仿真）7/7：Android 14 相册细分权限、Android 13 及以下分支、FINE+COARSE 拒绝、选图来源菜单、拒绝拍照不调相机、取消不算权限错误、H5 契约不变。
+- [x] **D5-DATA-01** 真实 MySQL `spot` 由4行更新为9行并事务提交；只改观猫点，没有改 `cat`、`cat_photo`、`feeding_log`、`cat_edit_history`。备份在忽略区 `.local-secrets/backup/spots-before-20261230.tsv`，执行SQL在 `.local-secrets/run/replace_spots_20261230.sql`。核对：spots=9、cats=6、photos=2。
+- [x] **D5-DATA-02** `docs/database/seed.sql`、`miaoji/mock/index.js`、`utils/config.js` 校园范围/中心与 `pages/map/map.vue` markerStyle 同步；六只猫 id/名称/文案/图片未变，关联重映射为101/103→怀远校区咖啡屋，105→菜鸟驿站，102/106→食堂后门小花坛，104→文萃校区图书馆。新点位：怀远校区咖啡屋、菜鸟驿站、食堂后门小花坛；文萃校区图书馆、兰沁苑餐厅、德润楼；贺兰山校区餐厅、文荟楼、教学楼。
+- [x] **D5-EVIDENCE-01** HBuilderX 5.24 于2026-12-30重编译并同步 Redmi 23117RK66C 成功（12:23:39编译成功、12:23:44启动）；真实设备原生地图页显示“怀远校区咖啡屋/约70 m/共2只档案”，图鉴显示6只且新点位与用户上传的橘子皮照片可见。设备旧授权全部已授予，MIUI/Android 16 shell 的 `pm revoke` 返回 `SecurityException: Neither user 2000 nor current process has android.permission.REVOKE_RUNTIME_PERMISSIONS`，故**未获得真机权限弹窗/拒绝截图**。
+- [~] **D5-PERM-02** 真机主动手动验收：在手机 设置→应用→HBuilder→权限管理 中撤销相机、照片/视频、位置后，分别点封面/相册拍照、投喂选图、定位并排序，确认系统弹窗与拒绝降级；本轮受限不能代点，保留待用户真机确认。
+- [ ] **D5-PERM-03** 可安装 APK/录屏、marker点击、401、定位超时/regeo降级不在本轮完成范围。猫咪源 `#小程序://狐友/YSnLWkWjFsN9Ahh` 首次系统打开失败即停止，未尝试绕过或修改猫种子/图片，待用户手动处理。
 
 ## 0. v1.10 Android 真机可达性（2026-12-24 夜）
 
