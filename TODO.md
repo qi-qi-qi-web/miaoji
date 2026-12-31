@@ -1,10 +1,18 @@
 # TODO.md — 《喵籍》当前执行清单
 
-- 版本：v1.13（2026-12-30 清理离线 Mock、模拟定位与旧构建输出；v1.12 及以下为历史记录）
+- 版本：v1.14（2026-12-31 回滚导致空相册的自定义权限层，数据库重置为原始种子；v1.13 及以下为历史记录）
 - 配套：[PLAN.md](./PLAN.md) · [DEVLOG.md](./DEVLOG.md) · [Agent.md](./Agent.md) · [README.md](./README.md)
 - 状态：`[x]` 已完成并有证据　`[~]` 部分完成/仅 Mock 原型　`[ ]` 未完成　`[!]` 待外部确认或阻塞
 - **v1.10 历史结论**：用户要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已通过 HBuilderX 标准调试基座在 Redmi 23117RK66C（Android 16）真机运行 miaoji，忽略配置 `.env.local` 构建后实际使用 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`；经 `adb reverse tcp:8080` 访问本机用户运行的真实 Spring Boot。Android WebView 实测 5/5：登录页渲染、登录获真实服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位地图 Tab、真实个人统计均可达，0 未捕获异常/0 console error；详见 DEVLOG E-022。此为**标准基座 + 真实 API**首轮基线，不是可安装 APK，也未实现或验证原生高德底图/定位/上传/云打包。原生地图 SDK、定位与权限、上传投喂、401、APK/录屏仍待办。
 - **v1.11 历史增量**：按用户“只做原生高德 `<map>`/定位 SDK，其他未完成项先不做”，App 分支已接入 uni-app 原生 `<map>`、AMap Android SDK、真实 markers/选中圈/定位按钮，并修正预置点位原为海域坐标的问题；真机已见宁夏大学校园底图、4 个公开点位。进一步触发真实 `uni.getLocation(gcj02)` 成功，页面显示“当前约在 校园内”，后端按实际位置返回四点的距离并按 153/242/333/493 m 排序；顺带修复 nearby 请求 `limit:20` 超出后端 1–10 校验与距离胶囊在真机纵向换行两处缺陷。APK 打包、权限拒绝/超时与 regeo 降级、marker 点击、上传、401、录屏仍未验收；详见 DEVLOG E-026。
+
+## 0. v1.14 相册选择回滚与数据库重置（2026-12-31）
+
+- **用户澄清与故障**：此前无权限弹窗是本机早已授权，不是项目问题。前后端联调时点上传照片的“从相册选择”进入的位置没有可选照片。对照 v1.12 前后代码，稳定版曾直接调用 `uni.chooseImage({sourceType:['album','camera']})` 且实测能上传；v1.12 后来新增的自建 ActionSheet、`plus.android.requestPermissions`、Android 14+/16 `READ_MEDIA_VISUAL_USER_SELECTED` 分支及受限 `sourceType:['album']` 是唯一相关变量。设备上的系统照片与 HBuilder 权限存在，故障在新增权限前置流程与系统选择器/部分相册授权的交互，不能归为未授权。
+- [x] **FIX-GALLERY-01 最小回滚**：删除 `miaoji/utils/device-permission.js`；`pages/cat/edit.vue` 的 `pickImages` 与 `components/feeding-sheet/feeding-sheet.vue` 的 `choosePhoto` 恢复直接 `uni.chooseImage`；`api/map.js locateUser` 恢复直接 `uni.getLocation(gcj02)`；manifest 移除三条新增媒体权限。保留 v1.13 真实 API/本地偏好清理、三校区9点、猫资料与后续 UI，不回退数据库业务。
+- [x] **VERIFY-GALLERY-01 自动回归**：源码静态校验 `VALIDATION_SUMMARY {"vue":11,"js":11,"styles":11,"templates":10,"failures":0}`；HBuilderX esbuild 重新打包隔离真实 API/本地偏好回归 `CLEANUP_TEST_SUMMARY {"passed":14,"total":14,"failed":[]}`。先前针对已删权限层的 7 项单测属于过时测试，不再作为现行验收。
+- [!] **VERIFY-GALLERY-02 真机复测**：修复落盘前 Redmi 设备已断开 (`adb devices` 空)，无法在设备上重新点“从相册选择”或测试拍照；已回滚到此前真机可正常选图上传的直接调用版本，但不把旧证据/自动测试冒充修复后的真机复测。待用户重连后确认相册/拍照及定位。
+- [x] **DATA-RESET-01 重置数据库**：备份旧数据至 `.local-secrets/backup/db-before-reset-20261231/`，按已跟踪 `docs/database/schema.sql` 重建六表并载入 `docs/database/seed.sql`。最终 user3/spot9/cat6/cat_photo2/feeding_log8/cat_edit_history6，外键孤儿检查0，自增下一步 user4/spot10/cat107/cat_photo503/feeding_log9/cat_edit_history7。详见 DEVLOG E-029。
 
 
 ## 0. v1.13 前后端联调后的项目资产清理（2026-12-30）
@@ -19,7 +27,7 @@
 - [~] **VERIFY-CLEAN-03** HBuilderX 增量编译已报告编译成功；随后标准基座启动提示设备上 `io.dcloud.HBuilder` 入口不存在，故本轮未生成新的真机截图，也不以静态/Node 回归冒充真机。需先确保调试基座已安装并恢复 ADB reverse，再复测登录页（无演示账号快捷提示）、地图真实定位与上传/投喂。
 - **历史说明**：下方 v1.12/v1.11 条目的“离线 Mock 同步”等表述为当时已完成事实；Mock 已于本版本删除，当前运行以前述 v1.13 条目为准。
 
-## 0. v1.12 Android 权限与三校区点位（2026-12-30，历史）
+## 0. v1.12 Android 权限与三校区点位（2026-12-30，历史；自定义权限层已于 v1.14 回滚）
 
 - **v1.12 当前增量**：用户要求补上拍照/相册/定位的显式权限申请与拒绝降级，并把观猫点替换为三校区预置点。新增 `miaoji/utils/device-permission.js`；`pages/cat/edit.vue` 的封面/相册、`components/feeding-sheet/feeding-sheet.vue` 的投喂选图统一走权限前置的 `chooseImageWithPermission`，`api/map.js` 定位先申请 FINE+COARSE。Android 14+ 相册申请 READ_MEDIA_IMAGES + READ_MEDIA_VISUAL_USER_SELECTED，Android 13 申请 READ_MEDIA_IMAGES，Android 12 及以下申请 READ_EXTERNAL_STORAGE。拒绝相册/相机时页面保留输入并显示对应错误；拒绝定位时沿用校园中心、清空附近排序、保留公开 markers。非 Android/H5 不申请原生权限。
 - [x] **D5-PERM-01** `device_permission_test_entry.mjs`（esbuild Node 仿真）7/7：Android 14 相册细分权限、Android 13 及以下分支、FINE+COARSE 拒绝、选图来源菜单、拒绝拍照不调相机、取消不算权限错误、H5 契约不变。

@@ -1,8 +1,10 @@
-# Agent.md — 《喵籍》AI / 开发者协作指南（v1.13）
+# Agent.md — 《喵籍》AI / 开发者协作指南（v1.14）
 
-> **v1.13 最新状态（2026-12-30 清理后，优先于以下全部历史）**：前后端已联调，用户要求清理过期演示资产。已删除 `miaoji/mock/index.js` 及所有 `USE_MOCK`/模拟定位/演示账号分支，API 一律走真实后端；本地收藏与搜索历史改由 `utils/local-state.js` 持久化并在清空时只清偏好。`utils/config.js` 仅剩真实 `BASE_URL`（可由 `VITE_BASE_URL` 覆盖）、校园范围和 Key 环境变量名。`.gitignore` 已加 `out/`，旧未跟踪 `out/` 已删除；HBuilderX 占用的空 `miaoji/mock` 目录不残留文件、不被 Git 跟踪。源码静态校验0失败，隔离 esbuild 真实 API/本地偏好回归14/14。HBuilderX 热重载一度报编译成功，但设备调试基座缺失，未获新真机结果；不要声称已做 APK 或新真机验收。当前说明见 DEVLOG E-028/TODO v1.13，下面文字均为历史版本口径。
+> **v1.14 最新状态（2026-12-31，优先于以下全部历史）**：用户澄清此前“没有权限弹窗”是因为本机早已授权，不是项目缺陷；真机点“从相册选择”进入空相册。经核对，问题来自 v1.12 自定义 `device-permission.js`/`chooseImageWithPermission` 与 `READ_MEDIA_VISUAL_USER_SELECTED` 等权限前置层，而此前直接调用 `uni.chooseImage` 的版本可正常选图上传。已定向回滚该权限层：删除 `miaoji/utils/device-permission.js`，恢复 `pages/cat/edit.vue`、`components/feeding-sheet/feeding-sheet.vue` 直接调用 `uni.chooseImage`，`api/map.js` 直接调用 `uni.getLocation`，移除 manifest 新增的三个媒体权限；后续清理的 `.env`、本地偏好、新点位和 seed 保留。静态校验 0 失败，隔离清理回归 14/14；设备在修复后已断开，**未完成修复后的真机相册复测**。MySQL 已备份后由官方 schema/seed 重建回初始 34 行与初始自增序列。详见 DEVLOG E-029/TODO v1.14。
 
-> **v1.12 最新状态（2026-12-30，优先于以下历史）**：Android 权限流程与点位修订已落盘。`miaoji/utils/device-permission.js` 统一原生权限；编辑/投喂选图先申请相机或相册权限，定位先申请 FINE+COARSE 再取位置。三校区 DB 预置观猫点9个，真实 MySQL、`seed.sql`、Mock及地图示意样式同步；6只猫及其图片/历史未改。真机重编译成功、页面可见新点；7项权限仿真测试通过。不可用ADB/脚本绕过受限ROM；真机弹窗及拒绝仍待人工确认。详见 DEVLOG E-027/TODO v1.12；旧v1.2资料不再代表最新点位。
+> **v1.13 历史状态（2026-12-30 清理后）**：前后端已联调，用户要求清理过期演示资产。已删除 `miaoji/mock/index.js` 及所有 `USE_MOCK`/模拟定位/演示账号分支，API 一律走真实后端；本地收藏与搜索历史改由 `utils/local-state.js` 持久化并在清空时只清偏好。`utils/config.js` 仅剩真实 `BASE_URL`（可由 `VITE_BASE_URL` 覆盖）、校园范围和 Key 环境变量名。`.gitignore` 已加 `out/`，旧未跟踪 `out/` 已删除；HBuilderX 占用的空 `miaoji/mock` 目录不残留文件、不被 Git 跟踪。源码静态校验0失败，隔离 esbuild 真实 API/本地偏好回归14/14。HBuilderX 热重载一度报编译成功，但设备调试基座缺失，未获新真机结果；不要声称已做 APK 或新真机验收。当前说明见 DEVLOG E-028/TODO v1.13，下面文字均为历史版本口径。
+
+> **v1.12 历史状态（2026-12-30；其中自定义权限层已于 v1.14 回滚）**：三校区预置观猫点9个及真实库/seed保留。曾新增的 `miaoji/utils/device-permission.js`、三处权限前置调用与 manifest 三个媒体权限已在 E-029 定向撤回；6只猫及其图片/历史原样保留。旧权限仿真测试和“拒绝仍待人工确认”仅属历史，不再是当前验收项。
 
 > **v1.10 最新状态（2026-12-24 夜，优先于下文 v1.9）**：用户在 Android 真机连接后要求本轮截止在“确认真机、HBuilderX 与网络/后端可达性并推送”。已用 HBuilderX 5.24 标准调试基座在 Redmi 23117RK66C（Android 16，adb serial `5d668f13`）运行；忽略文件 `miaoji/.env.local` 设 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`，通过 `adb reverse tcp:8080 tcp:8080` 访问用户本机真实 Boot。真机 WebView 实测 5/5：登录页、真实登录换 43 位服务端 token、图鉴真实 6 只/4 卡、详情真实建档者与编辑历史、真实公开点位列表及“我的”真实统计，0 异常/0 控制台错误；证据 `.local-secrets/android-real-smoke.log` 与 `.local-secrets/previews/android-*-real-cdp.png`。这是标准基座调试图，不是 APK；原生高德底图/定位、上传、投喂、401、云打包、录屏均未继续实现或验收。真机调试通过 WebView CDP 而非 ADB 注入。详见 DEVLOG E-022；v1.9 H5 结论是历史基线，不覆盖本轮真机口径。
 

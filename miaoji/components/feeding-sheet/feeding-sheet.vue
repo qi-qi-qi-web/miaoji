@@ -63,7 +63,6 @@
 	import { createFeeding } from '../../api/feeding.js'
 	import { resolveImageUrl } from '../../utils/format.js'
 	import { uploadImage } from '../../utils/request.js'
-	import { chooseImageWithPermission } from '../../utils/device-permission.js'
 
 	function pad(value) { return value < 10 ? '0' + value : '' + value }
 
@@ -114,25 +113,23 @@
 			onMask: function() { if (!this.submitting) this.$emit('close') },
 			choosePhoto: function() {
 				if (this.uploading) return
-				this.errorMsg = ''
-				chooseImageWithPermission({
+				uni.chooseImage({
 					count: 1,
 					sizeType: ['compressed'],
-					sourceType: ['album', 'camera']
-				}).then((res) => {
-					const path = res && res.tempFilePaths && res.tempFilePaths[0]
-					if (!path) return
-					this.uploading = true
-					return uploadImage(path).then((data) => {
-						this.photoPath = data.path
-					}).catch((err) => {
-						this.errorMsg = (err && err.message) || '图片上传失败，请重试'
-					}).then(() => {
-						this.uploading = false
-					})
-				}).catch((err) => {
-					if (err && err.message === '用户取消') return
-					this.errorMsg = (err && err.message) || '图片选择失败，请重试'
+					sourceType: ['album', 'camera'],
+					success: (res) => {
+						const path = res.tempFilePaths && res.tempFilePaths[0]
+						if (!path) return
+						this.uploading = true
+						this.errorMsg = ''
+						uploadImage(path).then((data) => {
+							this.photoPath = data.path
+						}).catch((err) => {
+							this.errorMsg = (err && err.message) || '图片上传失败，请重试'
+						}).then(() => {
+							this.uploading = false
+						})
+					}
 				})
 			},
 			removePhoto: function() { this.photoPath = '' },

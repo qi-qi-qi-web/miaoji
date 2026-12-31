@@ -1,5 +1,7 @@
 # PLAN.md — 《喵籍》全栈综合实训实施计划
 
+> **v1.14 最新修订（2026-12-31 · 回滚空相册相关权限层并重置数据）**：用户确认此前无权限弹窗源于本机已授权而非项目问题；新增权限前置后真机“从相册选择”进入空位置。最小回滚 v1.12 自建的 `device-permission.js`、编辑/投喂/定位三处前置调用与 manifest 三媒体权限，恢复稳定直接调用 `uni.chooseImage`/`uni.getLocation`；保留 v1.13 清理、v1.12 的九点位/seed/业务改造。修复后真机因设备断开未复测。MySQL 已备份并由 `schema.sql` + `seed.sql` 重建，恢复 user3/spot9/cat6/cat_photo2/feeding_log8/cat_edit_history6 与初始自增。详见 DEVLOG E-029 与 TODO v1.14；以下版本条目为历史记录。
+
 > **v1.13 最新修订（2026-12-30 · 联调后资产清理）**：离线 Mock 已完成历史使命，用户要求清理无用演示/生成资产。现行基线为真实 API：删除 `miaoji/mock/index.js` 及 `USE_MOCK`、模拟定位和演示账号逻辑，保留独立 `utils/local-state.js` 真实本地偏好；`.gitignore` 忽略 `out/` 并删除旧未跟踪产物。六页业务、数据库预置点、猫资料/图片、真实 Android 权限与高德接入、原型及设计文档均保留。验证 14/14 + 静态0失败，未取得清理后新真机/APK证据；详见 DEVLOG E-028 与 TODO v1.13，以下版本条目为历史记录。
 
 > **v1.10 增量（2026-12-24 夜）**：按用户要求，本轮只做到真机/HBuilderX/网络与真实后端可达性确认并推送，不继续原生地图或新功能。Redmi 23117RK66C（Android 16）通过 HBuilderX 5.24 标准调试基座运行 miaoji，忽略 `.env.local` 构建为 `VITE_USE_MOCK=false`、`VITE_BASE_URL=http://127.0.0.1:8080`，借助 `adb reverse` 连通主机真实 Boot；真机 WebView 登录取得真实服务端 token，图鉴/详情历史/公开点位/我的真实数据 5/5 通过（0 异常）。未生成 APK，未实现/实测原生高德地图、定位、上传、投喂或 401 故障，不得将本轮可达性基线表述为最终验收。详见 DEVLOG E-022 与 TODO v1.10；以下旧阶段描述保留历史。

@@ -34,13 +34,13 @@
 ## 工程与验证
 
 - **后端** `backend/`：JDK 17、Spring Boot 4.1.1、Maven 3.9.x。Controller→Service→Repository→Entity，统一 `Result{code,message,data}`、PBKDF2-HMAC-SHA256 密码哈希、内存 Bearer token、JPA 关联/派生查询/分页、Multipart 上传白名单与 UUID 重写、高德 regeo 超时降级、全局异常；无新增 Security/Lombok 等依赖。`mvn -o test` **26 项通过**（含受限 CORS 预检回归）。H5 跨域只开放 `miaoji.cors.allowed-origin-patterns` 配置的本机开发来源，默认仅 `http://localhost:*` 与 `http://127.0.0.1:*`，不使用允许任意站点的 `*`。
-- **前端** `miaoji/`：经典 uni-app，Vue 3 Options API，JavaScript。六页三 Tab，`pages/login/login` 支持登录/自主注册，`pages/cat/detail` 对任意登录用户显示编辑入口并展示真实编辑记录，`pages/cat/edit` 保存时由后端留痕，仅建档者显示删除。v1.13 起已删除 `mock/` 和全部 `USE_MOCK` 分支，`utils/config.js` 的 `BASE_URL` 默认 `http://10.0.2.2:8080`，可由 `VITE_BASE_URL` 覆盖；不再有内置演示账号或模拟定位。本地收藏、搜索历史由 `utils/local-state.js` 独立保存。清理后源码静态校验 0 失败、真实 API 契约/本地偏好测试 14/14；此前的真实 H5 联调证据仍见 DEVLOG E-021/E-023。
+- **前端** `miaoji/`：经典 uni-app，Vue 3 Options API，JavaScript。六页三 Tab，`pages/login/login` 支持登录/自主注册，`pages/cat/detail` 对任意登录用户显示编辑入口并展示真实编辑记录，`pages/cat/edit` 保存时由后端留痕，仅建档者显示删除。v1.13 起已删除 `mock/` 和全部 `USE_MOCK` 分支，`utils/config.js` 的 `BASE_URL` 默认 `http://10.0.2.2:8080`，可由 `VITE_BASE_URL` 覆盖；不再有内置演示账号或模拟定位。本地收藏、搜索历史由 `utils/local-state.js` 独立保存。v1.14 已撤回导致“从相册选择”空相册的自定义权限前置层，恢复直接调用 `uni.chooseImage`/`uni.getLocation` 的稳定流程。清理后源码静态校验 0 失败、真实 API 契约/本地偏好测试 14/14；此前真实 H5 联调证据见 DEVLOG E-021/E-023，本轮记录见 E-029。
 - **原型** `docs/原型/`：用户已用网页版墨刀重绘并回传 `画布 (3)` PNG；其中 7 张有效终稿已替换旧 PNG 并合成新总览，`F04-F07-新建编辑.png` 因用户回传的对应导出与猫咪详情字节重复，暂保留旧正确图，说明见 [原型说明](docs/原型/README.md)。
 - **设计图示与文档**：用户已更新 `docs/diagrams/` 的图示 PNG/XML 与 v1.2 DOCX；新版本不重导 PDF，也不由 AI 再次覆盖用户手工修改的设计基线。
 - **保密**：真实数据库口令、AMap Key、Keystore、token 仅在本机忽略的 `.local-secrets/` 或环境变量；仓库只留变量名 `AMAP_WEB_KEY` 等占位。禁止把 `backend/src/main/resources/application.properties` 或种子用户密码哈希写入文档或提交。
 - **原生地图与点位（v1.11 → v1.13）**：Android App 分支使用 uni-app 原生 `<map>`/高德 SDK，H5 保留仅用于界面回归的 CSS 展示底图，不再注入模拟点位/模拟定位。三校区 9 处观猫点由数据库预置：怀远校区咖啡屋、菜鸟驿站、食堂后门小花坛、文萃校区图书馆、兰沁苑餐厅、德润楼、贺兰山校区餐厅、文荟楼、教学楼；坐标为数据库预置的 GCJ-02。真实 Android Key 只存在被忽略的本地配置，仓库 `manifest.json` 保留占位符。
-- **权限（v1.12 → v1.13）**：`utils/device-permission.js` 负责 Android 运行时权限；编辑/投喂的相册与拍照先请求对应权限再调用 `uni.chooseImage`，地图定位先申请 FINE+COARSE 再调用 `uni.getLocation(gcj02)`。权限流程只由真实交互触发，不依赖已删除的 Mock。HiShell 等受限 ROM 禁止 shell 撤销权限时，真机弹窗/拒绝仍需人工点一次验收；不要以单元测试替代真机结论。
-- **尚未完成**：可安装 APK、真机权限弹窗/拒绝截图、定位超时与 regeo 降级、marker 点击跳详情、录屏；用户已确认相册选图上传的文件可入库，完整新建/编辑/删除/投喂真实写入回归与 401、故障注入仍待补证据；不得以 H5 或静态原型替代真机交付。
+- **设备能力（v1.14，替代 v1.12 自定义权限层）**：已删除 `utils/device-permission.js`，编辑/投喂选图与地图定位恢复直接调用 uni-app/系统原生 API，由系统在真正需要时自行处理授权；不再自建权限菜单/拒绝弹窗层。原因是用户确认本机此前早已授权，真机新增的 `chooseImageWithPermission` + Android 14+/16 部分相册权限前置流程出现“从相册选择”后无照片；v1.12 之前的直接调用流程曾被证实可正常上传。该回滚不改变业务接口、数据库、地图点位或 UI 风格。
+- **尚未完成**：可安装 APK、定位超时与 regeo 降级、marker 点击跳详情、录屏；本轮权限层回滚后的真机选图/拍照上传复测因设备断开尚未完成，完整新建/编辑/删除/投喂真实写入回归与 401、故障注入仍待补证据；不得以 H5 或静态原型替代真机交付。
 
 ## 代码托管
 
